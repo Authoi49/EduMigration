@@ -1,0 +1,63 @@
+<!-- MODAL 3: STUDENT AUTH -->
+<div id="auth-modal" class="hidden fixed inset-0 z-[80] bg-cobalt-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl border border-coolborder shadow-cool-lg w-full max-w-md overflow-hidden my-auto">
+    <div class="px-5 py-4 bg-cobalt-950 text-white flex items-center justify-between gap-3">
+      <div>
+        <p class="font-display text-[10px] font-bold uppercase tracking-widest text-azure-200">Student Account</p>
+        <h3 id="auth-modal-title" class="font-display font-extrabold text-base sm:text-lg text-white">Student Login</h3>
+      </div>
+      <button type="button" onclick="closeAuthModal()" aria-label="Close Auth" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="p-6 space-y-4">
+      <div id="auth-context-banner" class="hidden text-xs font-semibold text-azure-600 bg-azure-50 border border-azure-200 p-3 rounded-xl"></div>
+      <button type="button" id="google-signin-btn" onclick="signInWithGoogleAccount()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-ice border border-coolborder text-cobalt-950 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-sm transition-colors">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35 .61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slatecopy">
+        <span class="h-px flex-1 bg-coolborder"></span>
+        <span>or email</span>
+        <span class="h-px flex-1 bg-coolborder"></span>
+      </div>
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-ice border border-coolborder">
+        <button type="button" id="auth-tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold text-slatecopy">Sign Up</button>
+        <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-azure-500 text-white">Login</button>
+      </div>
+      <form id="auth-form" class="space-y-3">
+        <div id="auth-signup-fields" class="hidden space-y-3">
+          <input id="auth-name" type="text" placeholder="Full Name *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+          <input id="auth-phone" type="tel" placeholder="Phone Number *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+          <input id="auth-institution" type="text" placeholder="School / College / University (Optional)" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+        </div>
+        <input id="auth-email" type="email" required placeholder="Email Address *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+        <input id="auth-password" type="password" required placeholder="Password *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+        <div id="auth-feedback" class="hidden text-xs font-semibold text-emeraldbrand-600 bg-emeraldbrand-50 border border-emeraldbrand-500/20 p-2.5 rounded-xl"></div>
+        <button type="submit" id="auth-submit-btn" class="btn-azure w-full py-3 rounded-xl font-display font-bold text-sm">Login</button>
+        <div id="auth-demo-hint" class="pt-1 flex items-center justify-between gap-2 text-[11px] text-slatecopy">
+          <span>Demo: <code class="font-semibold text-cobalt-900">student@edumigration.demo</code></span>
+          <button type="button" onclick="fillDemoCredentials()" class="font-bold text-azure-600 hover:underline shrink-0">Use Demo</button>
+        </div>
+      </form>
+      <form id="auth-forgot-box" onsubmit="submitForgotPassword(event)" class="hidden space-y-3">
+        <p class="text-xs text-slatecopy">Enter your account email and phone number. We will log a reset request for our admin team.</p>
+        <input id="forgot-email" type="email" required placeholder="Registered Email Address *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+        <input id="forgot-phone" type="tel" placeholder="Phone Number (Optional)" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+        <div id="forgot-feedback" class="hidden"></div>
+        <div class="flex gap-2">
+          <button type="submit" class="btn-azure flex-1 py-2.5 rounded-xl font-display font-bold text-xs">Request Password Reset</button>
+          <button type="button" onclick="switchAuthTab('login')" class="px-4 py-2.5 rounded-xl bg-ice border border-coolborder text-cobalt-900 font-bold text-xs">Back</button>
+        </div>
+      </form>
+      <div class="text-center">
+        <button type="button" onclick="triggerForgetPass()" class="text-xs font-semibold text-azure-600 hover:underline">Forgot password? Request reset</button>
+      </div>
+    </div>
+  </div>
+</div>

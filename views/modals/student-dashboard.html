@@ -1,0 +1,39 @@
+<!-- MODAL 2: STUDENT DASHBOARD -->
+<div id="student-dashboard-modal" class="hidden fixed inset-0 z-[82] bg-cobalt-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl border border-coolborder shadow-cool-lg w-full max-w-2xl overflow-hidden my-auto">
+    <div class="px-5 py-4 bg-gradient-to-r from-cobalt-950 via-cobalt-900 to-azure-600 text-white flex items-center justify-between gap-3">
+      <div>
+        <p class="font-display text-[10px] font-bold uppercase tracking-widest text-azure-200">From English A to Z</p>
+        <h3 class="font-display font-extrabold text-base sm:text-xl text-white">Student Dashboard</h3>
+      </div>
+      <button type="button" onclick="closeStudentDashboard()" aria-label="Close Dashboard" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="p-5 sm:p-6 bg-ice space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="p-4 rounded-2xl bg-white border border-coolborder">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slatecopy">Active Program</p>
+          <p class="font-display font-extrabold text-base text-cobalt-950 mt-1">IELTS Standard</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-white border border-coolborder">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slatecopy">Mock Tests</p>
+          <p class="font-display font-extrabold text-base text-azure-600 mt-1">CD Mock Test Lab</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-white border border-coolborder">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slatecopy">Journey Status</p>
+          <p class="font-display font-extrabold text-base text-emeraldbrand-600 mt-1">IELTS &rarr; Abroad</p>
+        </div>
+      </div>
+      <div class="p-4 rounded-2xl bg-white border border-coolborder space-y-3">
+        <h4 class="font-display font-bold text-sm text-cobalt-950">Quick Actions — From English A to Z</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeStudentDashboard(); openOnlineClassPopup();" class="p-3 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder text-left text-xs font-bold text-cobalt-900">Course Registration &rarr;</button>
+          <button type="button" onclick="closeStudentDashboard(); selectCourseForApply('IELTS Training Center', 'Free Mock Test');" class="p-3 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder text-left text-xs font-bold text-cobalt-900">Book Free Mock Test &rarr;</button>
+          <button type="button" onclick="closeStudentDashboard(); navigateTo('universities');" class="p-3 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder text-left text-xs font-bold text-cobalt-900">Explore 1,200+ Universities &rarr;</button>
+          <button type="button" onclick="closeStudentDashboard(); navigateTo('home', 'apply');" class="p-3 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder text-left text-xs font-bold text-cobalt-900">Book Head Office Consultation &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
