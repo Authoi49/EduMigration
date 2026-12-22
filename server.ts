@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
@@ -51,18 +52,26 @@ app.use('/api', (_req: Request, res: Response) => {
 
 // Serve static frontend files
 app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
+app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
 app.use('/assets', express.static(path.join(ROOT_DIR, 'public', 'assets')));
-app.get('/', (_req: Request, res: Response) => {
-  res.sendFile(path.join(ROOT_DIR, 'index.html'));
-});
-app.get('/index.html', (_req: Request, res: Response) => {
-  res.sendFile(path.join(ROOT_DIR, 'index.html'));
-});
+
+// Build the full page: put each views/ and js/page/ file back where index.html asks for it
+const INCLUDE = /^(?:<!--|\/\*) include: (\S+) (?:-->|\*\/)\r?\n/gm;
+function renderPage(): string {
+  const read = (file: string) => fs.readFileSync(path.join(ROOT_DIR, file), 'utf8');
+  return read('index.html').replace(INCLUDE, (_line, file: string) => read(file));
+}
+const sendPage = (_req: Request, res: Response) => {
+  res.type('html').send(renderPage());
+};
+
+app.get('/', sendPage);
+app.get('/index.html', sendPage);
 
 // Fallback for SPA navigation
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
-    res.sendFile(path.join(ROOT_DIR, 'index.html'));
+    sendPage(req, res);
     return;
   }
   next();

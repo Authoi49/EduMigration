@@ -1,66 +1,105 @@
-<footer class="bg-cobalt-950 text-white py-12 border-t border-white/10">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-      <div class="space-y-3">
-        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group">
-          <span class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm">
-            <svg viewBox="0 0 100 112" class="w-full h-full" aria-hidden="true">
-              <defs><clipPath id="eduLogoClipFooter"><path d="M16 14C16 7 22 4 29 5L82 15C87 16 90 21 90 26L90 86C90 92 86 96 80 98L28 109C21 110 16 105 16 98Z"/></clipPath></defs>
-              <g clip-path="url(#eduLogoClipFooter)">
-                <rect x="0" y="0" width="100" height="112" fill="#128BFF"/>
-                <path d="M30 112C56 96 76 68 90 20L90 112Z" fill="#0B4782"/>
-                <path d="M10 34C26 42 42 50 56 49C70 48 80 34 89 12L94 14C82 64 60 94 26 112L18 112C34 94 46 82 52 74C42 82 32 89 22 93C36 74 41 62 38 51C34 42 22 36 8 34Z" fill="#FFFFFF"/>
-                <circle cx="56" cy="31" r="11.5" fill="#FFFFFF"/>
-                <path d="M35 28L49 14L71 15L60 28Z" fill="#FFFFFF"/>
-                <path d="M38 27L37 40L40 40L40 27Z" fill="#FFFFFF"/>
-              </g>
-            </svg>
-          </span>
-          <span class="leading-none">
-            <span class="block font-display font-extrabold text-xl tracking-tight">
-              <span class="text-white">Edu</span><span class="text-azure-400">Migration</span>
+  <!-- ======================================================================= -->
+  <!-- FOOTER                                                                  -->
+  <!-- ======================================================================= -->
+  <footer class="bg-cobalt-950 text-white py-12 border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- Column 1: Brand Logo & Tagline -->
+        <div class="space-y-3">
+          <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group">
+            <span class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm">
+              <svg viewBox="0 0 100 112" class="w-full h-full" aria-hidden="true">
+                <defs>
+                  <clipPath id="eduLogoClipFooter">
+                    <path d="M16 14C16 7 22 4 29 5L82 15C87 16 90 21 90 26L90 86C90 92 86 96 80 98L28 109C21 110 16 105 16 98Z"/>
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#eduLogoClipFooter)">
+                  <rect x="0" y="0" width="100" height="112" fill="#128BFF"/>
+                  <path d="M30 112C56 96 76 68 90 20L90 112Z" fill="#0B4782"/>
+                  <path d="M10 34C26 42 42 50 56 49C70 48 80 34 89 12L94 14C82 64 60 94 26 112L18 112C34 94 46 82 52 74C42 82 32 89 22 93C36 74 41 62 38 51C34 42 22 36 8 34Z" fill="#FFFFFF"/>
+                  <circle cx="56" cy="31" r="11.5" fill="#FFFFFF"/>
+                  <path d="M35 28L49 14L71 15L60 28Z" fill="#FFFFFF"/>
+                  <path d="M38 27L37 40L40 40L40 27Z" fill="#FFFFFF"/>
+                </g>
+              </svg>
             </span>
-            <span class="block font-display font-bold text-[9px] tracking-[0.22em] text-slate-400 uppercase mt-0.5">IELTS &bull; FLY &bull; SETTLE</span>
-          </span>
-        </button>
-        <p class="text-xs text-slate-300 leading-relaxed max-w-xs">
-          IELTS Training Center, International Admission &bull; From IELTS to Study Abroad.
-        </p>
-      </div>
-      <div>
-        <h4 class="font-display font-bold text-xs uppercase tracking-widest text-azure-400 mb-3.5">Pages</h4>
-        <ul class="space-y-2 text-xs text-slate-300">
-          <li><button type="button" onclick="navigateTo('home')" class="hover:text-white transition-colors">1. Home</button></li>
-          <li><button type="button" onclick="navigateTo('home', 'ielts-success')" class="hover:text-white transition-colors">2. IELTS Success Stories</button></li>
-          <li><button type="button" onclick="navigateTo('home', 'success')" class="hover:text-white transition-colors">3. Visa Success Stories</button></li>
-          <li><button type="button" onclick="navigateTo('home', 'mentors')" class="hover:text-white transition-colors">4. Mentors' Panel</button></li>
-          <li><button type="button" onclick="navigateTo('universities')" class="hover:text-white transition-colors">5. Explore 1,200+ Universities</button></li>
-          <li><button type="button" onclick="navigateTo('home', 'student-reviews')" class="hover:text-white transition-colors">6. Student Reviews</button></li>
-        </ul>
-      </div>
-      <div>
-        <h4 class="font-display font-bold text-xs uppercase tracking-widest text-azure-400 mb-3.5">Quick Actions</h4>
-        <ul class="space-y-2 text-xs text-slate-300">
-          <li><button type="button" onclick="openCoursesPage()" class="hover:text-white transition-colors">1. Course Registration</button></li>
-          <li><button type="button" onclick="openMockTestPage('landing')" class="hover:text-white transition-colors">2. Free Mock Test</button></li>
-          <li><button type="button" onclick="openStudentDashboard('courses')" class="hover:text-white transition-colors">3. Student Dashboard</button></li>
-          <li><button type="button" onclick="navigateTo('home', 'apply')" class="hover:text-white transition-colors">4. Book Appointment</button></li>
-          <li><button type="button" onclick="openAuthModal('login')" class="hover:text-white transition-colors">5. Sign Up / Login</button></li>
-        </ul>
-      </div>
-      <div>
-        <h4 class="font-display font-bold text-xs uppercase tracking-widest text-azure-400 mb-3.5">Connect With Us</h4>
-        <div class="space-y-2.5 text-xs">
-          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-azure-500 flex items-center justify-center shrink-0 text-white font-bold text-[10px]">E</span><span class="text-slate-200">info@edumigration.example</span></div>
-          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-azure-500 flex items-center justify-center shrink-0 text-white font-bold text-[10px]">P</span><span class="text-slate-200">+880 1755-040404</span></div>
-          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-azure-500 flex items-center justify-center shrink-0 text-white font-bold text-[10px]">W</span><span class="text-slate-200">www.edumigration.example</span></div>
+            <span class="leading-none">
+              <span class="block font-display font-extrabold text-xl tracking-tight">
+                <span class="text-white">Edu</span><span class="text-azure-400">Migration</span>
+              </span>
+              <span class="block font-display font-bold text-[9px] tracking-[0.22em] text-slate-400 uppercase mt-0.5">IELTS &bull; FLY &bull; SETTLE</span>
+            </span>
+          </button>
+          <p class="text-xs text-slate-300 leading-relaxed max-w-xs">
+            IELTS Training Center, International Admission &bull; From IELTS to Study Abroad.
+          </p>
         </div>
-        <div class="mt-4 flex gap-3">
-          <a href="#" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors" aria-label="Facebook"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.09 3.035 9.426 7.25 11.132v-6.737h-3.414v-2.739h3.414v-1.822c0-2.011 1.168-3.034 2.86-3.034.902 0 1.527.097 1.787.137v2.451h3.27l-1.079 2.739h-2.19v6.737c-3.254-1.425-5.231-5.373-5.231-9.492 0-4.127 2.237-7.25 6.691-7.25 1.485 0 2.861.291 3.939.809v3.414h-2.034c-1.137 0-1.696.617-1.696 1.427v1.543h3.43l-.358 2.739H10v6.737C10.614 21.399 14.375 23 18.896 23c6.627 0 12-5.373 12-12 0-5.896-4.146-10.727-9.896-10.927z"/></svg></a>
-          <a href="#" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors" aria-label="Instagram"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.325 3.304 9.765 7.784 11.463v-4.922H4.896v-2.462h2.89v-2.061c0-1.45.436-2.19 1.062-2.19.877 0 1.357.372 1.357.372v1.784h3.576l-.449 2.462H7.184v4.922c4.48-1.698 7.784-6.138 7.784-11.463C19.216 5.373 13.842 0 12 0zm0 1.84c2.312 0 4.043.956 4.043 2.141s-1.731 2.141-4.043 2.141-4.043-.956-4.043-2.141S9.688 1.84 12 1.84zm0 4.123c-2.312 0-4.043-.956-4.043-2.141S9.688 3.822 12 3.822s4.043.956 4.043 2.141S14.312 8.086 12 8.086zm0 2.266c-2.607 0-4.414.998-4.414 2.416s1.807 2.416 4.414 2.416 4.414-.998 4.414-2.416S14.607 6.229 12 6.229zm0 4.52c-2.312 0-4.043-.956-4.043-2.141S9.688 10.614 12 10.614s4.043.956 4.043 2.141S14.312 12.896 12 12.896z"/></svg></a>
-          <a href="#" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors" aria-label="YouTube"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.128a3.385 3.385 0 0 0-3.429-3.038A23.47 23.47 0 0 0 12.029.07c-2.656 0-5.217.29-7.69.945a3.387 3.387 0 0 0-3.437 3.04c-.23 1.485-.176 3.051.145 4.574-.666.58-1.288 1.29-1.834 2.127-1.421 2.167-2.314 4.754-2.314 7.621s.893 5.454 2.314 7.62c.546.838 1.168 1.548 1.834 2.128a8 8 0 0 0-.145 4.575z"/></svg></a>
+
+        <!-- Column 2: Pages (Serial Order) -->
+        <div>
+          <h4 class="font-display font-bold text-xs uppercase tracking-widest text-azure-400 mb-3.5">Pages</h4>
+          <ul class="space-y-2 text-xs text-slate-300">
+            <li><button type="button" onclick="navigateTo('home')" class="hover:text-white transition-colors">1. Home</button></li>
+            <li><button type="button" onclick="navigateTo('home', 'ielts-success')" class="hover:text-white transition-colors">2. IELTS Success Stories</button></li>
+            <li><button type="button" onclick="navigateTo('home', 'success')" class="hover:text-white transition-colors">3. Visa Success Stories</button></li>
+            <li><button type="button" onclick="navigateTo('home', 'mentors')" class="hover:text-white transition-colors">4. Mentors' Panel</button></li>
+            <li><button type="button" onclick="navigateTo('universities')" class="hover:text-white transition-colors">5. Explore 1,200+ Universities</button></li>
+            <li><button type="button" onclick="navigateTo('home', 'student-reviews')" class="hover:text-white transition-colors">6. Student Reviews</button></li>
+          </ul>
         </div>
+
+        <!-- Column 3: Quick Actions (Serial Order) -->
+        <div>
+          <h4 class="font-display font-bold text-xs uppercase tracking-widest text-azure-400 mb-3.5">Quick Actions</h4>
+          <ul class="space-y-2 text-xs text-slate-300">
+            <li><button type="button" onclick="openCoursesPage()" class="hover:text-white transition-colors">1. Course Registration</button></li>
+            <li><button type="button" onclick="openMockTestPage('landing')" class="hover:text-white transition-colors">2. Free Mock Test</button></li>
+            <li><button type="button" onclick="openStudentDashboard('courses')" class="hover:text-white transition-colors">3. Student Dashboard</button></li>
+            <li><button type="button" onclick="navigateTo('home', 'apply')" class="hover:text-white transition-colors">4. Book Appointment</button></li>
+            <li><button type="button" onclick="openAuthModal('login')" class="hover:text-white transition-colors">5. Sign Up / Login</button></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Connect & Contact (With Logos) -->
+        <div>
+          <h4 class="font-display font-bold text-xs uppercase tracking-widest text-azure-400 mb-3.5">Connect With Us</h4>
+          <div class="space-y-2.5 text-xs">
+            <a href="https://www.facebook.com/edumigrationbd" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 text-slate-300 hover:text-white transition-colors group">
+              <span class="w-8 h-8 rounded-lg bg-white/10 group-hover:bg-[#1877F2] flex items-center justify-center shrink-0 transition-colors">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+              </span>
+              <span class="truncate">facebook.com/edumigrationbd</span>
+            </a>
+
+            <a href="https://www.instagram.com/org.edumigration" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 text-slate-300 hover:text-white transition-colors group">
+              <span class="w-8 h-8 rounded-lg bg-white/10 group-hover:bg-gradient-to-tr group-hover:from-[#F58529] group-hover:via-[#DD2A7B] group-hover:to-[#8134AF] flex items-center justify-center shrink-0 transition-colors">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2zm-.2 2A3.6 3.6 0 004 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5zM12 7a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6z"/></svg>
+              </span>
+              <span class="truncate">@org.edumigration</span>
+            </a>
+
+            <a href="mailto:contact.edumigrationbd@gmail.com" class="flex items-center gap-2.5 text-slate-300 hover:text-white transition-colors group">
+              <span class="w-8 h-8 rounded-lg bg-white/10 group-hover:bg-azure-500 flex items-center justify-center shrink-0 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </span>
+              <span class="truncate">contact.edumigrationbd@gmail.com</span>
+            </a>
+
+            <div class="pt-2 space-y-1 text-slate-300 border-t border-white/10 mt-2">
+              <a href="tel:+8801755040404" class="block hover:text-white font-semibold">+880 1755-040404</a>
+              <a href="tel:+8801700000002" class="block hover:text-white font-semibold">+880 1700-000002</a>
+              <p class="text-[11px] text-slate-400">Sat – Thu: 3:00 PM – 9:00 PM</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright Bar -->
+      <div class="pt-5 border-t border-white/10 text-[11px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>&copy; 2026 EduMigration. All rights reserved.</span>
+        <span>IELTS &bull; Fly &bull; Settle</span>
       </div>
     </div>
-  </div>
-</footer>
+  </footer>
+

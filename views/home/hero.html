@@ -2,17 +2,22 @@
     <section class="relative hero-dots py-12 sm:py-16 lg:py-20 border-b border-coolborder bg-gradient-to-b from-white via-white to-ice/60">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <!-- Left Column -->
           <div class="lg:col-span-7">
             <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-azure-50 border border-azure-100 text-azure-600 font-display font-bold text-xs sm:text-sm">
               <span class="w-2 h-2 rounded-full bg-emeraldbrand-500"></span>
               <span data-i18n="hero_badge">IELTS Training Center, International Admission</span>
             </span>
+
             <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] text-cobalt-950 leading-[1.2] tracking-tight mt-5" data-i18n-html="hero_title">
               Smart &amp; Transparent Path to<span class="block mt-1 bg-gradient-to-r from-azure-500 via-azure-600 to-tealbrand bg-clip-text text-transparent">Study Abroad</span>
             </h1>
+
             <p class="text-sm sm:text-base text-slatecopy leading-relaxed mt-4 max-w-xl" data-i18n="hero_desc">
               From IELTS to study abroad — choosing the right university and end-to-end student support at every step.
             </p>
+
+            <!-- Hero CTAs -->
             <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
               <button type="button" onclick="popElem(this); openOnlineClassPopup()" class="icon-pop btn-azure px-6 py-3.5 rounded-2xl font-bn font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2">
                 <span data-i18n="hero_cta_1">Course Registration &rarr;</span>
@@ -21,16 +26,9 @@
                 <span aria-hidden="true">&#127757;</span>
                 <span data-i18n="hero_cta_2">Explore 1,200+ Universities</span>
               </button>
-          <div class="lg:col-span-5">
-            <div class="bg-white rounded-3xl border border-coolborder shadow-cool-lg px-5 sm:px-7 pt-4 sm:pt-5 pb-5 sm:pb-6 space-y-3 relative overflow-hidden">
-              <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-azure-500 via-cobalt-800 to-emeraldbrand-500"></div>
-              <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-azure-50 border border-azure-100 text-azure-600 font-bn font-bold text-xs sm:text-sm">
-                  <span class="w-2 h-2 rounded-full bg-azure-500"></span>
-                  <span data-i18n="qs_badge">First time here?</span>
-                </span>
-              </div>
             </div>
+
+            <!-- Inline Key Figures -->
             <div class="mt-9 pt-6 border-t border-slate-200/80 flex flex-wrap items-center gap-y-2.5 gap-x-6 sm:gap-x-8">
               <span class="font-display font-extrabold text-base sm:text-lg text-azure-600" data-i18n="stat_1_num">High Visa Approval</span>
               <span class="hidden sm:inline-block h-4 w-px bg-slate-200"></span>
@@ -45,3 +43,85 @@
               </div>
             </div>
           </div>
+
+          <!-- Right Column: Quick Access Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-white rounded-3xl border border-coolborder shadow-cool-lg px-5 sm:px-7 pt-4 sm:pt-5 pb-5 sm:pb-6 space-y-3 relative overflow-hidden">
+              <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-azure-500 via-cobalt-800 to-emeraldbrand-500"></div>
+
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-azure-50 border border-azure-100 text-azure-600 font-bn font-bold text-xs sm:text-sm">
+                  <span class="w-2 h-2 rounded-full bg-azure-500"></span>
+                  <span data-i18n="qs_badge">First time here?</span>
+                </span>
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="p-4 rounded-2xl bg-ice/80 border border-coolborder">
+                  <div class="flex items-center gap-2.5 mb-3">
+                    <span class="w-10 h-10 rounded-xl bg-azure-500/15 text-azure-600 flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                    </span>
+                    <span class="font-bn font-bold text-sm text-cobalt-950" data-i18n="qs_degree_lbl">Which degree do you want to study?</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="popElem(this); jumpWithDegreeFilter('Foundation')" class="icon-pop px-3 py-1.5 rounded-xl bg-white hover:bg-azure-500 text-cobalt-900 hover:text-white border border-coolborder hover:border-azure-500 font-display font-semibold text-xs transition-colors">Foundation</button>
+                    <button type="button" onclick="popElem(this); jumpWithDegreeFilter('Bachelor')" class="icon-pop px-3 py-1.5 rounded-xl bg-white hover:bg-azure-500 text-cobalt-900 hover:text-white border border-coolborder hover:border-azure-500 font-display font-semibold text-xs transition-colors">Bachelor</button>
+                    <button type="button" onclick="popElem(this); jumpWithDegreeFilter('Masters')" class="icon-pop px-3 py-1.5 rounded-xl bg-white hover:bg-azure-500 text-cobalt-900 hover:text-white border border-coolborder hover:border-azure-500 font-display font-semibold text-xs transition-colors">Masters</button>
+                    <button type="button" onclick="popElem(this); jumpWithDegreeFilter('Diploma')" class="icon-pop px-3 py-1.5 rounded-xl bg-white hover:bg-azure-500 text-cobalt-900 hover:text-white border border-coolborder hover:border-azure-500 font-display font-semibold text-xs transition-colors">Diploma</button>
+                  </div>
+                </div>
+
+                <button type="button" onclick="popElem(this); navigateTo('home', 'ielts-success')" class="icon-pop w-full text-left p-3.5 rounded-2xl bg-ice/80 hover:bg-azure-50 border border-coolborder hover:border-azure-400 flex items-center justify-between gap-3 transition-colors group">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-xl bg-emeraldbrand-50 border border-emeraldbrand-500/25 text-emeraldbrand-600 flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="font-bn font-bold text-sm text-cobalt-950 group-hover:text-azure-600" data-i18n="qs_ielts_title">IELTS Success Stories</p>
+                      <p class="text-xs text-slatecopy" data-i18n="qs_ielts_sub">CD Mock Tests, Lab Facilities &amp; Spoken English</p>
+                    </div>
+                  </div>
+                  <svg class="w-5 h-5 text-slate-400 group-hover:text-azure-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <button type="button" onclick="popElem(this); navigateTo('home', 'success')" class="icon-pop w-full text-left p-3.5 rounded-2xl bg-ice/80 hover:bg-azure-50 border border-coolborder hover:border-azure-400 flex items-center justify-between gap-3 transition-colors group">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-500/25 text-tealbrand flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="font-bn font-bold text-sm text-cobalt-950 group-hover:text-azure-600" data-i18n="qs_visa_title">Visa Success Stories</p>
+                      <p class="text-xs text-slatecopy" data-i18n="qs_visa_sub">Real approved student visas &amp; destinations</p>
+                    </div>
+                  </div>
+                  <svg class="w-5 h-5 text-slate-400 group-hover:text-azure-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <button type="button" onclick="popElem(this); openAuthModal('signup')" class="icon-pop w-full text-left p-3.5 rounded-2xl bg-ice/80 hover:bg-azure-50 border border-coolborder hover:border-azure-400 flex items-center justify-between gap-3 transition-colors group">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-xl bg-azure-50 border border-azure-200 text-azure-600 flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="font-bn font-bold text-sm text-cobalt-950 group-hover:text-azure-600" data-i18n="qs_elig_title">Free Profile Assessment</p>
+                      <p class="text-xs text-slatecopy" data-i18n="qs_elig_sub">Get expert feedback within 24 hours</p>
+                    </div>
+                  </div>
+                  <svg class="w-5 h-5 text-slate-400 group-hover:text-azure-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+
+              <a href="tel:+8801755040404" class="mt-2 p-3.5 rounded-2xl bg-cobalt-950 text-white flex items-center justify-between gap-3 hover:bg-cobalt-900 transition-colors">
+                <div>
+                  <p class="font-display text-[11px] font-bold uppercase tracking-wider text-azure-400" data-i18n="qs_call_title">Talk Directly</p>
+                  <p class="font-display font-bold text-sm text-white">+880 1755-040404</p>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-azure-500 font-display font-bold text-xs">Call Now</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+

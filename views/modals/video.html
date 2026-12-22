@@ -1,12 +1,15 @@
-<!-- MODAL 4: VIDEO PLAYER MODAL -->
-<div id="video-modal" class="hidden fixed inset-0 z-[85] bg-cobalt-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-  <div id="video-modal-box" class="bg-cobalt-950 rounded-3xl border border-white/15 shadow-2xl w-full max-w-2xl overflow-hidden">
-    <div class="px-5 py-3.5 flex items-center justify-between gap-3 border-b border-white/10">
-      <h3 id="video-modal-title" class="font-display font-bold text-sm sm:text-base text-white truncate">Student Story</h3>
-      <button type="button" onclick="closeVideoModal()" aria-label="Close Video" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-      </button>
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: VIDEO PLAYER MODAL (YouTube 16:9 & Shorts 9:16)                -->
+  <!-- ======================================================================= -->
+  <div id="video-modal" class="hidden fixed inset-0 z-[85] bg-cobalt-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="video-modal-box" class="bg-cobalt-950 rounded-3xl border border-white/15 shadow-2xl w-full max-w-2xl overflow-hidden">
+      <div class="px-5 py-3.5 flex items-center justify-between gap-3 border-b border-white/10">
+        <h3 id="video-modal-title" class="font-display font-bold text-sm sm:text-base text-white truncate">Student Story</h3>
+        <button type="button" onclick="closeVideoModal()" aria-label="Close Video" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="video-iframe-wrap" class="relative w-full aspect-video bg-black"></div>
     </div>
-    <div id="video-iframe-wrap" class="relative w-full aspect-video bg-black"></div>
   </div>
-</div>
+

@@ -1,0 +1,49 @@
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: EXPLORE OPTIONS POPUP                                          -->
+  <!-- ======================================================================= -->
+  <div id="quick-hub-modal" class="hidden fixed inset-0 z-[75] bg-cobalt-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-coolborder shadow-cool-lg w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-cobalt-950 text-white flex items-center justify-between gap-3">
+        <div>
+          <p class="font-display text-[10px] font-bold uppercase tracking-widest text-azure-400">EduMigration Portal</p>
+          <h3 class="font-bn font-bold text-base sm:text-lg text-white" data-i18n="hub_title">Explore Options</h3>
+        </div>
+        <button type="button" onclick="closeOnlineClassPopup()" aria-label="Close Popup" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 bg-ice">
+        <button type="button" onclick="closeOnlineClassPopup(); openAuthModal('login', 'Sign in or create an account to evaluate your profile and open your Student Dashboard.');" class="w-full text-left p-4 rounded-2xl bg-white hover:bg-azure-50 border border-coolborder hover:border-azure-400 flex items-center justify-between gap-3 shadow-cool-sm transition-colors group">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-azure-50 text-azure-600 font-display font-extrabold text-sm flex items-center justify-center shrink-0">01</span>
+            <div>
+              <p class="font-bn font-bold text-sm text-cobalt-950 group-hover:text-azure-600" data-i18n="hub_opt_1">Free Profile Assessment</p>
+              <p class="text-xs text-slatecopy" data-i18n="hub_opt_1_sub">Sign In / Login to evaluate your profile</p>
+            </div>
+          </div>
+          <span class="text-azure-600 font-bold text-sm">&rarr;</span>
+        </button>
+        <button type="button" onclick="closeOnlineClassPopup(); openCoursesPage();" class="w-full text-left p-4 rounded-2xl bg-white hover:bg-azure-50 border border-coolborder hover:border-azure-400 flex items-center justify-between gap-3 shadow-cool-sm transition-colors group">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-teal-50 text-tealbrand font-display font-extrabold text-sm flex items-center justify-center shrink-0">02</span>
+            <div>
+              <p class="font-bn font-bold text-sm text-cobalt-950 group-hover:text-azure-600" data-i18n="hub_opt_2">Courses</p>
+              <p class="text-xs text-slatecopy" data-i18n="hub_opt_2_sub">IELTS Standard, Premium, Spoken, Kids' &amp; Writing</p>
+            </div>
+          </div>
+          <span class="text-azure-600 font-bold text-sm">&rarr;</span>
+        </button>
+        <button type="button" onclick="closeOnlineClassPopup(); openMockTestPage('landing');" class="w-full text-left p-4 rounded-2xl bg-white hover:bg-azure-50 border border-coolborder hover:border-azure-400 flex items-center justify-between gap-3 shadow-cool-sm transition-colors group">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-emeraldbrand-50 text-emeraldbrand-600 font-display font-extrabold text-sm flex items-center justify-center shrink-0">03</span>
+            <div>
+              <p class="font-bn font-bold text-sm text-cobalt-950 group-hover:text-azure-600" data-i18n="hub_opt_3">Mock Test</p>
+              <p class="text-xs text-slatecopy" data-i18n="hub_opt_3_sub">CD Mock Tests, Lab Facilities &amp; Spoken English</p>
+            </div>
+          </div>
+          <span class="text-azure-600 font-bold text-sm">&rarr;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
