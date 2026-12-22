@@ -73,21 +73,56 @@
     }, 3600);
   }
 
+  async function getActiveBearerToken() {
+    if (typeof window.getFirebaseIdToken === 'function') {
+      const fbToken = await window.getFirebaseIdToken();
+      if (fbToken) return { token: fbToken, isFirebase: true };
+    }
+    if (state.token) return { token: state.token, isFirebase: false };
+    return { token: null, isFirebase: false };
+  }
+
   async function apiRequest(endpoint, options = {}) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
-    if (state.token) {
-      headers.Authorization = `Bearer ${state.token}`;
+    if (!headers.Authorization) {
+      const active = await getActiveBearerToken();
+      if (active.token) {
+        headers.Authorization = `Bearer ${active.token}`;
+      }
     }
     const res = await fetch(`${API_BASE}${endpoint}`, {
       method: options.method || 'GET',
       headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined
     });
+    const contentType = res.headers.get('content-type') || '';
+    const isJson = contentType.includes('application/json');
     let data = {};
-    try {
-      data = await res.json();
-    } catch (_err) {
-      data = {};
+    if (isJson) {
+      try {
+        data = await res.json();
+      } catch (_err) {
+        data = {};
+      }
+    } else {
+      const text = await res.text().catch(() => '');
+      if (!res.ok) {
+        const error = new Error(`Request failed (${res.status}). Check that the backend API server is running.`);
+        error.status = res.status;
+        throw error;
+      }
+      if (text.trim().startsWith('<')) {
+        const error = new Error(
+          'Received HTML instead of JSON from the API. Make sure your Render service is deployed as a Web Service running `npm start` (not a Static Site).'
+        );
+        error.status = res.status;
+        error.code = 'INVALID_API_RESPONSE';
+        throw error;
+      }
+      const error = new Error('Unexpected non-JSON response from API server.');
+      error.status = res.status;
+      error.code = 'INVALID_API_RESPONSE';
+      throw error;
     }
     if (!res.ok) {
       const error = new Error(data.error || `Request failed (${res.status})`);
@@ -111,6 +146,9 @@
     stopMockTimer();
     state.activeMockTest = null;
     state.pendingAction = null;
+    if (typeof window.firebaseSignOut === 'function') {
+      window.firebaseSignOut();
+    }
     setAuthSession(null, null);
     showToast('You have been logged out.', 'info');
     navigateTo('home');
@@ -121,8 +159,8 @@
     const mobileAuthBtn = document.getElementById('mob-auth-btn');
     const desktopDashBtn = document.getElementById('nav-dashboard-btn');
 
-    if (state.user) {
-      const firstName = state.user.name.split(' ')[0];
+    if (state.user && typeof state.user.name === 'string' && state.user.name.trim()) {
+      const firstName = state.user.name.trim().split(' ')[0];
       if (desktopAuthBtn) {
         desktopAuthBtn.innerHTML = `<span class="w-5 h-5 rounded-full bg-white/25 text-white text-[10px] font-display font-extrabold inline-flex items-center justify-center">${escapeHtml(state.user.name[0].toUpperCase())}</span><span class="truncate max-w-[96px]">${escapeHtml(firstName)}</span>`;
         desktopAuthBtn.setAttribute('onclick', 'openStudentDashboard("profile")');
@@ -365,13 +403,49 @@
   }
 
   function requireLoginThen(action, reasonText) {
-    if (state.user && state.token) {
+    if (state.user) {
       return true;
     }
     state.pendingAction = action;
     window.openAuthModal('login', reasonText);
     return false;
   }
+
+  window.signInWithGoogleAccount = async function () {
+    const btn = document.getElementById('google-signin-btn');
+    if (typeof window.firebaseSignInWithGoogle !== 'function') {
+      setAuthFeedback('Google Sign-In is still loading. Please try again in a moment.', true);
+      return;
+    }
+    if (btn) btn.disabled = true;
+    setAuthFeedback('');
+    try {
+      const { idToken } = await window.firebaseSignInWithGoogle();
+      const data = await apiRequest('/auth/firebase', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${idToken}` }
+      });
+      if (!data || !data.user || !data.user.name) {
+        throw new Error('Unable to sync Google account with server.');
+      }
+      // Never persist Firebase ID tokens in localStorage; fetched fresh per request
+      setAuthSession(null, data.user);
+      setAuthFeedback(data.message || 'Signed in with Google!', false);
+      showToast(`Welcome, ${data.user.name}!`, 'success');
+      setTimeout(() => {
+        window.closeAuthModal();
+        executePendingAction();
+      }, 300);
+    } catch (err) {
+      const msg =
+        err?.code === 'auth/popup-closed-by-user'
+          ? 'Google sign-in popup was closed.'
+          : err?.message || 'Unable to sign in with Google.';
+      setAuthFeedback(msg, true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
 
   /* -------------------------------------------------------------------------
    * COURSE LISTING -> DETAILS -> ENROLL -> WORKSPACE (mermaid-diagram.png)
@@ -1620,14 +1694,52 @@
     }
   }
 
+  window.__handleFirebaseAuthState = async function (fbUser) {
+    if (!fbUser) return;
+    try {
+      const idToken = await fbUser.getIdToken();
+      const data = await apiRequest('/auth/me', {
+        headers: { Authorization: `Bearer ${idToken}` }
+      });
+      if (data && data.user && data.user.name) {
+        state.user = data.user;
+        updateAuthNavbar();
+      }
+    } catch (_err) {
+      // Ignore silently
+    }
+  };
+
   async function restoreSession() {
+    if (typeof window.firebaseAuthReady === 'function') {
+      const fbUser = await window.firebaseAuthReady();
+      if (fbUser) {
+        try {
+          const idToken = await fbUser.getIdToken();
+          const data = await apiRequest('/auth/me', {
+            headers: { Authorization: `Bearer ${idToken}` }
+          });
+          if (data && data.user && data.user.name) {
+            state.user = data.user;
+            updateAuthNavbar();
+            return;
+          }
+        } catch (_err) {
+          // Fall through to JWT check
+        }
+      }
+    }
     if (!state.token) {
       updateAuthNavbar();
       return;
     }
     try {
       const data = await apiRequest('/auth/me');
-      setAuthSession(state.token, data.user);
+      if (data && data.user && data.user.name) {
+        setAuthSession(state.token, data.user);
+      } else {
+        setAuthSession(null, null);
+      }
     } catch (_err) {
       setAuthSession(null, null);
     }
@@ -1666,6 +1778,13 @@
             method: 'POST',
             body
           });
+          if (!data || !data.token || !data.user || !data.user.name) {
+            throw new Error(
+              'Invalid response from authentication server. Make sure the backend API is running and reachable at ' +
+                API_BASE +
+                '.'
+            );
+          }
           setAuthSession(data.token, data.user);
           setAuthFeedback(data.message || 'Authentication successful!', false);
           showToast(`Welcome, ${data.user.name}!`, 'success');
