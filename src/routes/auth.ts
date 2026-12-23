@@ -31,6 +31,21 @@ router.post('/firebase', requireAuth, async (req: AuthRequest, res: Response) =>
   });
 });
 
+function getDbErrorMessage(err: unknown, fallback: string): string {
+  const root = err as { code?: string; cause?: { code?: string } } | null;
+  const code = root?.cause?.code || root?.code || '';
+  if (code === '42P01') {
+    return 'Database tables are not initialized yet. Run the schema migration and seed script.';
+  }
+  if (code === 'ECONNREFUSED' || code === 'ENOTFOUND' || code === 'ETIMEDOUT' || code === 'ECONNRESET') {
+    return 'Cannot connect to PostgreSQL database. Check DATABASE_URL or SQL_* environment variables.';
+  }
+  if (code === '28P01') {
+    return 'Database authentication failed. Check database credentials.';
+  }
+  return fallback;
+}
+
 // POST /api/auth/signup
 router.post('/signup', async (req, res: Response) => {
   try {
@@ -90,7 +105,9 @@ router.post('/signup', async (req, res: Response) => {
     });
   } catch (err) {
     console.error('Signup error:', err);
-    res.status(500).json({ error: 'Unable to create account right now. Please try again.' });
+    res.status(500).json({
+      error: getDbErrorMessage(err, 'Unable to create account right now. Please try again.'),
+    });
   }
 });
 
@@ -131,7 +148,9 @@ router.post('/login', async (req, res: Response) => {
     });
   } catch (err) {
     console.error('Login error:', err);
-    res.status(500).json({ error: 'Unable to log in right now. Please try again.' });
+    res.status(500).json({
+      error: getDbErrorMessage(err, 'Unable to log in right now. Please try again.'),
+    });
   }
 });
 

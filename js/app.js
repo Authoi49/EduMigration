@@ -425,6 +425,7 @@ const initEduApp = () => {
       closeOnlineClassPopup();
       closeAuthModal();
       closeStudentDashboard();
+      if (typeof window.closeUserMenu === 'function') window.closeUserMenu();
       document.getElementById('confirm-modal')?.classList.add('hidden');
     }
   });

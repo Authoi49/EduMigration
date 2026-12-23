@@ -29,7 +29,8 @@
     mockStartedAt: null,
     mockRemainingSec: 0,
     lastMockResult: null,
-    forgotMode: false
+    forgotMode: false,
+    avatarUrl: ''
   };
 
   function escapeHtml(value) {
@@ -142,10 +143,66 @@
     updateAuthNavbar();
   }
 
+  function getSafeAvatarUrl(url) {
+    if (typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    return /^https:\/\//i.test(trimmed) ? trimmed : '';
+  }
+
+  function getInitials(name) {
+    const parts = String(name || 'S').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'S';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function renderAvatarEl(el, name, avatarUrl) {
+    if (!el) return;
+    const initials = getInitials(name);
+    const safeUrl = getSafeAvatarUrl(avatarUrl);
+    el.textContent = '';
+    if (safeUrl) {
+      const img = document.createElement('img');
+      img.src = safeUrl;
+      img.alt = String(name || 'Student');
+      img.className = 'w-full h-full object-cover';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = function () {
+        el.textContent = initials;
+      };
+      el.appendChild(img);
+    } else {
+      el.textContent = initials;
+    }
+  }
+
+  window.closeUserMenu = function () {
+    const dropdown = document.getElementById('nav-avatar-dropdown');
+    const btn = document.getElementById('nav-avatar-btn');
+    const chev = document.getElementById('nav-avatar-chevron');
+    if (dropdown) dropdown.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (chev) chev.classList.remove('rotate-180');
+  };
+
+  window.toggleUserMenu = function (forceState) {
+    const dropdown = document.getElementById('nav-avatar-dropdown');
+    const btn = document.getElementById('nav-avatar-btn');
+    const chev = document.getElementById('nav-avatar-chevron');
+    if (!dropdown) return;
+    const isHidden = dropdown.classList.contains('hidden');
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : isHidden;
+    dropdown.classList.toggle('hidden', !shouldOpen);
+    if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    if (chev) chev.classList.toggle('rotate-180', shouldOpen);
+  };
+
   function logoutStudent() {
     stopMockTimer();
     state.activeMockTest = null;
     state.pendingAction = null;
+    state.avatarUrl = '';
+    window.closeUserMenu();
     if (typeof window.firebaseSignOut === 'function') {
       window.firebaseSignOut();
     }
@@ -156,35 +213,56 @@
 
   function updateAuthNavbar() {
     const desktopAuthBtn = document.getElementById('nav-auth-btn');
+    const desktopUserMenu = document.getElementById('nav-user-menu');
     const mobileAuthBtn = document.getElementById('mob-auth-btn');
-    const desktopDashBtn = document.getElementById('nav-dashboard-btn');
+    const mobileLogoutBtn = document.getElementById('mob-logout-btn');
+    const mobileUserSection = document.getElementById('mob-user-section');
 
-    if (state.user && typeof state.user.name === 'string' && state.user.name.trim()) {
-      const firstName = state.user.name.trim().split(' ')[0];
-      if (desktopAuthBtn) {
-        desktopAuthBtn.innerHTML = `<span class="w-5 h-5 rounded-full bg-white/25 text-white text-[10px] font-display font-extrabold inline-flex items-center justify-center">${escapeHtml(state.user.name[0].toUpperCase())}</span><span class="truncate max-w-[96px]">${escapeHtml(firstName)}</span>`;
-        desktopAuthBtn.setAttribute('onclick', 'openStudentDashboard("profile")');
-      }
-      if (mobileAuthBtn) {
-        mobileAuthBtn.textContent = `${firstName} · Profile`;
-        mobileAuthBtn.setAttribute('onclick', 'toggleMobileMenu(false); openStudentDashboard("profile")');
-      }
-      if (desktopDashBtn) {
-        desktopDashBtn.classList.add('border-azure-400', 'bg-azure-50');
-      }
+    const isSignedIn = Boolean(state.user && typeof state.user.name === 'string' && state.user.name.trim());
+
+    if (isSignedIn) {
+      const fullName = state.user.name.trim();
+      const firstName = fullName.split(/\s+/)[0];
+      const email = state.user.email || '';
+
+      if (desktopAuthBtn) desktopAuthBtn.classList.add('hidden');
+      if (desktopUserMenu) desktopUserMenu.classList.remove('hidden');
+
+      renderAvatarEl(document.getElementById('nav-avatar-circle'), fullName, state.avatarUrl);
+      renderAvatarEl(document.getElementById('menu-avatar-circle'), fullName, state.avatarUrl);
+      renderAvatarEl(document.getElementById('mob-avatar-circle'), fullName, state.avatarUrl);
+
+      const firstNameEl = document.getElementById('nav-user-first-name');
+      if (firstNameEl) firstNameEl.textContent = firstName;
+      const menuNameEl = document.getElementById('menu-user-name');
+      if (menuNameEl) menuNameEl.textContent = fullName;
+      const menuEmailEl = document.getElementById('menu-user-email');
+      if (menuEmailEl) menuEmailEl.textContent = email;
+
+      if (mobileUserSection) mobileUserSection.classList.remove('hidden');
+      const mobNameEl = document.getElementById('mob-user-name');
+      if (mobNameEl) mobNameEl.textContent = fullName;
+      const mobEmailEl = document.getElementById('mob-user-email');
+      if (mobEmailEl) mobEmailEl.textContent = email;
+      if (mobileAuthBtn) mobileAuthBtn.classList.add('hidden');
+      if (mobileLogoutBtn) mobileLogoutBtn.classList.remove('hidden');
     } else {
+      window.closeUserMenu();
+      const label = window.I18N && window.currentLang === 'bn' ? window.I18N.bn.cta_auth : 'Sign Up / Login';
+
+      if (desktopUserMenu) desktopUserMenu.classList.add('hidden');
       if (desktopAuthBtn) {
-        const label = window.I18N && window.currentLang === 'bn' ? window.I18N.bn.cta_auth : 'Sign Up / Login';
+        desktopAuthBtn.classList.remove('hidden');
         desktopAuthBtn.innerHTML = `<span data-i18n="cta_auth">${escapeHtml(label)}</span>`;
         desktopAuthBtn.setAttribute('onclick', "openAuthModal('login')");
       }
+
+      if (mobileUserSection) mobileUserSection.classList.add('hidden');
+      if (mobileLogoutBtn) mobileLogoutBtn.classList.add('hidden');
       if (mobileAuthBtn) {
-        const label = window.I18N && window.currentLang === 'bn' ? window.I18N.bn.cta_auth : 'Sign Up / Login';
+        mobileAuthBtn.classList.remove('hidden');
         mobileAuthBtn.textContent = label;
         mobileAuthBtn.setAttribute('onclick', "toggleMobileMenu(false); openAuthModal('login')");
-      }
-      if (desktopDashBtn) {
-        desktopDashBtn.classList.remove('border-azure-400', 'bg-azure-50');
       }
     }
   }
@@ -420,7 +498,7 @@
     if (btn) btn.disabled = true;
     setAuthFeedback('');
     try {
-      const { idToken } = await window.firebaseSignInWithGoogle();
+      const { user: fbUser, idToken } = await window.firebaseSignInWithGoogle();
       const data = await apiRequest('/auth/firebase', {
         method: 'POST',
         headers: { Authorization: `Bearer ${idToken}` }
@@ -428,6 +506,7 @@
       if (!data || !data.user || !data.user.name) {
         throw new Error('Unable to sync Google account with server.');
       }
+      state.avatarUrl = getSafeAvatarUrl(fbUser?.photoURL || '');
       // Never persist Firebase ID tokens in localStorage; fetched fresh per request
       setAuthSession(null, data.user);
       setAuthFeedback(data.message || 'Signed in with Google!', false);
@@ -1702,6 +1781,7 @@
         headers: { Authorization: `Bearer ${idToken}` }
       });
       if (data && data.user && data.user.name) {
+        state.avatarUrl = getSafeAvatarUrl(fbUser.photoURL || '');
         state.user = data.user;
         updateAuthNavbar();
       }
@@ -1720,6 +1800,7 @@
             headers: { Authorization: `Bearer ${idToken}` }
           });
           if (data && data.user && data.user.name) {
+            state.avatarUrl = getSafeAvatarUrl(fbUser.photoURL || '');
             state.user = data.user;
             updateAuthNavbar();
             return;
@@ -1785,6 +1866,7 @@
                 '.'
             );
           }
+          state.avatarUrl = '';
           setAuthSession(data.token, data.user);
           setAuthFeedback(data.message || 'Authentication successful!', false);
           showToast(`Welcome, ${data.user.name}!`, 'success');
@@ -1858,6 +1940,12 @@
 
   const initApiClient = () => {
     wireForms();
+    document.addEventListener('click', (e) => {
+      const userMenu = document.getElementById('nav-user-menu');
+      if (userMenu && !userMenu.contains(e.target)) {
+        window.closeUserMenu();
+      }
+    });
     restoreSession();
     hydratePublicData();
   };
