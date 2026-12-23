@@ -8,6 +8,7 @@ The frontend previously lived inside a single monolithic `index.html`. It is now
 ├── css/
 │   └── main.css                      # Extracted custom styles & keyframe animations
 ├── js/
+│   ├── include-loader.js             # Client fallback loader for static hosts (no-op with server.ts)
 │   ├── tailwind-config.js            # Tailwind CDN theme configuration
 │   ├── data.js                       # Static fallback dataset (EDU_DATA)
 │   ├── i18n.js                       # English & Bangla translations (I18N)
@@ -55,5 +56,5 @@ The frontend previously lived inside a single monolithic `index.html`. It is now
 ## How HTML Assembly Works
 
 - `index.html` includes each partial with `<!-- @include views/.../file.html -->`.
-- `server.ts` serves `/css` and `/js` statically and expands `<!-- @include ... -->` directives server-side before returning HTML, restricting all paths strictly inside `views/`.
-- Because all DOM elements arrive in the initial HTML response, scripts (`data.js`, `i18n.js`, `app.js`, `firebase-auth.js`, `api-client.js`) execute with zero extra roundtrips and zero race conditions.
+- On Node hosting (`server.ts`), includes are expanded server-side before returning HTML (restricting paths strictly inside `views/`) with zero extra roundtrips.
+- On static hosts (such as Render Static Site), `js/include-loader.js` detects unexpanded `<!-- @include ... -->` comments, fetches the partials from `/views/...`, injects them into the DOM, and then runs `app.js` and `api-client.js` via `window.__onViewsReady`.

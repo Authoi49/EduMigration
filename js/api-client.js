@@ -1856,9 +1856,15 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  const initApiClient = () => {
     wireForms();
     restoreSession();
     hydratePublicData();
-  });
+  };
+
+  if (typeof window.__onViewsReady === 'function') {
+    window.__onViewsReady(initApiClient);
+  } else {
+    document.addEventListener('DOMContentLoaded', initApiClient);
+  }
 })();

@@ -388,7 +388,7 @@ function renderDirectory() {
   `).join('') : `<p class="col-span-full text-center text-sm text-slatecopy py-8">No universities matched your filter. Try selecting "All".</p>`;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+const initEduApp = () => {
   renderMarquee();
   renderIelts();
   renderVisa();
@@ -428,4 +428,10 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('confirm-modal')?.classList.add('hidden');
     }
   });
-});
+};
+
+if (typeof window.__onViewsReady === 'function') {
+  window.__onViewsReady(initEduApp);
+} else {
+  document.addEventListener('DOMContentLoaded', initEduApp);
+}
