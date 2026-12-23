@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
@@ -16,6 +17,27 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env['PORT'] || 3000);
 const ROOT_DIR = __dirname;
+const VIEWS_DIR = path.resolve(ROOT_DIR, 'views');
+const INCLUDE_RE = /<!--\s*@include\s+(views\/[a-zA-Z0-9_./-]+\.html)\s*-->/g;
+
+function expandIncludes(html: string, depth = 0): string {
+  if (depth > 5) {
+    throw new Error('Maximum HTML include depth exceeded.');
+  }
+  return html.replace(INCLUDE_RE, (_match, relPath: string) => {
+    const resolved = path.resolve(ROOT_DIR, relPath);
+    if (!resolved.startsWith(VIEWS_DIR + path.sep)) {
+      throw new Error(`Invalid include path: ${relPath}`);
+    }
+    const partial = fs.readFileSync(resolved, 'utf8');
+    return expandIncludes(partial, depth + 1);
+  });
+}
+
+function renderIndexHtml(): string {
+  const shell = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  return expandIncludes(shell);
+}
 
 const corsOrigin = process.env['CORS_ORIGIN'] || '*';
 app.use(
@@ -50,19 +72,25 @@ app.use('/api', (_req: Request, res: Response) => {
 });
 
 // Serve static frontend files
+app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
 app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
 app.use('/assets', express.static(path.join(ROOT_DIR, 'public', 'assets')));
-app.get('/', (_req: Request, res: Response) => {
-  res.sendFile(path.join(ROOT_DIR, 'index.html'));
-});
-app.get('/index.html', (_req: Request, res: Response) => {
-  res.sendFile(path.join(ROOT_DIR, 'index.html'));
-});
+
+const sendIndex = (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.type('html').send(renderIndexHtml());
+  } catch (err) {
+    next(err);
+  }
+};
+
+app.get('/', sendIndex);
+app.get('/index.html', sendIndex);
 
 // Fallback for SPA navigation
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
-    res.sendFile(path.join(ROOT_DIR, 'index.html'));
+    sendIndex(req, res, next);
     return;
   }
   next();

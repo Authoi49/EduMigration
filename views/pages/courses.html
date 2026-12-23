@@ -1,0 +1,22 @@
+<!-- ======================================================================= -->
+<!-- PAGE 3: COURSE LISTING VIEW (#courses-view)                             -->
+<!-- ======================================================================= -->
+<section id="courses-view" class="hidden min-h-screen w-full max-w-full overflow-x-clip bg-ice py-8 sm:py-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-2">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-azure-600 hover:text-cobalt-950 transition-colors">
+          &larr; Back to Home
+        </button>
+        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-cobalt-950 leading-tight">
+          IELTS &amp; English <span class="text-azure-600">Courses</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slatecopy">Choose a course to view its overview, modules, mentor information, benefits, and enroll online.</p>
+      </div>
+      <button type="button" onclick="openMockTestPage('landing')" class="btn-azure px-5 py-3 rounded-2xl font-display font-bold text-xs sm:text-sm shrink-0">
+        Try Free Mock Test &rarr;
+      </button>
+    </div>
+    <div id="courses-list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </div>
+</section>

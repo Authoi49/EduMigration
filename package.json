@@ -7,7 +7,7 @@
   "scripts": {
     "start": "tsx server.ts",
     "dev": "tsx server.ts",
-    "build": "tsc --noEmit && node --check js/api-client.js",
+    "build": "tsc --noEmit && node --check js/tailwind-config.js && node --check js/data.js && node --check js/i18n.js && node --check js/app.js && node --check js/api-client.js",
     "seed": "tsx src/db/seed.ts"
   },
   "engines": {
