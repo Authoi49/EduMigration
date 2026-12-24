@@ -54,4 +54,19 @@
         }
       }, 120);
     }
+    document.addEventListener('click', (e) => {
+  const drawer = document.getElementById('mobile-menu-drawer');
+  const btn = document.querySelector('[aria-label="Toggle Menu"]');
+  if (!drawer || !btn) return;
+
+  if (!drawer.contains(e.target) && !btn.contains(e.target)) {
+    drawer.classList.add('hidden');
+  }
+
+  setTimeout(() => {
+    const open = !drawer.classList.contains('hidden');
+    btn.querySelector('path').setAttribute('d',
+      open ? 'M6 6l12 12M18 6L6 18' : 'M4 6h16M4 12h16M4 18h16');
+  });
+}, true);
 
