@@ -5,6 +5,7 @@
       renderMentors();
       renderFeaturedUnis();
       renderReviews();
+      initPremiumMotion();
       setLanguage('en');
 
       document.getElementById('ielts-prev')?.addEventListener('click', () => { ieltsIdx = (ieltsIdx - 1 + EDU_DATA.ieltsSuccessList.length) % EDU_DATA.ieltsSuccessList.length; renderIelts(); });
@@ -28,6 +29,7 @@
       window.renderFeaturedUnis = renderFeaturedUnis;
       window.renderReviews = renderReviews;
       window.renderDirectory = renderDirectory;
+      window.initPremiumMotion = initPremiumMotion;
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {

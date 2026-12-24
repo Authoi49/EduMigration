@@ -154,37 +154,83 @@
     navigateTo('home');
   }
 
+  function closeAccountMenu() {
+    const menu = document.getElementById('nav-account-menu');
+    const btn = document.getElementById('nav-auth-btn');
+    if (menu) menu.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleAccountMenu(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('nav-account-menu');
+    const btn = document.getElementById('nav-auth-btn');
+    if (!menu) return;
+    const willOpen = menu.classList.contains('hidden');
+    menu.classList.toggle('hidden', !willOpen);
+    if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+  }
+
+  window.toggleAccountMenu = toggleAccountMenu;
+  window.closeAccountMenu = closeAccountMenu;
+
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('nav-account-wrap');
+    if (wrap && !wrap.contains(e.target)) {
+      closeAccountMenu();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAccountMenu();
+  });
+
   function updateAuthNavbar() {
     const desktopAuthBtn = document.getElementById('nav-auth-btn');
     const mobileAuthBtn = document.getElementById('mob-auth-btn');
-    const desktopDashBtn = document.getElementById('nav-dashboard-btn');
+    const mobAccountMenu = document.getElementById('mob-account-menu');
+    const isLoggedIn = Boolean(state.user && typeof state.user.name === 'string' && state.user.name.trim());
 
-    if (state.user && typeof state.user.name === 'string' && state.user.name.trim()) {
-      const firstName = state.user.name.trim().split(' ')[0];
+    if (isLoggedIn) {
+      const fullName = state.user.name.trim();
+      const firstName = fullName.split(' ')[0];
+      const initial = fullName[0].toUpperCase();
+      const email = state.user.email || '';
+
       if (desktopAuthBtn) {
-        desktopAuthBtn.innerHTML = `<span class="w-5 h-5 rounded-full bg-white/25 text-white text-[10px] font-display font-extrabold inline-flex items-center justify-center">${escapeHtml(state.user.name[0].toUpperCase())}</span><span class="truncate max-w-[96px]">${escapeHtml(firstName)}</span>`;
-        desktopAuthBtn.setAttribute('onclick', 'openStudentDashboard("profile")');
+        desktopAuthBtn.innerHTML = `<span class="w-6 h-6 rounded-full bg-white/25 text-white text-[11px] font-display font-extrabold inline-flex items-center justify-center shrink-0">${escapeHtml(initial)}</span><span class="truncate max-w-[96px]">${escapeHtml(firstName)}</span><svg class="w-3.5 h-3.5 opacity-85 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>`;
+        desktopAuthBtn.setAttribute('onclick', 'toggleAccountMenu(event)');
+        desktopAuthBtn.setAttribute('aria-haspopup', 'menu');
+        desktopAuthBtn.setAttribute('aria-expanded', 'false');
       }
-      if (mobileAuthBtn) {
-        mobileAuthBtn.textContent = `${firstName} · Profile`;
-        mobileAuthBtn.setAttribute('onclick', 'toggleMobileMenu(false); openStudentDashboard("profile")');
-      }
-      if (desktopDashBtn) {
-        desktopDashBtn.classList.add('border-azure-400', 'bg-azure-50');
-      }
+      const navAccName = document.getElementById('nav-account-name');
+      const navAccEmail = document.getElementById('nav-account-email');
+      if (navAccName) navAccName.textContent = fullName;
+      if (navAccEmail) navAccEmail.textContent = email;
+
+      if (mobAccountMenu) mobAccountMenu.classList.remove('hidden');
+      const mobAvatar = document.getElementById('mob-account-avatar');
+      const mobName = document.getElementById('mob-account-name');
+      const mobEmail = document.getElementById('mob-account-email');
+      if (mobAvatar) mobAvatar.textContent = initial;
+      if (mobName) mobName.textContent = fullName;
+      if (mobEmail) mobEmail.textContent = email;
+      if (mobileAuthBtn) mobileAuthBtn.classList.add('hidden');
     } else {
+      closeAccountMenu();
       if (desktopAuthBtn) {
         const label = window.I18N && window.currentLang === 'bn' ? window.I18N.bn.cta_auth : 'Sign Up / Login';
         desktopAuthBtn.innerHTML = `<span data-i18n="cta_auth">${escapeHtml(label)}</span>`;
         desktopAuthBtn.setAttribute('onclick', "openAuthModal('login')");
+        desktopAuthBtn.removeAttribute('aria-haspopup');
+        desktopAuthBtn.removeAttribute('aria-expanded');
       }
+      if (mobAccountMenu) mobAccountMenu.classList.add('hidden');
       if (mobileAuthBtn) {
         const label = window.I18N && window.currentLang === 'bn' ? window.I18N.bn.cta_auth : 'Sign Up / Login';
         mobileAuthBtn.textContent = label;
         mobileAuthBtn.setAttribute('onclick', "toggleMobileMenu(false); openAuthModal('login')");
-      }
-      if (desktopDashBtn) {
-        desktopDashBtn.classList.remove('border-azure-400', 'bg-azure-50');
+        mobileAuthBtn.classList.remove('hidden');
       }
     }
   }
@@ -1858,6 +1904,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     wireForms();
+    updateAuthNavbar();
     restoreSession();
     hydratePublicData();
   });

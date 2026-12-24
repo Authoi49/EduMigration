@@ -1,22 +1,20 @@
 import 'dotenv/config';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import appointmentRoutes from './src/routes/appointments.ts';
-import authRoutes from './src/routes/auth.ts';
-import courseRoutes from './src/routes/courses.ts';
-import dashboardRoutes from './src/routes/dashboard.ts';
-import mockTestRoutes from './src/routes/mockTests.ts';
-import publicRoutes from './src/routes/public.ts';
+import { adminAuth, firebaseConfig } from './src/lib/firebase-admin.ts';
 
+const require = createRequire(import.meta.url);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = Number(process.env['PORT'] || 3000);
 const ROOT_DIR = __dirname;
+const hasPostgres = Boolean(process.env['SQL_HOST'] && process.env['SQL_DB_NAME']);
 
 const corsOrigin = process.env['CORS_ORIGIN'] || '*';
 app.use(
@@ -32,23 +30,140 @@ app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
     ok: true,
     service: 'EduMigration API',
-    database: 'PostgreSQL',
+    database: hasPostgres ? 'PostgreSQL' : 'SQLite (in-memory/local fallback)',
     timestamp: new Date().toISOString(),
   });
 });
 
-// Mount API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/public', publicRoutes);
-app.use('/api/courses', courseRoutes);
-app.use('/api/mock-tests', mockTestRoutes);
-app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/appointments', appointmentRoutes);
+function isLikelyFirebaseToken(token: string): boolean {
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')) as {
+      iss?: string;
+    };
+    return payload.iss === `https://securetoken.google.com/${firebaseConfig.projectId}`;
+  } catch {
+    return false;
+  }
+}
 
-// 404 for unknown API endpoints
-app.use('/api', (_req: Request, res: Response) => {
-  res.status(404).json({ error: 'API endpoint not found.' });
-});
+async function mountApiRoutes() {
+  if (hasPostgres) {
+    const [
+      { default: appointmentRoutes },
+      { default: authRoutes },
+      { default: courseRoutes },
+      { default: dashboardRoutes },
+      { default: mockTestRoutes },
+      { default: publicRoutes },
+    ] = await Promise.all([
+      import('./src/routes/appointments.ts'),
+      import('./src/routes/auth.ts'),
+      import('./src/routes/courses.ts'),
+      import('./src/routes/dashboard.ts'),
+      import('./src/routes/mockTests.ts'),
+      import('./src/routes/public.ts'),
+    ]);
+
+    app.use('/api/auth', authRoutes);
+    app.use('/api/public', publicRoutes);
+    app.use('/api/courses', courseRoutes);
+    app.use('/api/mock-tests', mockTestRoutes);
+    app.use('/api/dashboard', dashboardRoutes);
+    app.use('/api/appointments', appointmentRoutes);
+    return;
+  }
+
+  console.warn(
+    '[AI Studio] PostgreSQL env vars (SQL_HOST, SQL_DB_NAME) not set — using bundled sql.js database fallback.'
+  );
+  const { getDb, queryOne, run } = require('./server/db.js');
+  const { seedDatabase } = require('./server/seed.js');
+  const { sanitizeUser, signToken } = require('./server/middleware/auth.js');
+
+  await getDb();
+  await seedDatabase(false);
+
+  async function resolveFirebaseUserToLocal(token: string) {
+    const decoded = await adminAuth.verifyIdToken(token);
+    if (!decoded || !decoded.email) return null;
+    const email = String(decoded.email).trim().toLowerCase();
+    const displayName =
+      (typeof decoded.name === 'string' && decoded.name.trim()) ||
+      email.split('@')[0] ||
+      'Student';
+    const sqlDb = await getDb();
+    let user = queryOne(sqlDb, 'SELECT * FROM users WHERE email = ?', [email]);
+    if (!user) {
+      const insertRes = run(
+        sqlDb,
+        `INSERT INTO users (name, email, phone, institution, password_hash, role)
+         VALUES (?, ?, '', '', '', 'student')`,
+        [displayName, email]
+      );
+      user = queryOne(sqlDb, 'SELECT * FROM users WHERE id = ?', [insertRes.lastInsertRowid]);
+    }
+    return user;
+  }
+
+  type FirebaseBridgedRequest = Request & { firebaseUser?: Record<string, unknown> };
+
+  // Bridge Firebase ID tokens (Google Sign-In) into local sql.js sessions
+  app.use('/api', async (req: FirebaseBridgedRequest, _res: Response, next: NextFunction) => {
+    const header = req.headers.authorization || '';
+    if (header.startsWith('Bearer ')) {
+      const token = header.slice('Bearer '.length).trim();
+      if (token && isLikelyFirebaseToken(token)) {
+        try {
+          const user = await resolveFirebaseUserToLocal(token);
+          if (user) {
+            req.firebaseUser = user;
+            req.headers.authorization = `Bearer ${signToken(user)}`;
+          }
+        } catch {
+          // Leave header unchanged so requireAuth rejects invalid token
+        }
+      }
+    }
+    next();
+  });
+
+  app.get('/api/auth/config', (_req: Request, res: Response) => {
+    res.json({ firebaseConfig });
+  });
+
+  app.post('/api/auth/firebase', async (req: FirebaseBridgedRequest, res: Response) => {
+    if (!req.firebaseUser) {
+      const header = req.headers.authorization || '';
+      res.status(401).json({
+        error: header.startsWith('Bearer ')
+          ? 'Invalid or expired Google session token.'
+          : 'Login required. Please sign in or create an account to continue.',
+        code: header.startsWith('Bearer ') ? 'INVALID_TOKEN' : 'AUTH_REQUIRED',
+      });
+      return;
+    }
+    res.json({
+      message: 'Signed in with Google successfully!',
+      user: sanitizeUser(req.firebaseUser),
+    });
+  });
+
+  const authRoutes = require('./server/routes/auth.js');
+  const publicRoutes = require('./server/routes/public.js');
+  const courseRoutes = require('./server/routes/courses.js');
+  const mockTestRoutes = require('./server/routes/mockTests.js');
+  const dashboardRoutes = require('./server/routes/dashboard.js');
+  const appointmentRoutes = require('./server/routes/appointments.js');
+
+  app.use('/api/auth', authRoutes);
+  app.use('/api/public', publicRoutes);
+  app.use('/api/courses', courseRoutes);
+  app.use('/api/mock-tests', mockTestRoutes);
+  app.use('/api/dashboard', dashboardRoutes);
+  app.use('/api/appointments', appointmentRoutes);
+}
 
 // Serve static frontend files
 app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
@@ -68,21 +183,35 @@ const sendPage = (_req: Request, res: Response) => {
 app.get('/', sendPage);
 app.get('/index.html', sendPage);
 
-// Fallback for SPA navigation
-app.use((req: Request, res: Response, next: NextFunction) => {
-  if (req.method === 'GET' && !req.path.startsWith('/api')) {
-    sendPage(req, res);
-    return;
-  }
-  next();
-});
+async function startServer() {
+  await mountApiRoutes();
 
-// Global error handler
-app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  console.error('Unhandled server error:', err);
-  res.status(500).json({ error: 'Internal server error.' });
-});
+  // 404 for unknown API endpoints
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`EduMigration server running on http://0.0.0.0:${PORT}`);
+  // Fallback for SPA navigation
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      sendPage(req, res);
+      return;
+    }
+    next();
+  });
+
+  // Global error handler
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('Unhandled server error:', err);
+    res.status(500).json({ error: 'Internal server error.' });
+  });
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`EduMigration server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
 });

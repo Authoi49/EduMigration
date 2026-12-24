@@ -132,3 +132,453 @@ html, body {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* ===========================================================================
+ * PREMIUM SECTION MOTION — Mentors' Panel, Partner Uni, Study Abroad Journey
+ * =========================================================================== */
+
+/* Shared Scroll-Reveal Choreography */
+.motion-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.975);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  will-change: transform, opacity;
+}
+.motion-reveal.is-in-view {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Ambient Section Depth Backdrop (non-intrusive) */
+.section-ambient {
+  position: relative;
+  overflow: hidden;
+}
+.section-ambient > * {
+  position: relative;
+  z-index: 1;
+}
+.section-ambient::before,
+.section-ambient::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(60px);
+  opacity: 0.42;
+  z-index: 0;
+}
+.section-ambient--azure::before {
+  width: 320px;
+  height: 320px;
+  top: -110px;
+  left: -90px;
+  background: radial-gradient(circle, rgba(18, 139, 255, 0.28), transparent 70%);
+  animation: ambientDrift 12s ease-in-out infinite alternate;
+}
+.section-ambient--azure::after {
+  width: 280px;
+  height: 280px;
+  bottom: -100px;
+  right: -70px;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.22), transparent 70%);
+  animation: ambientDrift 15s ease-in-out infinite alternate-reverse;
+}
+.section-ambient--teal::before {
+  width: 300px;
+  height: 300px;
+  top: -90px;
+  right: -80px;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.22), transparent 70%);
+  animation: ambientDrift 14s ease-in-out infinite alternate;
+}
+.section-ambient--teal::after {
+  width: 280px;
+  height: 280px;
+  bottom: -100px;
+  left: -70px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.22), transparent 70%);
+  animation: ambientDrift 16s ease-in-out infinite alternate-reverse;
+}
+@keyframes ambientDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(26px, -18px, 0) scale(1.08); }
+}
+
+/* Interactive Cursor Spotlight Surface */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+}
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(18, 139, 255, 0.11),
+    rgba(13, 148, 136, 0.04) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 1) MENTORS' PANEL CARDS */
+.mentor-card {
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s ease;
+}
+.mentor-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #128BFF 0%, #0D9488 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+.mentor-card.is-in-view:hover {
+  transform: translate3d(0, -7px, 0);
+  border-color: #4EA4FF;
+  box-shadow: 0 24px 48px -20px rgba(11, 45, 89, 0.24), 0 0 0 1px rgba(18, 139, 255, 0.12);
+  transition-delay: 0ms;
+}
+.mentor-card:hover::after {
+  transform: scaleX(1);
+}
+
+.mentor-avatar {
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.35s ease,
+    color 0.3s ease,
+    box-shadow 0.4s ease;
+  animation: mentorFloat 4.2s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+.mentor-card:hover .mentor-avatar {
+  animation-play-state: paused;
+  transform: translate3d(0, -2px, 0) scale(1.1) rotate(-4deg);
+  background: linear-gradient(135deg, #128BFF 0%, #0B4782 100%);
+  color: #FFFFFF;
+  box-shadow: 0 12px 24px -8px rgba(18, 139, 255, 0.52), 0 0 0 5px rgba(18, 139, 255, 0.12);
+}
+@keyframes mentorFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+/* 2) PARTNER UNI CARDS */
+.uni-card {
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+.uni-card::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  left: -130%;
+  width: 65%;
+  height: 120%;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 80%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+.uni-card.is-in-view:hover {
+  transform: translate3d(0, -6px, 0);
+  background-color: #FFFFFF;
+  border-color: #4EA4FF;
+  box-shadow: 0 22px 44px -18px rgba(11, 45, 89, 0.22), 0 0 0 1px rgba(18, 139, 255, 0.1);
+  transition-delay: 0ms;
+}
+.uni-card:hover::after {
+  left: 165%;
+}
+.uni-arrow {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.uni-card:hover .uni-arrow {
+  transform: translate3d(5px, 0, 0);
+}
+.uni-video-btn {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.uni-video-btn:hover {
+  background-color: #128BFF;
+  transform: scale(1.06);
+  box-shadow: 0 8px 18px -6px rgba(18, 139, 255, 0.55);
+}
+
+/* Soft breathing glow on Explore 1,200+ Universities CTA */
+.btn-cta-glow {
+  animation: ctaGlowPulse 3.4s ease-in-out infinite;
+}
+@keyframes ctaGlowPulse {
+  0%, 100% { box-shadow: 0 10px 24px -8px rgba(18, 139, 255, 0.55), 0 0 0 0 rgba(18, 139, 255, 0.24); }
+  50% { box-shadow: 0 14px 30px -8px rgba(18, 139, 255, 0.68), 0 0 0 8px rgba(18, 139, 255, 0); }
+}
+
+/* 3) STUDY ABROAD JOURNEY IN 3 STEPS */
+.journey-connector {
+  position: relative;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(18, 139, 255, 0.14);
+  overflow: visible;
+}
+.journey-connector-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #128BFF 0%, #0D9488 52%, #10B981 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+  box-shadow: 0 0 16px rgba(18, 139, 255, 0.35);
+}
+.process-grid-wrap.is-in-view .journey-connector-fill {
+  transform: scaleX(1);
+}
+.journey-node {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 3px solid #128BFF;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) var(--node-delay, 0.2s);
+  box-shadow: 0 0 0 0 rgba(18, 139, 255, 0.35);
+}
+.journey-node--1 { left: 16.66%; border-color: #128BFF; }
+.journey-node--2 { left: 50%; border-color: #0D9488; }
+.journey-node--3 { left: 83.33%; border-color: #10B981; }
+.process-grid-wrap.is-in-view .journey-node {
+  transform: translate(-50%, -50%) scale(1);
+  animation: nodeRipple 2.8s ease-out infinite;
+  animation-delay: calc(var(--node-delay, 0.2s) + 0.35s);
+}
+@keyframes nodeRipple {
+  0% { box-shadow: 0 0 0 0 rgba(18, 139, 255, 0.35); }
+  70% { box-shadow: 0 0 0 10px rgba(18, 139, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(18, 139, 255, 0); }
+}
+
+.journey-runner {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2px solid #0D9488;
+  box-shadow: 0 0 12px rgba(13, 148, 136, 0.75);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+.process-grid-wrap.is-in-view .journey-runner {
+  animation: journeyTravel 3.6s cubic-bezier(0.4, 0, 0.2, 1) 1.3s infinite;
+}
+@keyframes journeyTravel {
+  0% { left: 16.66%; opacity: 0; }
+  12% { opacity: 1; }
+  85% { left: 83.33%; opacity: 1; }
+  100% { left: 83.33%; opacity: 0; }
+}
+
+.step-card {
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s ease;
+}
+.step-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: var(--step-accent, linear-gradient(90deg, #128BFF, #0A70D6));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+.step-card.is-in-view::after {
+  transform: scaleX(1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.step-card.is-in-view:hover {
+  transform: translate3d(0, -7px, 0);
+  border-color: var(--step-border, #4EA4FF);
+  box-shadow: 0 24px 48px -20px rgba(11, 45, 89, 0.22);
+  transition-delay: 0ms;
+}
+.step-badge {
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.38s ease;
+}
+.step-card.is-in-view .step-badge {
+  animation: stepBadgePop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 0.16s);
+}
+.step-card:hover .step-badge {
+  transform: scale(1.12) rotate(-6deg);
+  box-shadow: 0 10px 22px -8px var(--step-glow, rgba(18, 139, 255, 0.45));
+}
+@keyframes stepBadgePop {
+  0% { transform: scale(0.7) translateY(8px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* 4) STUDENT REVIEWS VIDEO CARDS */
+.review-card {
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s ease;
+}
+.review-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #128BFF 0%, #0D9488 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+.review-card.is-in-view:hover {
+  transform: translate3d(0, -7px, 0);
+  border-color: #4EA4FF;
+  box-shadow: 0 24px 48px -20px rgba(11, 45, 89, 0.24), 0 0 0 1px rgba(18, 139, 255, 0.12);
+  transition-delay: 0ms;
+}
+.review-card:hover::after {
+  transform: scaleX(1);
+}
+
+.review-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #128BFF;
+  box-shadow: 0 0 0 0 rgba(18, 139, 255, 0.55);
+  animation: reviewDotPulse 2.4s ease-out infinite;
+}
+@keyframes reviewDotPulse {
+  0% { box-shadow: 0 0 0 0 rgba(18, 139, 255, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(18, 139, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(18, 139, 255, 0); }
+}
+
+.review-watch-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.review-watch-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -110%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 85%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.review-watch-btn:hover {
+  background: linear-gradient(135deg, #128BFF 0%, #0A70D6 100%);
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 12px 24px -10px rgba(18, 139, 255, 0.6);
+}
+.review-watch-btn:hover::after {
+  left: 150%;
+}
+.review-play-icon {
+  display: inline-block;
+  font-size: 10px;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.review-card:hover .review-play-icon,
+.review-watch-btn:hover .review-play-icon {
+  transform: scale(1.25) translateX(1px);
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .motion-reveal,
+  .mentor-card,
+  .uni-card,
+  .step-card,
+  .review-card,
+  .journey-connector-fill,
+  .journey-node {
+    transition: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .mentor-avatar,
+  .btn-cta-glow,
+  .journey-runner,
+  .review-live-dot,
+  .section-ambient::before,
+  .section-ambient::after {
+    animation: none !important;
+  }
+  .uni-card::after,
+  .review-watch-btn::after {
+    display: none !important;
+  }
+}
