@@ -20,7 +20,7 @@
         swipe_hint: 'Swipe or click',
         mentors_kicker: 'Expert Guidance Team', mentors_heading: "Mentors' Panel",
         mentors_sub: 'Meet our dedicated IELTS instructors, study abroad counselors, and visa specialists.',
-        pop_kicker: 'Featured EduMigration Partners', pop_heading: 'A Glimpse of Partner Uni',
+        pop_kicker: 'Featured EduMigration Partners', pop_heading: 'A Glimpse of Partner Universities',
         pop_sub: 'Click any university to explore its complete courses, campus details, and country options.',
         pop_cta: 'Explore 1,200+ Universities →',
         proc_heading: 'Your Study Abroad Journey in 3 Steps',
