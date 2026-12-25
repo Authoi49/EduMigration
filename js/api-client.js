@@ -185,6 +185,40 @@
     if (e.key === 'Escape') closeAccountMenu();
   });
 
+  function getInitials(name) {
+    const parts = String(name || 'S').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return (parts[0] || 'S').slice(0, 2).toUpperCase();
+  }
+
+  function getTimeGreeting() {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) {
+      return {
+        label: 'Good Morning',
+        icon: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.07l-.7.7M6.34 17.66l-.7.7m12.72 0l-.7-.7M6.34 6.34l-.7-.7M12 7a5 5 0 100 10 5 5 0 000-10z"/></svg>'
+      };
+    }
+    if (hour >= 12 && hour < 17) {
+      return {
+        label: 'Good Afternoon',
+        icon: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.07l-.7.7M6.34 17.66l-.7.7m12.72 0l-.7-.7M6.34 6.34l-.7-.7M12 7a5 5 0 100 10 5 5 0 000-10z"/></svg>'
+      };
+    }
+    if (hour >= 17 && hour < 21) {
+      return {
+        label: 'Good Evening',
+        icon: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>'
+      };
+    }
+    return {
+      label: 'Good Night',
+      icon: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>'
+    };
+  }
+
   function updateAuthNavbar() {
     const desktopAuthBtn = document.getElementById('nav-auth-btn');
     const mobileAuthBtn = document.getElementById('mob-auth-btn');
@@ -193,18 +227,20 @@
 
     if (isLoggedIn) {
       const fullName = state.user.name.trim();
-      const firstName = fullName.split(' ')[0];
-      const initial = fullName[0].toUpperCase();
+      const initials = getInitials(fullName);
       const email = state.user.email || '';
 
       if (desktopAuthBtn) {
-        desktopAuthBtn.innerHTML = `<span class="w-6 h-6 rounded-full bg-white/25 text-white text-[11px] font-display font-extrabold inline-flex items-center justify-center shrink-0">${escapeHtml(initial)}</span><span class="truncate max-w-[96px]">${escapeHtml(firstName)}</span><svg class="w-3.5 h-3.5 opacity-85 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>`;
+        desktopAuthBtn.className = 'px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 bg-gradient-to-r from-cobalt-950 via-cobalt-900 to-azure-600 text-white shadow-sm ring-1 ring-azure-300/40 hover:brightness-110 transition-all';
+        desktopAuthBtn.innerHTML = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Dashboard</span>`;
         desktopAuthBtn.setAttribute('onclick', 'toggleAccountMenu(event)');
         desktopAuthBtn.setAttribute('aria-haspopup', 'menu');
         desktopAuthBtn.setAttribute('aria-expanded', 'false');
       }
+      const navAccAvatar = document.getElementById('nav-account-avatar');
       const navAccName = document.getElementById('nav-account-name');
       const navAccEmail = document.getElementById('nav-account-email');
+      if (navAccAvatar) navAccAvatar.textContent = initials;
       if (navAccName) navAccName.textContent = fullName;
       if (navAccEmail) navAccEmail.textContent = email;
 
@@ -212,7 +248,7 @@
       const mobAvatar = document.getElementById('mob-account-avatar');
       const mobName = document.getElementById('mob-account-name');
       const mobEmail = document.getElementById('mob-account-email');
-      if (mobAvatar) mobAvatar.textContent = initial;
+      if (mobAvatar) mobAvatar.textContent = initials;
       if (mobName) mobName.textContent = fullName;
       if (mobEmail) mobEmail.textContent = email;
       if (mobileAuthBtn) mobileAuthBtn.classList.add('hidden');
@@ -220,6 +256,7 @@
       closeAccountMenu();
       if (desktopAuthBtn) {
         const label = window.I18N && window.currentLang === 'bn' ? window.I18N.bn.cta_auth : 'Sign Up / Login';
+        desktopAuthBtn.className = 'btn-azure px-4 py-2 rounded-full font-bn font-bold text-xs sm:text-sm inline-flex items-center gap-1.5';
         desktopAuthBtn.innerHTML = `<span data-i18n="cta_auth">${escapeHtml(label)}</span>`;
         desktopAuthBtn.setAttribute('onclick', "openAuthModal('login')");
         desktopAuthBtn.removeAttribute('aria-haspopup');
@@ -281,7 +318,7 @@
       return;
     }
     if (view === 'dashboard') {
-      window.openStudentDashboard(sectionId || 'courses');
+      window.openStudentDashboard(sectionId || 'overview');
       return;
     }
 
@@ -432,11 +469,11 @@
     const action = state.pendingAction;
     state.pendingAction = null;
     if (!action) {
-      await window.openStudentDashboard('courses');
+      await window.openStudentDashboard('overview');
       return;
     }
     if (action.type === 'dashboard') {
-      await window.openStudentDashboard(action.tab || 'courses');
+      await window.openStudentDashboard(action.tab || 'overview');
     } else if (action.type === 'enroll') {
       await performEnrollAndOpenWorkspace(action.slug);
     } else if (action.type === 'mock_instructions') {
@@ -444,7 +481,7 @@
     } else if (action.type === 'mock_start') {
       await window.startSelectedMockTest(action.testType);
     } else {
-      await window.openStudentDashboard('courses');
+      await window.openStudentDashboard('overview');
     }
   }
 
@@ -1415,7 +1452,7 @@
    * STUDENT DASHBOARD (student-login.png)
    * Exact 4 tabs: My Courses, Free Mock Tests, My Profile, Learning Progress
    * ------------------------------------------------------------------------- */
-  window.openStudentDashboard = async function (tab = 'courses') {
+  window.openStudentDashboard = async function (tab = 'overview') {
     if (!requireLoginThen({ type: 'dashboard', tab }, 'Login required to access your Student Dashboard, enrolled courses, and mock test history.')) {
       return;
     }
@@ -1450,79 +1487,264 @@
   function renderStudentDashboard(data) {
     const mount = document.getElementById('dashboard-mount');
     if (!mount) return;
-    const p = data.profile;
+    const p = data.profile || {};
     const courses = data.enrolled_courses || [];
     const results = data.mock_test_results || [];
     const lp = data.learning_progress || {};
     const appts = data.appointments || [];
-    const tab = state.currentDashboardTab || 'courses';
+    const tab = state.currentDashboardTab || 'overview';
+    const initials = getInitials(p.name);
+    const greeting = getTimeGreeting();
+    const hasPhone = Boolean(p.phone && String(p.phone).trim());
+    const hasGoal = Boolean(p.target_country && p.target_degree);
 
-    const tabBtn = (key, label) => `
-      <button type="button" onclick="switchDashboardTab('${key}')"
-        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition-colors ${tab === key ? 'bg-cobalt-950 text-white shadow-sm' : 'bg-white text-slatecopy border border-coolborder hover:border-azure-400'}">
-        ${label}
-      </button>`;
+    const icons = {
+      overview: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>',
+      courses: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
+      mockTests: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>',
+      progress: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>',
+      appointments: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>',
+      profile: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>',
+      settings: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
+      edit: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>',
+      logout: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/></svg>',
+      mail: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>',
+      phone: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>',
+      shield: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>',
+      checkCircle: '<svg class="w-5 h-5 text-emeraldbrand-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>'
+    };
 
-    let tabContent = '';
-    if (tab === 'courses') {
-      tabContent = courses.length
-        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            ${courses
-              .map(
-                (c) => `
-              <div class="bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-4">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="px-2.5 py-1 rounded-full bg-azure-50 text-azure-600 text-[10px] font-bold">${escapeHtml(c.category)}</span>
-                    <h3 class="font-display font-extrabold text-lg text-cobalt-950 mt-2">${escapeHtml(c.title)}</h3>
-                    <p class="text-xs text-slatecopy mt-0.5">${escapeHtml(c.mentor_name)} &bull; ${escapeHtml(c.schedule)}</p>
-                  </div>
-                  <span class="font-display font-extrabold text-sm text-azure-600">${c.progress_percent}%</span>
+    const navItem = (key, label, icon, count = null) => {
+      const isActive = tab === key;
+      return `
+        <button type="button" onclick="switchDashboardTab('${key}')"
+          class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            isActive
+              ? 'bg-gradient-to-r from-cobalt-950 via-cobalt-900 to-cobalt-800 text-white shadow-sm'
+              : 'text-slatecopy hover:bg-azure-50 hover:text-cobalt-950'
+          }">
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+              isActive ? 'bg-white/15 text-white' : 'bg-azure-50 text-cobalt-800'
+            }">${icon}</span>
+            <span class="truncate">${label}</span>
+          </span>
+          ${
+            count !== null
+              ? `<span class="w-6 h-6 rounded-full text-[11px] font-display font-extrabold tabular-nums inline-flex items-center justify-center shrink-0 ${
+                  isActive ? 'bg-white/20 text-white' : 'bg-azure-50 text-cobalt-900'
+                }">${escapeHtml(count)}</span>`
+              : ''
+          }
+        </button>`;
+    };
+
+    let mainContent = '';
+    if (tab === 'overview') {
+      const needsProfile = !hasPhone || !hasGoal;
+      const noticeCard = needsProfile
+        ? `
+          <div class="bg-amber-50/75 border border-amber-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 text-cobalt-950 font-display font-bold text-sm">
+              <span class="text-cobalt-800">${icons.shield}</span>
+              <span>Profile Details Recommended</span>
+            </div>
+            <div class="bg-white rounded-xl border border-amber-100 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">${icons.profile}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-cobalt-950 truncate">${escapeHtml(p.email)}</p>
+                  <p class="text-xs font-semibold text-amber-600">${!hasPhone ? 'Add your phone number and study goal' : 'Add your target country and degree'}</p>
                 </div>
-                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-                  <div class="h-full rounded-full bg-gradient-to-r from-azure-500 to-tealbrand" style="width:${c.progress_percent}%"></div>
-                </div>
-                <div class="flex flex-wrap justify-between gap-2 text-xs text-slatecopy">
-                  <span>Lessons: <strong class="text-cobalt-950">${c.completed_lessons}/${c.total_lessons}</strong></span>
-                  <span>Assignments: <strong class="text-cobalt-950">${c.submitted_assignments}/${c.total_assignments}</strong></span>
-                </div>
-                <p class="text-xs text-tealbrand font-semibold">Next: ${escapeHtml(c.next_lesson)}</p>
-                <button type="button" onclick="openCourseWorkspace('${escapeHtml(c.slug)}', 'lessons')" class="btn-azure w-full py-2.5 rounded-xl font-display font-bold text-xs">
-                  Open Lessons, Progress &amp; Assignments &rarr;
-                </button>
-              </div>`
-              )
-              .join('')}
+              </div>
+              <button type="button" onclick="switchDashboardTab('profile')" class="px-4 py-2 rounded-xl bg-cobalt-950 hover:bg-cobalt-900 text-white font-display font-bold text-xs shrink-0 transition-colors">
+                Update Profile
+              </button>
+            </div>
           </div>`
-        : `<div class="bg-white rounded-3xl border border-coolborder p-8 text-center space-y-4 shadow-cool-sm">
-            <p class="font-display font-bold text-base text-cobalt-950">You haven't enrolled in any courses yet.</p>
-            <p class="text-xs sm:text-sm text-slatecopy">Explore IELTS Standard, IELTS Premium, Spoken English, Kids' English, Advanced Writing, and Grammar &amp; Basic Writing.</p>
-            <button type="button" onclick="openCoursesPage()" class="btn-azure px-6 py-3 rounded-2xl font-display font-bold text-sm">Browse All Courses &rarr;</button>
-          </div>`;
+        : !results.length
+          ? `
+            <div class="bg-amber-50/75 border border-amber-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center gap-2 text-cobalt-950 font-display font-bold text-sm">
+                <span class="text-cobalt-800">${icons.shield}</span>
+                <span>Start Your IELTS Baseline</span>
+              </div>
+              <div class="bg-white rounded-xl border border-amber-100 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">${icons.mockTests}</span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-cobalt-950">No Mock Tests Completed Yet</p>
+                    <p class="text-xs font-semibold text-amber-600">Take a free CD mock test to save your estimated band score.</p>
+                  </div>
+                </div>
+                <button type="button" onclick="openMockTestPage('instructions')" class="px-4 py-2 rounded-xl bg-cobalt-950 hover:bg-cobalt-900 text-white font-display font-bold text-xs shrink-0 transition-colors">
+                  Start Test
+                </button>
+              </div>
+            </div>`
+          : `
+            <div class="bg-emeraldbrand-50/80 border border-emeraldbrand-500/25 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center gap-2 text-cobalt-950 font-display font-bold text-sm">
+                <span class="text-emeraldbrand-600">${icons.shield}</span>
+                <span>Study Goal Active</span>
+              </div>
+              <div class="bg-white rounded-xl border border-emeraldbrand-500/15 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-9 h-9 rounded-full bg-emeraldbrand-50 text-emeraldbrand-600 flex items-center justify-center shrink-0">${icons.progress}</span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-cobalt-950 truncate">${escapeHtml(p.target_country)} &bull; ${escapeHtml(p.target_degree)}</p>
+                    <p class="text-xs font-semibold text-emeraldbrand-600">Target Band ${escapeHtml(p.target_band || '7.0')} &bull; Best Mock Band ${lp.best_band ?? '—'}</p>
+                  </div>
+                </div>
+                <button type="button" onclick="switchDashboardTab('progress')" class="px-4 py-2 rounded-xl bg-cobalt-950 hover:bg-cobalt-900 text-white font-display font-bold text-xs shrink-0 transition-colors">
+                  View Progress
+                </button>
+              </div>
+            </div>`;
+
+      mainContent = `
+        <div class="bg-white rounded-2xl border border-coolborder/90 shadow-cool-sm overflow-hidden">
+          <div class="bg-gradient-to-r from-cobalt-950 via-cobalt-900 to-azure-600 px-6 pt-7 pb-14 text-center text-white">
+            <div class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-azure-100">
+              ${greeting.icon}
+              <span>${greeting.label}</span>
+            </div>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight mt-1.5">${escapeHtml(p.name)}</h1>
+            <p class="text-xs sm:text-sm text-azure-100/90 mt-1">${escapeHtml(p.email)}</p>
+          </div>
+          <div class="px-6 pb-6 text-center">
+            <div class="w-20 h-20 -mt-10 mx-auto rounded-2xl bg-gradient-to-br from-cobalt-950 via-cobalt-800 to-azure-500 text-white font-display font-extrabold text-2xl ring-4 ring-white shadow-lg flex items-center justify-center">
+              ${escapeHtml(initials)}
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+              <button type="button" onclick="switchDashboardTab('profile')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cobalt-950 hover:bg-cobalt-900 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors">
+                ${icons.edit}
+                <span>Edit Profile</span>
+              </button>
+              <button type="button" onclick="logoutStudent()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/70 text-rose-600 font-display font-bold text-xs sm:text-sm transition-colors">
+                ${icons.logout}
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-coolborder/90 shadow-cool-sm p-4 sm:p-5 flex items-center gap-3.5 min-w-0">
+            <span class="w-10 h-10 rounded-xl bg-azure-50 text-cobalt-800 flex items-center justify-center shrink-0">${icons.mail}</span>
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-slatecopy">Email</p>
+              <p class="text-sm font-bold text-cobalt-950 truncate mt-0.5">${escapeHtml(p.email)}</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-coolborder/90 shadow-cool-sm p-4 sm:p-5 flex items-center justify-between gap-3 min-w-0">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-azure-50 text-cobalt-800 flex items-center justify-center shrink-0">${icons.phone}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slatecopy">Phone</p>
+                <p class="text-sm font-bold text-cobalt-950 truncate tabular-nums mt-0.5">${escapeHtml(hasPhone ? p.phone : 'Not added yet')}</p>
+              </div>
+            </div>
+            ${hasPhone ? icons.checkCircle : ''}
+          </div>
+        </div>
+
+        ${noticeCard}
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <button type="button" onclick="switchDashboardTab('courses')" class="bg-white hover:border-azure-400 rounded-2xl border border-coolborder/90 shadow-cool-sm p-5 text-center space-y-2.5 transition-all group">
+            <span class="w-11 h-11 rounded-xl bg-azure-50 group-hover:bg-azure-100 text-cobalt-800 flex items-center justify-center mx-auto transition-colors">${icons.courses}</span>
+            <p class="font-display font-bold text-sm text-cobalt-950">My Courses</p>
+            <p class="text-xs text-slatecopy tabular-nums">${courses.length} enrolled</p>
+          </button>
+          <button type="button" onclick="switchDashboardTab('mock-tests')" class="bg-white hover:border-azure-400 rounded-2xl border border-coolborder/90 shadow-cool-sm p-5 text-center space-y-2.5 transition-all group">
+            <span class="w-11 h-11 rounded-xl bg-azure-50 group-hover:bg-azure-100 text-cobalt-800 flex items-center justify-center mx-auto transition-colors">${icons.mockTests}</span>
+            <p class="font-display font-bold text-sm text-cobalt-950">Mock Tests</p>
+            <p class="text-xs text-slatecopy tabular-nums">${results.length} saved</p>
+          </button>
+          <button type="button" onclick="switchDashboardTab('progress')" class="bg-white hover:border-azure-400 rounded-2xl border border-coolborder/90 shadow-cool-sm p-5 text-center space-y-2.5 transition-all group">
+            <span class="w-11 h-11 rounded-xl bg-azure-50 group-hover:bg-azure-100 text-cobalt-800 flex items-center justify-center mx-auto transition-colors">${icons.progress}</span>
+            <p class="font-display font-bold text-sm text-cobalt-950">Progress</p>
+            <p class="text-xs text-slatecopy tabular-nums">${lp.course_progress_percent || 0}% complete</p>
+          </button>
+          <button type="button" onclick="switchDashboardTab('profile')" class="bg-white hover:border-azure-400 rounded-2xl border border-coolborder/90 shadow-cool-sm p-5 text-center space-y-2.5 transition-all group">
+            <span class="w-11 h-11 rounded-xl bg-azure-50 group-hover:bg-azure-100 text-cobalt-800 flex items-center justify-center mx-auto transition-colors">${icons.settings}</span>
+            <p class="font-display font-bold text-sm text-cobalt-950">Settings</p>
+            <p class="text-xs text-slatecopy">Profile &amp; goals</p>
+          </button>
+        </div>`;
+    } else if (tab === 'courses') {
+      mainContent = `
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-coolborder/90 shadow-cool-sm px-5 py-4">
+          <div>
+            <h2 class="font-display font-extrabold text-xl text-cobalt-950">My Courses</h2>
+            <p class="text-xs text-slatecopy mt-0.5">${courses.length} active enrollment(s)</p>
+          </div>
+          <button type="button" onclick="openCoursesPage()" class="btn-azure px-4 py-2 rounded-xl font-display font-bold text-xs">Browse All Courses &rarr;</button>
+        </div>
+        ${courses.length
+          ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${courses
+                .map(
+                  (c) => `
+                <div class="bg-white rounded-2xl border border-coolborder/90 p-5 shadow-cool-sm space-y-4">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-[11px] font-bold uppercase tracking-wider text-azure-600">${escapeHtml(c.category)}</p>
+                      <h3 class="font-display font-extrabold text-lg text-cobalt-950 mt-1">${escapeHtml(c.title)}</h3>
+                      <p class="text-xs text-slatecopy mt-0.5">${escapeHtml(c.mentor_name)} &bull; ${escapeHtml(c.schedule)}</p>
+                    </div>
+                    <span class="font-display font-extrabold text-sm text-azure-600 tabular-nums shrink-0">${c.progress_percent}%</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                    <div class="h-full rounded-full bg-gradient-to-r from-azure-500 to-tealbrand" style="width:${c.progress_percent}%"></div>
+                  </div>
+                  <div class="flex flex-wrap justify-between gap-2 text-xs text-slatecopy">
+                    <span>Lessons: <strong class="text-cobalt-950">${c.completed_lessons}/${c.total_lessons}</strong></span>
+                    <span>Assignments: <strong class="text-cobalt-950">${c.submitted_assignments}/${c.total_assignments}</strong></span>
+                  </div>
+                  <p class="text-xs text-tealbrand font-semibold">Next: ${escapeHtml(c.next_lesson)}</p>
+                  <button type="button" onclick="openCourseWorkspace('${escapeHtml(c.slug)}', 'lessons')" class="btn-azure w-full py-2.5 rounded-xl font-display font-bold text-xs">
+                    Open Lessons &amp; Assignments &rarr;
+                  </button>
+                </div>`
+                )
+                .join('')}
+            </div>`
+          : `<div class="bg-white rounded-2xl border border-coolborder/90 p-10 text-center space-y-3 shadow-cool-sm">
+              <span class="w-12 h-12 rounded-2xl bg-azure-50 text-cobalt-800 flex items-center justify-center mx-auto">${icons.courses}</span>
+              <p class="font-display font-bold text-base text-cobalt-950">You haven't enrolled in any courses yet.</p>
+              <p class="text-xs sm:text-sm text-slatecopy max-w-md mx-auto">Explore IELTS Standard, IELTS Premium, Spoken English, Kids' English, Advanced Writing, and Grammar &amp; Basic Writing.</p>
+              <button type="button" onclick="openCoursesPage()" class="btn-azure px-6 py-2.5 rounded-xl font-display font-bold text-sm">Browse All Courses &rarr;</button>
+            </div>`}`;
     } else if (tab === 'mock-tests') {
-      tabContent = `
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-xs sm:text-sm text-slatecopy font-semibold">${results.length} saved mock test attempt(s)</p>
-          <button type="button" onclick="openMockTestPage('instructions')" class="btn-azure px-4 py-2 rounded-xl font-display font-bold text-xs">+ Take New Free Mock Test</button>
+      mainContent = `
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-coolborder/90 shadow-cool-sm px-5 py-4">
+          <div>
+            <h2 class="font-display font-extrabold text-xl text-cobalt-950">Mock Tests</h2>
+            <p class="text-xs text-slatecopy mt-0.5">${results.length} saved mock test attempt(s)</p>
+          </div>
+          <button type="button" onclick="openMockTestPage('instructions')" class="btn-azure px-4 py-2 rounded-xl font-display font-bold text-xs">+ Take Free Mock Test</button>
         </div>
         ${results.length
-          ? `<div class="space-y-3 mt-4">
+          ? `<div class="space-y-3">
               ${results
                 .map(
                   (r) => `
-                <div class="bg-white rounded-2xl border border-coolborder p-5 shadow-cool-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="bg-white rounded-2xl border border-coolborder/90 p-5 shadow-cool-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full bg-azure-50 text-azure-600 text-[10px] font-bold uppercase">${escapeHtml(r.test_type)}</span>
-                      <span class="text-xs text-slatecopy">${formatDate(r.submitted_at)}</span>
+                    <div class="flex items-center gap-2 text-xs text-slatecopy">
+                      <span class="font-bold uppercase text-azure-600">${escapeHtml(r.test_type)}</span>
+                      <span aria-hidden="true">&middot;</span>
+                      <span>${formatDate(r.submitted_at)}</span>
                     </div>
                     <h3 class="font-display font-bold text-base text-cobalt-950">${escapeHtml(r.test_title)}</h3>
-                    <p class="text-xs text-slatecopy">Score: <strong class="text-cobalt-950">${r.raw_score}/${r.max_score}</strong> (${r.percentage}%)</p>
+                    <p class="text-xs text-slatecopy">Score: <strong class="text-cobalt-950 tabular-nums">${r.raw_score}/${r.max_score}</strong> (${r.percentage}%)</p>
                   </div>
                   <div class="flex items-center gap-3">
                     <div class="px-4 py-2 rounded-xl bg-emeraldbrand-50 border border-emeraldbrand-500/20 text-center">
                       <p class="text-[10px] font-bold text-emeraldbrand-600 uppercase">Band</p>
-                      <p class="font-display font-extrabold text-xl text-cobalt-950 leading-none">${r.estimated_band}</p>
+                      <p class="font-display font-extrabold text-xl text-cobalt-950 leading-none tabular-nums">${r.estimated_band}</p>
                     </div>
                     <button type="button" onclick="viewSavedMockAttempt(${r.id})" class="px-4 py-2.5 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder text-cobalt-950 font-display font-bold text-xs">
                       Analysis &rarr;
@@ -1532,108 +1754,127 @@
                 )
                 .join('')}
             </div>`
-          : `<div class="bg-white rounded-3xl border border-coolborder p-8 text-center space-y-3 mt-4 shadow-cool-sm">
+          : `<div class="bg-white rounded-2xl border border-coolborder/90 p-10 text-center space-y-3 shadow-cool-sm">
+              <span class="w-12 h-12 rounded-2xl bg-azure-50 text-cobalt-800 flex items-center justify-center mx-auto">${icons.mockTests}</span>
               <p class="font-display font-bold text-base text-cobalt-950">No mock tests submitted yet.</p>
-              <p class="text-xs text-slatecopy">Complete a Listening, Reading, or Writing mock test and your score will be saved here automatically.</p>
-            </div>`}
-      `;
-    } else if (tab === 'profile') {
-      tabContent = `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <form onsubmit="saveStudentProfile(event)" class="lg:col-span-7 bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-4">
-            <h2 class="font-display font-extrabold text-lg text-cobalt-950">My Profile</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-cobalt-950 mb-1">Full Name</label>
-                <input id="prof-name" type="text" required value="${escapeHtml(p.name)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-cobalt-950 mb-1">Phone Number</label>
-                <input id="prof-phone" type="tel" required value="${escapeHtml(p.phone)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-cobalt-950 mb-1">Email (Login ID)</label>
-                <input type="email" disabled value="${escapeHtml(p.email)}" class="w-full rounded-xl border border-coolborder bg-slate-100 px-3.5 py-2.5 text-sm text-slate-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-cobalt-950 mb-1">Institution</label>
-                <input id="prof-institution" type="text" value="${escapeHtml(p.institution)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-cobalt-950 mb-1">Target Country</label>
-                <input id="prof-country" type="text" placeholder="e.g. UK, Canada, USA" value="${escapeHtml(p.target_country)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-cobalt-950 mb-1">Target Degree</label>
-                <select id="prof-degree" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none">
-                  ${['', 'Foundation', 'Bachelor', 'Masters', 'Diploma'].map((d) => `<option value="${d}" ${p.target_degree === d ? 'selected' : ''}>${d || 'Select degree...'}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-cobalt-950 mb-1">Target IELTS Band</label>
-                <input id="prof-band" type="text" placeholder="e.g. 7.5" value="${escapeHtml(p.target_band)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-3 pt-2">
-              <button type="submit" class="btn-azure px-6 py-2.5 rounded-xl font-display font-bold text-sm">Save Profile Changes</button>
-              <button type="button" onclick="logoutStudent()" class="px-5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-display font-bold text-sm">Logout</button>
-            </div>
-          </form>
-
-          <div class="lg:col-span-5 bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-3">
-            <h2 class="font-display font-extrabold text-lg text-cobalt-950">My Appointments</h2>
-            ${appts.length
-              ? appts
-                  .map(
-                    (a) => `
-                  <div class="p-3.5 rounded-2xl bg-ice/80 border border-coolborder text-xs space-y-1">
-                    <div class="flex justify-between font-bold">
-                      <span class="text-azure-600">${escapeHtml(a.ref_code)}</span>
-                      <span class="capitalize text-emeraldbrand-600">${escapeHtml(a.status)}</span>
-                    </div>
-                    <p class="font-bold text-cobalt-950">${escapeHtml(a.course_or_service)}</p>
-                    <p class="text-slatecopy">${escapeHtml(a.preferred_uni)} &bull; ${escapeHtml(a.preferred_time)}</p>
-                  </div>`
-                  )
-                  .join('')
-              : `<p class="text-xs text-slatecopy">No head office appointments booked under this account yet.</p>`}
+              <p class="text-xs text-slatecopy max-w-md mx-auto">Complete a Listening, Reading, or Writing mock test and your score will be saved here automatically.</p>
+              <button type="button" onclick="openMockTestPage('instructions')" class="btn-azure px-6 py-2.5 rounded-xl font-display font-bold text-sm">Start Free Mock Test &rarr;</button>
+            </div>`}`;
+    } else if (tab === 'appointments') {
+      mainContent = `
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-coolborder/90 shadow-cool-sm px-5 py-4">
+          <div>
+            <h2 class="font-display font-extrabold text-xl text-cobalt-950">My Appointments</h2>
+            <p class="text-xs text-slatecopy mt-0.5">${appts.length} counseling booking(s)</p>
           </div>
+          <button type="button" onclick="navigateTo('home', 'apply')" class="btn-azure px-4 py-2 rounded-xl font-display font-bold text-xs">+ Book Appointment</button>
         </div>
-      `;
+        ${appts.length
+          ? `<div class="space-y-3">
+              ${appts
+                .map(
+                  (a) => `
+                <div class="bg-white rounded-2xl border border-coolborder/90 p-5 shadow-cool-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2 text-xs">
+                      <span class="font-bold text-azure-600">${escapeHtml(a.ref_code)}</span>
+                      <span aria-hidden="true">&middot;</span>
+                      <span class="capitalize font-semibold text-emeraldbrand-600">${escapeHtml(a.status)}</span>
+                    </div>
+                    <p class="font-display font-bold text-base text-cobalt-950">${escapeHtml(a.course_or_service)}</p>
+                    <p class="text-xs text-slatecopy">${escapeHtml(a.preferred_uni)} &bull; ${escapeHtml(a.preferred_time)}</p>
+                  </div>
+                </div>`
+                )
+                .join('')}
+            </div>`
+          : `<div class="bg-white rounded-2xl border border-coolborder/90 p-10 text-center space-y-3 shadow-cool-sm">
+              <span class="w-12 h-12 rounded-2xl bg-azure-50 text-cobalt-800 flex items-center justify-center mx-auto">${icons.appointments}</span>
+              <p class="font-display font-bold text-base text-cobalt-950">No appointments booked yet.</p>
+              <p class="text-xs text-slatecopy max-w-md mx-auto">Schedule a one-to-one counseling session with our team at our office.</p>
+              <button type="button" onclick="navigateTo('home', 'apply')" class="btn-azure px-6 py-2.5 rounded-xl font-display font-bold text-sm">Book Appointment &rarr;</button>
+            </div>`}`;
+    } else if (tab === 'profile') {
+      mainContent = `
+        <form onsubmit="saveStudentProfile(event)" class="bg-white rounded-2xl border border-coolborder/90 p-6 shadow-cool-sm space-y-5">
+          <div class="flex items-center justify-between gap-3 border-b border-coolborder/80 pb-4">
+            <div>
+              <h2 class="font-display font-extrabold text-xl text-cobalt-950">Edit Profile &amp; Settings</h2>
+              <p class="text-xs text-slatecopy mt-0.5">Keep your contact details and study abroad goals up to date.</p>
+            </div>
+            <button type="button" onclick="switchDashboardTab('overview')" class="text-xs font-bold text-azure-600 hover:text-cobalt-950 shrink-0">&larr; Back</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-cobalt-950 mb-1.5">Full Name</label>
+              <input id="prof-name" type="text" required value="${escapeHtml(p.name)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-cobalt-950 mb-1.5">Phone Number</label>
+              <input id="prof-phone" type="tel" required value="${escapeHtml(p.phone)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-cobalt-950 mb-1.5">Email (Login ID)</label>
+              <input type="email" disabled value="${escapeHtml(p.email)}" class="w-full rounded-xl border border-coolborder bg-slate-100 px-3.5 py-2.5 text-sm text-slate-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-cobalt-950 mb-1.5">Institution</label>
+              <input id="prof-institution" type="text" value="${escapeHtml(p.institution)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-cobalt-950 mb-1.5">Target Country</label>
+              <input id="prof-country" type="text" placeholder="e.g. UK, Canada, USA" value="${escapeHtml(p.target_country)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-cobalt-950 mb-1.5">Target Degree</label>
+              <select id="prof-degree" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none">
+                ${['', 'Foundation', 'Bachelor', 'Masters', 'Diploma'].map((d) => `<option value="${d}" ${p.target_degree === d ? 'selected' : ''}>${d || 'Select degree...'}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-cobalt-950 mb-1.5">Target IELTS Band</label>
+              <input id="prof-band" type="text" placeholder="e.g. 7.5" value="${escapeHtml(p.target_band)}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-cobalt-950 hover:bg-cobalt-900 text-white font-display font-bold text-sm transition-colors">Save Profile Changes</button>
+            <button type="button" onclick="logoutStudent()" class="px-5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/70 text-rose-600 font-display font-bold text-sm transition-colors">Logout</button>
+          </div>
+        </form>`;
     } else {
       // Learning Progress
-      tabContent = `
+      mainContent = `
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white rounded-3xl border border-coolborder p-5 shadow-cool-sm">
+          <div class="bg-white rounded-2xl border border-coolborder/90 p-5 shadow-cool-sm">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slatecopy">Enrolled Courses</p>
-            <p class="font-display font-extrabold text-3xl text-cobalt-950 mt-1">${lp.enrolled_count || 0}</p>
+            <p class="font-display font-extrabold text-3xl text-cobalt-950 tabular-nums mt-1">${lp.enrolled_count || 0}</p>
           </div>
-          <div class="bg-white rounded-3xl border border-coolborder p-5 shadow-cool-sm">
+          <div class="bg-white rounded-2xl border border-coolborder/90 p-5 shadow-cool-sm">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slatecopy">Overall Course %</p>
-            <p class="font-display font-extrabold text-3xl text-azure-600 mt-1">${lp.course_progress_percent || 0}%</p>
+            <p class="font-display font-extrabold text-3xl text-azure-600 tabular-nums mt-1">${lp.course_progress_percent || 0}%</p>
           </div>
-          <div class="bg-white rounded-3xl border border-coolborder p-5 shadow-cool-sm">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slatecopy">Average Mock Band</p>
-            <p class="font-display font-extrabold text-3xl text-tealbrand mt-1">${lp.average_band ?? '—'}</p>
+          <div class="bg-white rounded-2xl border border-coolborder/90 p-5 shadow-cool-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slatecopy">Average Band</p>
+            <p class="font-display font-extrabold text-3xl text-tealbrand tabular-nums mt-1">${lp.average_band ?? '—'}</p>
           </div>
-          <div class="bg-white rounded-3xl border border-coolborder p-5 shadow-cool-sm">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slatecopy">Best Mock Band</p>
-            <p class="font-display font-extrabold text-3xl text-emeraldbrand-600 mt-1">${lp.best_band ?? '—'}</p>
+          <div class="bg-white rounded-2xl border border-coolborder/90 p-5 shadow-cool-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slatecopy">Best Band</p>
+            <p class="font-display font-extrabold text-3xl text-emeraldbrand-600 tabular-nums mt-1">${lp.best_band ?? '—'}</p>
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-4 mt-5">
+        <div class="bg-white rounded-2xl border border-coolborder/90 p-6 shadow-cool-sm space-y-4">
           <h3 class="font-display font-extrabold text-base text-cobalt-950">IELTS Mock Test Skill Progress</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             ${(lp.by_skill || [])
               .map(
                 (s) => `
-              <div class="p-4 rounded-2xl bg-ice/80 border border-coolborder space-y-2">
-                <div class="flex items-center justify-between">
+              <div class="p-4 rounded-xl bg-ice/80 border border-coolborder space-y-2">
+                <div class="flex items-center justify-between text-xs">
                   <p class="font-display font-bold text-sm text-cobalt-950 capitalize">${escapeHtml(s.test_type)}</p>
-                  <span class="px-2 py-0.5 rounded-full bg-white border border-coolborder text-[10px] font-bold text-slatecopy">${s.attempts} attempt(s)</span>
+                  <span class="text-slatecopy font-medium">${s.attempts} attempt(s)</span>
                 </div>
-                <p class="font-display font-extrabold text-2xl text-azure-600">${s.best_band ? `Band ${s.best_band}` : 'Not attempted'}</p>
+                <p class="font-display font-extrabold text-2xl text-azure-600 tabular-nums">${s.best_band ? `Band ${s.best_band}` : 'Not attempted'}</p>
                 <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                   <div class="h-full rounded-full bg-gradient-to-r from-azure-500 to-emeraldbrand-500" style="width:${s.latest_pct || 0}%"></div>
                 </div>
@@ -1642,37 +1883,39 @@
               )
               .join('')}
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     mount.innerHTML = `
-      <div class="bg-gradient-to-r from-cobalt-950 via-cobalt-900 to-azure-600 text-white rounded-3xl p-6 sm:p-8 shadow-cool-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-display font-extrabold text-2xl">${escapeHtml(p.name[0].toUpperCase())}</div>
-            <div>
-              <p class="text-[11px] font-display font-bold uppercase tracking-widest text-azure-200">Student Dashboard</p>
-              <h1 class="font-display font-extrabold text-2xl sm:text-3xl">${escapeHtml(p.name)}</h1>
-              <p class="text-xs text-azure-100">${escapeHtml(p.email)} &bull; Target Band ${escapeHtml(p.target_band || '7.0')}</p>
+      <div class="flex flex-col lg:flex-row gap-6 items-start">
+        <aside class="w-full lg:w-[272px] shrink-0 space-y-4 lg:sticky lg:top-24">
+          <div class="bg-white rounded-2xl border border-coolborder/90 shadow-cool-sm p-6 text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-cobalt-950 via-cobalt-800 to-azure-500 text-white font-display font-extrabold text-xl shadow-md flex items-center justify-center">
+              ${escapeHtml(initials)}
             </div>
+            <p class="font-display font-extrabold text-base text-cobalt-950 mt-3.5 truncate">${escapeHtml(p.name)}</p>
+            <p class="text-xs text-slatecopy truncate mt-0.5">${escapeHtml(p.email)}</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="openMockTestPage('instructions')" class="px-4 py-2.5 rounded-xl bg-white text-cobalt-950 font-display font-bold text-xs hover:bg-azure-50">Free Mock Test</button>
-            <button type="button" onclick="openCoursesPage()" class="px-4 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white font-display font-bold text-xs hover:bg-white/25">Browse Courses</button>
-            <button type="button" onclick="logoutStudent()" class="px-4 py-2.5 rounded-xl bg-rose-500/85 text-white font-display font-bold text-xs hover:bg-rose-500">Logout</button>
-          </div>
+
+          <nav class="bg-white rounded-2xl border border-coolborder/90 shadow-cool-sm p-2.5 space-y-1" aria-label="Dashboard navigation">
+            ${navItem('overview', 'Dashboard', icons.overview)}
+            ${navItem('courses', 'My Courses', icons.courses, courses.length)}
+            ${navItem('mock-tests', 'Mock Tests', icons.mockTests, results.length)}
+            ${navItem('progress', 'Progress', icons.progress)}
+            ${navItem('appointments', 'Appointments', icons.appointments, appts.length)}
+            ${navItem('profile', 'Edit Profile', icons.profile)}
+            <div class="my-1.5 border-t border-coolborder/80"></div>
+            <button type="button" onclick="logoutStudent()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">${icons.logout}</span>
+              <span>Logout</span>
+            </button>
+          </nav>
+        </aside>
+
+        <div class="flex-1 min-w-0 w-full space-y-5">
+          ${mainContent}
         </div>
       </div>
-
-      <div class="flex flex-wrap gap-2 mt-6">
-        ${tabBtn('courses', 'My Courses')}
-        ${tabBtn('mock-tests', 'Free Mock Tests')}
-        ${tabBtn('profile', 'My Profile')}
-        ${tabBtn('progress', 'Learning Progress')}
-      </div>
-
-      <div class="mt-5">${tabContent}</div>
     `;
   }
 
