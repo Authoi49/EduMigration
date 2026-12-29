@@ -4,3 +4,4 @@ data/*.sqlite
 data/.jwt-secret
 *.log
 .DS_Store
+deploy.zip

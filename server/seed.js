@@ -762,20 +762,6 @@ async function seedDatabase(closeAfter = false) {
     }
   });
 
-  // Optional demo student account so testing login is effortless
-  const demoEmail = 'student@edumigration.demo';
-  const existingDemo = queryOne(db, 'SELECT id FROM users WHERE email = ?', [demoEmail]);
-  if (!existingDemo && process.env.SEED_DEMO === 'true') {
-    const hash = bcrypt.hashSync('EduDemo123!', 10);
-    run(
-      db,
-      `INSERT INTO users (name, email, phone, institution, password_hash, role, target_country, target_degree, target_band)
-       VALUES (?, ?, ?, ?, ?, 'student', 'UK', 'Masters', '7.5')`,
-      ['Demo Student', demoEmail, '+880 1755-000111', 'Dhaka College', hash],
-      false
-    );
-  }
-
   saveDb();
 
   if (closeAfter) {

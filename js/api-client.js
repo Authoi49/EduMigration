@@ -374,14 +374,12 @@
     const forgotBox = document.getElementById('auth-forgot-box');
     const passwordInput = document.getElementById('auth-password');
     const authForm = document.getElementById('auth-form');
-    const demoHint = document.getElementById('auth-demo-hint');
 
     if (authForm) authForm.classList.remove('hidden');
     if (forgotBox) forgotBox.classList.add('hidden');
     if (titleEl) titleEl.textContent = isSignup ? 'Create Student Account' : 'Student Login';
     if (submitEl) submitEl.textContent = isSignup ? 'Create Account' : 'Login';
     if (signupFields) signupFields.classList.toggle('hidden', !isSignup);
-    if (demoHint) demoHint.classList.toggle('hidden', isSignup);
 
     ['auth-name', 'auth-phone'].forEach((id) => {
       const inp = document.getElementById(id);
@@ -416,14 +414,6 @@
     if (modal) modal.classList.add('hidden');
     setAuthFeedback('');
     showAuthContextBanner('');
-  };
-
-  window.fillDemoCredentials = function () {
-    window.switchAuthTab('login');
-    const email = document.getElementById('auth-email');
-    const pass = document.getElementById('auth-password');
-    if (email) email.value = 'student@edumigration.demo';
-    if (pass) pass.value = 'EduDemo123!';
   };
 
   window.triggerForgetPass = function () {

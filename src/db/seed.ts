@@ -800,33 +800,6 @@ async function seedDatabase() {
     }
   }
 
-  // Demo student account
-  const demoEmail = 'student@edumigration.demo';
-  const [existingDemo] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.email, demoEmail))
-    .limit(1);
-
-  if (!existingDemo) {
-    const passwordHash = await bcrypt.hash('EduDemo123!', 10);
-    await db
-      .insert(users)
-      .values({
-        uid: `local:${demoEmail}`,
-        name: 'Demo Student',
-        email: demoEmail,
-        phone: '+880 1755-000111',
-        institution: 'Dhaka College',
-        passwordHash,
-        role: 'student',
-        targetCountry: 'UK',
-        targetDegree: 'Masters',
-        targetBand: '7.5',
-      })
-      .onConflictDoNothing();
-  }
-
   console.log('Seed complete for EduMigration PostgreSQL database.');
   process.exit(0);
 }

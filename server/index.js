@@ -76,7 +76,6 @@ async function startServer() {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 EduMigration server running on http://localhost:${PORT}`);
     console.log(`🗄️  SQLite database: ${DB_PATH}`);
-    console.log(`👤 Demo login: student@edumigration.demo / EduDemo123!`);
   });
 }
 
