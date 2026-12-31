@@ -169,6 +169,15 @@ async function mountApiRoutes() {
 app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
 app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
 app.use('/assets', express.static(path.join(ROOT_DIR, 'public', 'assets')));
+app.use(
+  express.static(path.join(ROOT_DIR, 'public'), {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.webmanifest')) {
+        res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+      }
+    },
+  })
+);
 
 // Build the full page: put each views/ and js/page/ file back where index.html asks for it
 const INCLUDE = /^(?:<!--|\/\*) include: (\S+) (?:-->|\*\/)\r?\n/gm;
