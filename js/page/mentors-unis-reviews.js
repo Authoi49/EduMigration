@@ -64,22 +64,100 @@
       requestAnimationFrame(() => observeMotionItems(grid));
     }
 
+    let featuredUniCountry = 'All';
+
+    const FEATURED_UNI_HIGHLIGHTS = [
+      'Westcliff University',
+      'Texas State University',
+      'California State University, Sacramento',
+      'University of Greenwich',
+      'University of Hertfordshire',
+      'Algoma University'
+    ];
+
+    function getFeaturedSixUnis(unis) {
+      const byName = new Map(unis.map(u => [u.name, u]));
+      const picked = [];
+      for (const name of FEATURED_UNI_HIGHLIGHTS) {
+        if (byName.has(name)) picked.push(byName.get(name));
+      }
+      if (picked.length < 6) {
+        for (const u of unis) {
+          if (picked.length >= 6) break;
+          if (!picked.includes(u)) picked.push(u);
+        }
+      }
+      return picked.slice(0, 6);
+    }
+
+    function getUniProfile(name) {
+      return (EDU_DATA.universityProfiles && EDU_DATA.universityProfiles[name]) || null;
+    }
+
+    function escapeUniAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
     function renderFeaturedUnis() {
       const grid = document.getElementById('featured-unis-grid');
+      const filterBar = document.getElementById('featured-unis-filter');
       if (!grid) return;
-      grid.innerHTML = EDU_DATA.universities.slice(0, 6).map((u, idx) => `
-        <div onclick="selectCourseForApply('${u.name.replace(/'/g, "\\'")}', 'Study Abroad Consultation')" class="motion-reveal spotlight-card uni-card cursor-pointer bg-ice/60 hover:bg-white rounded-3xl border border-coolborder p-5 shadow-cool-sm flex flex-col justify-between gap-4" style="--reveal-delay: ${(idx % 3) * 100 + Math.floor(idx / 3) * 120}ms;">
-          <div>
-            <span class="inline-block px-2.5 py-1 rounded-full bg-azure-50 text-azure-600 font-display font-bold text-[11px]">${u.country} &bull; ${u.city}</span>
-            <h3 class="font-display font-bold text-base text-cobalt-950 mt-2.5">${u.name}</h3>
-            <p class="text-xs text-slatecopy mt-1">${u.degrees.join(' • ')}</p>
+
+      const unis = Array.isArray(EDU_DATA.universities) ? EDU_DATA.universities : [];
+      const activeCountries = [...new Set(unis.map(u => u.country))];
+      const featuredSix = getFeaturedSixUnis(unis);
+
+      if (filterBar) {
+        const tabs = ['All', ...activeCountries];
+        filterBar.innerHTML = tabs.map(country => {
+          const isActive = featuredUniCountry === country;
+          const label = country === 'All' ? 'Featured' : country;
+          const count = country === 'All' ? featuredSix.length : unis.filter(u => u.country === country).length;
+          const cObj = (EDU_DATA.countries || []).find(c => c.name === country);
+          return `
+            <button type="button" onclick="featuredUniCountry='${country}'; renderFeaturedUnis();"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
+                isActive
+                  ? 'bg-cobalt-950 text-white border-cobalt-950 shadow-sm'
+                  : 'bg-ice/70 text-cobalt-900 border-coolborder hover:bg-azure-50 hover:border-azure-400'
+              }">
+              ${cObj ? renderFlagIcon(cObj.iso, cObj.name) : ''}
+              <span>${label}</span>
+              <span class="tabular-nums opacity-75">(${count})</span>
+            </button>`;
+        }).join('');
+      }
+
+      const list = featuredUniCountry === 'All'
+        ? featuredSix
+        : unis.filter(u => u.country === featuredUniCountry);
+
+      grid.innerHTML = list.map((u, idx) => {
+        const profile = getUniProfile(u.name);
+        const safeNameJs = String(u.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeName = escapeUniAttr(u.name);
+        const safeCountry = escapeUniAttr(u.country);
+        const safeCity = escapeUniAttr(u.city);
+        const safeDegrees = (u.degrees || []).map(d => escapeUniAttr(d)).join(' · ');
+        const safeSummary = profile ? escapeUniAttr(profile.summary) : '';
+        const safeHighlights = profile ? escapeUniAttr(profile.highlights) : '';
+        const safeWebsite = profile && profile.website ? escapeUniAttr(profile.website) : '';
+
+        return `
+        <article onclick="selectCourseForApply('${safeNameJs}', 'Study Abroad Consultation')" class="motion-reveal spotlight-card uni-card cursor-pointer bg-ice/50 hover:bg-white rounded-2xl border border-coolborder hover:border-azure-400 p-5 sm:p-6 shadow-cool-sm flex flex-col justify-between gap-4 transition-all" style="--reveal-delay: ${(idx % 3) * 60}ms;">
+          <div class="space-y-2.5">
+            <p class="text-xs font-medium text-azure-600">${safeCountry} <span aria-hidden="true">·</span> ${safeCity}</p>
+            <h3 class="font-display font-bold text-base sm:text-lg text-cobalt-950 leading-snug">${safeName}</h3>
+            ${safeSummary ? `<p class="text-xs sm:text-[13px] text-slatecopy leading-relaxed">${safeSummary}</p>` : ''}
+            ${safeHighlights ? `<p class="text-[11px] font-semibold text-tealbrand">${safeHighlights}</p>` : ''}
+            <p class="text-xs text-slatecopy/90 pt-1">${safeDegrees}</p>
           </div>
-          <div class="flex items-center justify-between pt-3 border-t border-coolborder">
-            <span class="text-xs font-bold text-azure-600 inline-flex items-center gap-1">Select University <span class="uni-arrow">&rarr;</span></span>
-            ${u.video ? `<button type="button" onclick="event.stopPropagation(); openVideoModal('${u.name.replace(/'/g, "\\'")}', '${u.video}')" class="uni-video-btn px-3 py-1 rounded-full bg-cobalt-950 text-white text-[11px] font-bold">▶ Video</button>` : ''}
+          <div class="flex items-center justify-between gap-3 pt-3 border-t border-coolborder">
+            <span class="text-xs font-bold text-azure-600 inline-flex items-center gap-1 whitespace-nowrap">Apply / Consult <span class="uni-arrow">&rarr;</span></span>
+            ${safeWebsite ? `<a href="${safeWebsite}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" class="text-xs font-semibold text-cobalt-900 hover:text-azure-600 transition-colors whitespace-nowrap">Official Site &nearr;</a>` : ''}
           </div>
-        </div>
-      `).join('');
+        </article>`;
+      }).join('');
       wireSpotlightCards(grid);
       requestAnimationFrame(() => observeMotionItems(grid));
     }

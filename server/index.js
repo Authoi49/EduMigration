@@ -47,8 +47,19 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
-// Serve static frontend files (index.html, js/, etc.)
+// Serve static frontend files (index.html, js/, css/, public/ root icons, etc.)
 app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
+app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
+app.use('/assets', express.static(path.join(ROOT_DIR, 'public', 'assets')));
+app.use(
+  express.static(path.join(ROOT_DIR, 'public'), {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.webmanifest')) {
+        res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+      }
+    }
+  })
+);
 app.get('/', (_req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'index.html'));
 });

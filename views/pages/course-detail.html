@@ -2,10 +2,14 @@
   <!-- PAGE 4: COURSE DETAILS VIEW (#course-detail-view)                       -->
   <!-- ======================================================================= -->
   <section id="course-detail-view" class="hidden min-h-screen w-full max-w-full overflow-x-clip bg-ice py-8 sm:py-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
-      <button type="button" onclick="openCoursesPage()" class="inline-flex items-center gap-1.5 text-xs font-bold text-azure-600 hover:text-cobalt-950 transition-colors">
-        &larr; Back to All Courses
-      </button>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="openCoursesPage()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-cobalt-900 hover:text-azure-600 transition-colors whitespace-nowrap shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          All Courses
+        </button>
+        <div id="course-detail-switcher" class="flex items-center gap-1 p-1 bg-white border border-coolborder rounded-xl overflow-x-auto max-w-full"></div>
+      </div>
       <div id="course-detail-mount"></div>
     </div>
   </section>

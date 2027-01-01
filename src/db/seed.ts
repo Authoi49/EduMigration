@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
-import { count, eq } from 'drizzle-orm';
+import { count, eq, notInArray } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
   countries,
@@ -23,6 +23,7 @@ const COUNTRIES = [
   { code: 'USA', name: 'USA', iso: 'us', flag: '🇺🇸' },
   { code: 'UK', name: 'UK', iso: 'gb', flag: '🇬🇧' },
   { code: 'Canada', name: 'Canada', iso: 'ca', flag: '🇨🇦' },
+  { code: 'Australia', name: 'Australia', iso: 'au', flag: '🇦🇺' },
   { code: 'Austria', name: 'Austria', iso: 'at', flag: '🇦🇹' },
   { code: 'New Zealand', name: 'New Zealand', iso: 'nz', flag: '🇳🇿' },
   { code: 'Malta', name: 'Malta', iso: 'mt', flag: '🇲🇹' },
@@ -116,14 +117,14 @@ const VISA_STORIES = [
   },
   {
     initials: 'AC', name: 'Anoy Chowdhury', country: 'Malaysia',
-    uni: 'Asia Pacific University (APU)', degree: 'BSc Software Engineering', year: '2026',
+    uni: 'Asia Pacific University of Technology & Innovation (APU)', degree: 'BSc Software Engineering', year: '2026',
     badge: '25% Merit Scholarship',
     quote: 'Received my offer letter in just 12 days along with a fast-track student visa.',
     imgUrl: 'https://placehold.co/260x170/0A70D6/FFFFFF?text=APU+Campus',
   },
   {
     initials: 'TA', name: 'Tahsan Ahmed', country: 'Canada',
-    uni: 'Seneca Polytechnic', degree: 'BSc Computer Science', year: '2026',
+    uni: 'Algoma University', degree: 'BSc Computer Science', year: '2026',
     badge: 'SOP Support · Merit Bursary',
     quote: 'Everything from my scholarship application to pre-departure planning was seamless.',
     imgUrl: 'https://placehold.co/260x170/059669/FFFFFF?text=Canada+Visa',
@@ -131,25 +132,39 @@ const VISA_STORIES = [
 ];
 
 const STUDENT_REVIEWS = [
-  { name: 'University of Malaya (UM)', desc: 'Student experience & visa approval journey.', url: 'https://youtu.be/2tlXQHKGmJc' },
-  { name: 'IIUM Campus Shorts', desc: 'Quick look at campus life and student admission.', url: 'https://youtube.com/shorts/-XrkEkT-h4E' },
-  { name: 'Universiti Kebangsaan Malaysia (UKM)', desc: 'Admission and offer letter process overview.', url: 'https://youtu.be/bWNLv-GflX8' },
-  { name: 'Universiti Putra Malaysia (UPM)', desc: 'Student review and arrival story.', url: 'https://youtu.be/baA6IAFOXYw' },
+  { name: 'Asia Pacific University of Technology & Innovation (APU)', desc: 'Student experience & visa approval journey.', url: 'https://youtu.be/2tlXQHKGmJc' },
+  { name: 'MAHSA University', desc: 'Quick look at campus life and student admission.', url: 'https://youtube.com/shorts/-XrkEkT-h4E' },
+  { name: 'SEGi University', desc: 'Admission and offer letter process overview.', url: 'https://youtu.be/bWNLv-GflX8' },
+  { name: 'University of Cyberjaya', desc: 'Student review and arrival story.', url: 'https://youtu.be/baA6IAFOXYw' },
 ];
 
 const UNIVERSITIES = [
-  { name: 'University of Malaya (UM)', country: 'Malaysia', city: 'Kuala Lumpur', degrees: ['Foundation', 'Bachelor', 'Masters'], video: 'https://youtu.be/2tlXQHKGmJc', featured: true },
-  { name: 'International Islamic University Malaysia (IIUM)', country: 'Malaysia', city: 'Gombak', degrees: ['Foundation', 'Bachelor', 'Masters'], video: 'https://youtube.com/shorts/-XrkEkT-h4E', featured: true },
-  { name: 'Universiti Kebangsaan Malaysia (UKM)', country: 'Malaysia', city: 'Bangi', degrees: ['Bachelor', 'Masters'], video: 'https://youtu.be/bWNLv-GflX8', featured: true },
-  { name: 'Universiti Putra Malaysia (UPM)', country: 'Malaysia', city: 'Serdang', degrees: ['Bachelor', 'Masters'], video: 'https://youtu.be/baA6IAFOXYw', featured: true },
-  { name: "Taylor's University", country: 'Malaysia', city: 'Subang Jaya', degrees: ['Foundation', 'Bachelor', 'Masters', 'Diploma'], video: '', featured: true },
-  { name: 'Asia Pacific University (APU)', country: 'Malaysia', city: 'Kuala Lumpur', degrees: ['Foundation', 'Bachelor', 'Masters', 'Diploma'], video: '', featured: true },
-  { name: 'University of Hertfordshire', country: 'UK', city: 'Hatfield', degrees: ['Foundation', 'Bachelor', 'Masters'], video: '', featured: false },
-  { name: 'Seneca Polytechnic', country: 'Canada', city: 'Toronto', degrees: ['Diploma', 'Bachelor'], video: '', featured: false },
-  { name: 'Arizona State University', country: 'USA', city: 'Tempe', degrees: ['Bachelor', 'Masters'], video: '', featured: false },
-  { name: 'University of Auckland', country: 'New Zealand', city: 'Auckland', degrees: ['Foundation', 'Bachelor', 'Masters'], video: '', featured: false },
-  { name: 'University of Malta', country: 'Malta', city: 'Msida', degrees: ['Bachelor', 'Masters'], video: '', featured: false },
-  { name: 'Sejong University', country: 'South Korea', city: 'Seoul', degrees: ['Bachelor', 'Masters'], video: '', featured: false },
+  // UK
+  { name: 'University of Greenwich', country: 'UK', city: 'London', degrees: ['Foundation', 'Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'University of Hertfordshire', country: 'UK', city: 'Hatfield', degrees: ['Foundation', 'Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'The University of Law', country: 'UK', city: 'London & Multi-Campus', degrees: ['Bachelor', 'Masters', 'Diploma'], video: '', featured: true },
+  // USA
+  { name: 'Westcliff University', country: 'USA', city: 'Irvine, California', degrees: ['Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'Southern New Hampshire University', country: 'USA', city: 'Manchester, New Hampshire', degrees: ['Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'Texas State University', country: 'USA', city: 'San Marcos, Texas', degrees: ['Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'California State University, Sacramento', country: 'USA', city: 'Sacramento, California', degrees: ['Bachelor', 'Masters'], video: '', featured: true },
+  // Canada
+  { name: 'Algoma University', country: 'Canada', city: 'Sault Ste. Marie, Ontario', degrees: ['Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'Alexander College', country: 'Canada', city: 'Burnaby, BC', degrees: ['Foundation', 'Bachelor', 'Diploma'], video: '', featured: true },
+  // Australia
+  { name: 'Kaplan Business School', country: 'Australia', city: 'Sydney', degrees: ['Diploma', 'Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'Griffith University', country: 'Australia', city: 'Gold Coast & Brisbane', degrees: ['Foundation', 'Bachelor', 'Masters'], video: '', featured: true },
+  // New Zealand
+  { name: 'University of Waikato', country: 'New Zealand', city: 'Hamilton & Tauranga', degrees: ['Foundation', 'Bachelor', 'Masters', 'Diploma'], video: '', featured: true },
+  { name: 'University of Auckland', country: 'New Zealand', city: 'Auckland', degrees: ['Foundation', 'Bachelor', 'Masters'], video: '', featured: true },
+  // Cyprus
+  { name: 'UCLan Cyprus (University of Central Lancashire)', country: 'Cyprus', city: 'Pyla, Larnaca', degrees: ['Foundation', 'Bachelor', 'Masters'], video: '', featured: true },
+  // Malaysia
+  { name: 'Asia Pacific University of Technology & Innovation (APU)', country: 'Malaysia', city: 'Kuala Lumpur', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'MAHSA University', country: 'Malaysia', city: 'Bandar Saujana Putra, Selangor', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'SEGi University', country: 'Malaysia', city: 'Kota Damansara, Petaling Jaya', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'University of Cyberjaya', country: 'Malaysia', city: 'Cyberjaya, Selangor', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'], video: '', featured: true },
+  { name: 'Lincoln University College', country: 'Malaysia', city: 'Petaling Jaya, Selangor', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'], video: '', featured: true },
 ];
 
 const COURSES = [
@@ -158,19 +173,19 @@ const COURSES = [
     title: 'IELTS Standard',
     category: 'IELTS Preparation',
     level: 'Intermediate',
-    duration: '8 Weeks (24 Live Classes)',
+    duration: '32 Total Classes',
     schedule: 'Sun · Tue · Thu (5:00 PM – 6:30 PM)',
-    priceLabel: 'BDT 10,500',
-    feeBdt: 10500,
+    priceLabel: 'BDT 14,500',
+    feeBdt: 14500,
     mentorSlug: 'ielts-lead',
-    shortDesc: 'Complete 4-module IELTS preparation covering Listening, Reading, Writing, and Speaking with weekly mock tests.',
-    overview: 'IELTS Standard is designed for students targeting Band 6.5–7.5 within 8 structured weeks. You receive strategy-first live sessions, real CD Mock Lab access, guided Task 1 & 2 writing templates, and speaking partner drills.',
+    shortDesc: 'Complete 4-module IELTS preparation with 32 total classes, 2 assessments, 2 workshops, 5 mock tests, and support till exam.',
+    overview: 'IELTS Standard is designed for students targeting Band 6.5–7.5 across 32 structured total classes. You receive strategy-first live sessions, 2 assessments, 2 workshops, 5 full-length Computer-Delivered (CD) Mock Tests, and continuous support till exam.',
     benefits: [
-      '24 instructor-led interactive classes across all 4 modules',
-      '4 full-length Computer-Delivered (CD) Mock Tests with band report',
-      'Dedicated Listening & Reading lab practice sessions',
-      'Detailed mentor evaluation on 4 Writing Task essays',
-      'End-to-end study abroad profile consultation included',
+      'Total Classes: 32',
+      'Assessments: 2',
+      'Workshops: 2',
+      'Mock Tests: 5',
+      'Support till exam',
     ],
     modules: [
       {
@@ -209,19 +224,19 @@ const COURSES = [
     title: 'IELTS Premium',
     category: 'IELTS Preparation',
     level: 'Intensive · Band 7.5+ Target',
-    duration: '12 Weeks (36 Classes + 1-to-1)',
+    duration: '48 Total Classes',
     schedule: 'Sat · Mon · Wed (6:30 PM – 8:30 PM)',
-    priceLabel: 'BDT 18,000',
-    feeBdt: 18000,
+    priceLabel: 'BDT 18,500',
+    feeBdt: 18500,
     mentorSlug: 'ielts-lead',
-    shortDesc: 'Intensive small-batch coaching with 10 CD Mock Tests, unlimited lab practice, and 1-to-1 speaking & writing clinics.',
-    overview: 'Built for ambitious applicants aiming for Band 7.5–8.5 and top scholarships in the UK, Canada, USA, and Europe. Includes personal score roadmaps, 1-to-1 mentor feedback after every mock test, and priority university admission guidance.',
+    shortDesc: 'Intensive IELTS coaching with 48 total classes, 4 assessments, 2 workshops, 10 mock tests, and support till exam.',
+    overview: 'Built for ambitious applicants aiming for Band 7.5–8.5 and top scholarships in the UK, Canada, USA, and Europe. Includes 48 total classes, 4 assessments, 2 workshops, 10 full-length mock tests, and dedicated support till exam.',
     benefits: [
-      '36 small-batch live classes + weekly 1-to-1 mentor review',
-      '10 full Computer-Delivered (CD) Mock Tests with line-by-line analysis',
-      'Unlimited Writing Task 1 & 2 script checking with band breakdown',
-      'Dedicated Speaking Club + examiner-style mock interviews',
-      'Complimentary SOP review & fast-track scholarship shortlisting',
+      'Total Classes: 48',
+      'Assessments: 4',
+      'Workshops: 2',
+      'Mock Tests: 10',
+      'Support till exam',
     ],
     modules: [
       {
@@ -259,18 +274,17 @@ const COURSES = [
     title: 'Spoken English',
     category: 'Fluency & Communication',
     level: 'Beginner to Upper-Intermediate',
-    duration: '8 Weeks (24 Practice Sessions)',
+    duration: '36 Total Classes',
     schedule: 'Sat · Mon · Wed (4:00 PM – 5:30 PM)',
-    priceLabel: 'BDT 8,500',
-    feeBdt: 8500,
+    priceLabel: 'BDT 7,500',
+    feeBdt: 7500,
     mentorSlug: 'ielts-lead',
-    shortDesc: 'Overcome hesitation and build natural spoken fluency for university interviews, visas, and everyday life abroad.',
-    overview: 'Focused entirely on real-world speaking confidence, pronunciation clarity, and spontaneous conversation. Ideal for students preparing for IELTS Speaking, embassy visa interviews, or moving overseas.',
+    shortDesc: 'Overcome hesitation and build natural spoken fluency with 36 total classes, 4 workshops, and daily assessment and quiz.',
+    overview: 'Focused entirely on real-world speaking confidence, pronunciation clarity, and spontaneous conversation. Features 36 total classes, 4 practical workshops, and daily assessment and quiz for steady progress.',
     benefits: [
-      'Real-time conversation labs with mentor correction',
-      'Pronunciation, stress, and intonation coaching',
-      'Visa & university interview role-play sessions',
-      'Everyday English frameworks for campus and workplace life',
+      'Total Classes: 36',
+      'Workshops: 4',
+      'Daily Assessment and Quiz',
     ],
     modules: [
       {
@@ -645,19 +659,48 @@ async function seedDatabase() {
   }
 
   for (let idx = 0; idx < VISA_STORIES.length; idx++) {
+    const v = VISA_STORIES[idx];
     await db
       .insert(visaStories)
-      .values({ ...VISA_STORIES[idx], sortOrder: idx + 1 })
-      .onConflictDoNothing();
+      .values({ ...v, sortOrder: idx + 1 })
+      .onConflictDoUpdate({
+        target: visaStories.name,
+        set: {
+          country: v.country,
+          uni: v.uni,
+          degree: v.degree,
+          year: v.year,
+          badge: v.badge,
+          quote: v.quote,
+          imgUrl: v.imgUrl,
+          sortOrder: idx + 1,
+        },
+      });
   }
 
+  const reviewNames = STUDENT_REVIEWS.map((r) => r.name);
+  if (reviewNames.length > 0) {
+    await db.delete(studentReviews).where(notInArray(studentReviews.name, reviewNames));
+  }
   for (let idx = 0; idx < STUDENT_REVIEWS.length; idx++) {
+    const r = STUDENT_REVIEWS[idx];
     await db
       .insert(studentReviews)
-      .values({ ...STUDENT_REVIEWS[idx], sortOrder: idx + 1 })
-      .onConflictDoNothing();
+      .values({ ...r, sortOrder: idx + 1 })
+      .onConflictDoUpdate({
+        target: studentReviews.name,
+        set: {
+          desc: r.desc,
+          url: r.url,
+          sortOrder: idx + 1,
+        },
+      });
   }
 
+  const uniNames = UNIVERSITIES.map((u) => u.name);
+  if (uniNames.length > 0) {
+    await db.delete(universities).where(notInArray(universities.name, uniNames));
+  }
   for (let idx = 0; idx < UNIVERSITIES.length; idx++) {
     const u = UNIVERSITIES[idx];
     await db
@@ -671,7 +714,17 @@ async function seedDatabase() {
         isFeatured: u.featured,
         sortOrder: idx + 1,
       })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: universities.name,
+        set: {
+          country: u.country,
+          city: u.city,
+          degreesJson: JSON.stringify(u.degrees),
+          videoUrl: u.video,
+          isFeatured: u.featured,
+          sortOrder: idx + 1,
+        },
+      });
   }
 
   for (let cIdx = 0; cIdx < COURSES.length; cIdx++) {
@@ -693,7 +746,23 @@ async function seedDatabase() {
         mentorId: mentorIds[c.mentorSlug] ?? null,
         sortOrder: cIdx + 1,
       })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: courses.slug,
+        set: {
+          title: c.title,
+          category: c.category,
+          level: c.level,
+          duration: c.duration,
+          schedule: c.schedule,
+          priceLabel: c.priceLabel,
+          feeBdt: c.feeBdt,
+          shortDesc: c.shortDesc,
+          overview: c.overview,
+          benefitsJson: JSON.stringify(c.benefits),
+          mentorId: mentorIds[c.mentorSlug] ?? null,
+          sortOrder: cIdx + 1,
+        },
+      });
 
     const [courseRow] = await db
       .select({ id: courses.id })

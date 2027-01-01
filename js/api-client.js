@@ -546,6 +546,353 @@
     }
   };
 
+  const COURSE_CATALOG_NAV = [
+    { slug: 'ielts-standard', shortLabel: 'IELTS Standard' },
+    { slug: 'ielts-premium', shortLabel: 'IELTS Premium' },
+    { slug: 'spoken-english', shortLabel: 'Spoken English' },
+    { slug: 'kids-english', shortLabel: "Kids' English" },
+    { slug: 'advanced-writing', shortLabel: 'Advanced Writing' },
+    { slug: 'grammar-basic-writing', shortLabel: 'Grammar & Writing' }
+  ];
+
+  const FEATURE_ICONS = {
+    cap: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>`,
+    check: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></svg>`,
+    users: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    target: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>`,
+    mic: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`,
+    pen: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+    book: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+    calendar: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`
+  };
+
+  const COURSE_PROFILES = {
+    'ielts-standard': {
+      targetBand: 'Band 6.5–7.5',
+      format: 'Offline · Campus & CD Lab',
+      headlineLead: '32 Classes & ',
+      headlineAccent: '5 Mock Tests',
+      headlineTail: ', Built for Your Target Band.',
+      bestFor: 'Students with a clear IELTS goal who want structured 4-module classes, mock lab practice, and continuous support till exam day.',
+      feeFooterLabel: 'SUPPORT TILL EXAM',
+      feeFooterValue: 'Sun · Tue · Thu (5:00 PM – 6:30 PM)',
+      highlights: [
+        { icon: 'cap', value: '32', label: 'Total Classes', sub: 'All 4 IELTS Modules' },
+        { icon: 'check', value: '2', label: 'Assessments', sub: 'Progress Checkpoints' },
+        { icon: 'users', value: '2', label: 'Workshops', sub: 'Guided Skill Labs' },
+        { icon: 'target', value: '5', label: 'Mock Tests', sub: 'CD Lab Exam Practice' }
+      ],
+      storyHeadingLead: 'IELTS Preparation ',
+      storyHeadingAccent: 'With Full Focus',
+      storyLines: [
+        'Already comfortable with basic English, but unsure how to turn your knowledge into a Band 6.5–7.5 score?',
+        'Preparing for your upcoming admission deadline and need real timed practice alongside mentor guidance?'
+      ],
+      storyCallout: 'Start your preparation with <strong>EduMigration IELTS Standard</strong> — combining <strong>32 total classes</strong>, <strong>2 assessments</strong>, <strong>2 workshops</strong>, <strong>5 full mock tests</strong>, and ongoing <strong>support till exam</strong>.',
+      outcomes: [
+        'Confidently manage timing across Listening, Reading, Writing, and Speaking.',
+        'Write clear Task 1 overviews and well-organized Task 2 essays.',
+        'Handle tricky question types like True/False/Not Given and Matching Headings.',
+        'Build exam-day fluency through 5 timed mock tests and mentor feedback.'
+      ],
+      faqs: [
+        { q: 'Who is this course designed for?', a: 'Students targeting Band 6.5–7.5 who want complete 4-module IELTS preparation with structured classes, assessments, and timed mock tests.' },
+        { q: 'My English basics are weak. Can I join?', a: 'This course works best if you know basic English sentences and tenses. If you want to strengthen grammar first, start with Grammar & Basic Writing.' },
+        { q: 'How many total classes are included?', a: 'You receive 32 structured total classes covering Listening, Reading, Writing, and Speaking thoroughly.' },
+        { q: 'How many assessments and workshops are included?', a: 'IELTS Standard includes 2 progress assessments and 2 hands-on workshops to sharpen tricky exam skills.' },
+        { q: 'Where do classes take place?', a: 'Classes are held at the EduMigration campus: Rokeya Villa, Rezaul Baki Road, Jaleswaritola, Bogura, with CD Mock Lab access.' },
+        { q: 'How many mock tests will I get?', a: 'You receive 5 full-length Computer-Delivered (CD) Mock Tests simulating real exam timing and band scoring.' },
+        { q: 'Will I get guidance after classes end?', a: 'Yes. Support till exam is included so you can keep clarifying doubts and sharpening your strategy right up to test day.' },
+        { q: 'What is included in the BDT 14,500 fee?', a: '32 total classes, 2 assessments, 2 workshops, 5 mock tests, course assignments, study abroad profile advice, and support till exam.' }
+      ],
+      showMockLink: true,
+      showIeltsCompare: true
+    },
+    'ielts-premium': {
+      targetBand: 'Band 7.5–8.5',
+      format: 'Offline · Small-Batch Intensive',
+      headlineLead: '48 Classes & ',
+      headlineAccent: '10 Mock Tests',
+      headlineTail: ', Intensive Band 7.5+ Coaching.',
+      bestFor: 'Ambitious applicants aiming for Band 7.5+ or top scholarships who want maximum classes, assessments, and full mock practice.',
+      feeFooterLabel: 'SUPPORT TILL EXAM',
+      feeFooterValue: 'Sat · Mon · Wed (6:30 PM – 8:30 PM)',
+      highlights: [
+        { icon: 'cap', value: '48', label: 'Total Classes', sub: 'Deep 4-Module Coverage' },
+        { icon: 'check', value: '4', label: 'Assessments', sub: 'Diagnostic & Score Audits' },
+        { icon: 'users', value: '2', label: 'Workshops', sub: 'High-Band Strategy Clinics' },
+        { icon: 'target', value: '10', label: 'Mock Tests', sub: 'Full CD Lab Simulations' }
+      ],
+      storyHeadingLead: 'Push Higher Towards ',
+      storyHeadingAccent: 'Band 7.5+ Results',
+      storyLines: [
+        'Aiming for competitive scholarships in the UK, Canada, USA, Australia, or Europe where every half-band counts?',
+        'Retaking IELTS and need deeper practice, more assessments, and twice the full mock test exposure?'
+      ],
+      storyCallout: 'Step into <strong>EduMigration IELTS Premium</strong> — featuring <strong>48 total classes</strong>, <strong>4 assessments</strong>, <strong>2 workshops</strong>, <strong>10 full mock tests</strong>, and dedicated <strong>support till exam</strong>.',
+      outcomes: [
+        'Diagnose and fix recurring score-limiting errors across all 4 IELTS modules.',
+        'Craft cohesive, high-range Task 1 reports and nuanced Task 2 arguments.',
+        'Speak naturally in Part 3 discussions with stronger vocabulary and fluency.',
+        'Peak under exam pressure through 10 full-length mock tests and 4 assessments.'
+      ],
+      faqs: [
+        { q: 'Who should choose IELTS Premium?', a: 'Students targeting Band 7.5–8.5, competitive scholarships, or retakers who want maximum class hours and 10 full mock tests.' },
+        { q: 'How is Premium different from Standard?', a: 'Premium upgrades you from 32 to 48 total classes, from 2 to 4 assessments, and from 5 to 10 full-length mock tests.' },
+        { q: 'How many total classes are included?', a: 'You receive 48 intensive total classes covering strategy, practice drills, writing labs, and speaking simulations.' },
+        { q: 'How many assessments and workshops do I get?', a: 'The course includes 4 full progress assessments and 2 focused workshops designed around high-band exam techniques.' },
+        { q: 'Where are classes conducted?', a: 'At our EduMigration campus: Rokeya Villa, Rezaul Baki Road, Jaleswaritola, Bogura, with full CD Lab facilities.' },
+        { q: 'How many mock tests are included?', a: 'You get 10 full-length mock tests under real timed conditions so exam day feels completely familiar.' },
+        { q: 'Do I receive help until my actual exam date?', a: 'Yes. Support till exam is included with ongoing mentor guidance until you sit for your official IELTS test.' },
+        { q: 'What is included in the BDT 18,500 fee?', a: '48 total classes, 4 assessments, 2 workshops, 10 mock tests, graded assignments, and continuous support till exam.' }
+      ],
+      showMockLink: true,
+      showIeltsCompare: true
+    },
+    'spoken-english': {
+      targetBand: 'Fluency Track',
+      format: 'Offline · Interactive Speaking Labs',
+      headlineLead: '36 Classes & ',
+      headlineAccent: 'Daily Quizzes',
+      headlineTail: ', Speak English Naturally.',
+      bestFor: 'Learners who understand English but want to overcome hesitation and build fluent, confident speech for interviews, campus, and IELTS.',
+      feeFooterLabel: 'ASSESSMENT & QUIZ',
+      feeFooterValue: 'Sat · Mon · Wed (4:00 PM – 5:30 PM)',
+      highlights: [
+        { icon: 'mic', value: '36', label: 'Total Classes', sub: 'Fluency & Conversation' },
+        { icon: 'users', value: '4', label: 'Workshops', sub: 'Pronunciation & Interviews' },
+        { icon: 'check', value: 'Daily', label: 'Assessment', sub: 'Continuous Progress Check' },
+        { icon: 'book', value: 'Daily', label: 'Quiz Practice', sub: 'Vocabulary & Accuracy' }
+      ],
+      storyHeadingLead: 'Turn Hesitation Into ',
+      storyHeadingAccent: 'Confident Speaking',
+      storyLines: [
+        'Do you know the words in your head, but pause or freeze when you need to speak English out loud?',
+        'Preparing for a university interview, visa interview, or IELTS Speaking and want steady daily practice?'
+      ],
+      storyCallout: 'Build real fluency with <strong>EduMigration Spoken English</strong> — <strong>36 total classes</strong>, <strong>4 practical workshops</strong>, and <strong>daily assessment and quiz</strong> to lock in steady progress.',
+      outcomes: [
+        'Speak smoothly without translating sentence by sentence in your head.',
+        'Improve pronunciation clarity, natural stress, and spoken rhythm.',
+        'Handle university, scholarship, and visa interview Q&A with structure.',
+        'Measure daily improvement through consistent assessments and quizzes.'
+      ],
+      faqs: [
+        { q: 'Who is Spoken English best for?', a: 'Students, job seekers, and study abroad applicants who want to overcome hesitation and speak English comfortably in real life.' },
+        { q: 'Can beginners join this course?', a: 'Yes. It is designed for beginner to upper-intermediate speakers looking to build real-world fluency step by step.' },
+        { q: 'How many total classes are included?', a: 'You receive 36 total classes focused on conversation, pronunciation, listening response, and spontaneous speaking.' },
+        { q: 'How many workshops are included?', a: 'The course includes 4 practical workshops covering real-life speaking, presentations, and formal interview practice.' },
+        { q: 'Where are classes held?', a: 'Classes run at the EduMigration campus: Rokeya Villa, Rezaul Baki Road, Jaleswaritola, Bogura.' },
+        { q: 'How does Daily Assessment and Quiz work?', a: 'Every session reinforces new phrases and accuracy through daily quick assessments and quizzes so progress stays consistent.' },
+        { q: 'Will this help with IELTS Speaking and visa interviews?', a: 'Yes. Role-plays and structured answer techniques prepare you directly for IELTS Speaking and embassy interviews.' },
+        { q: 'What is included in the BDT 7,500 fee?', a: '36 total classes, 4 workshops, daily assessment and quiz, guided practice assignments, and mentor feedback.' }
+      ],
+      showMockLink: true,
+      showIeltsCompare: true
+    },
+    'kids-english': {
+      targetBand: 'Ages 6–13',
+      format: 'Offline · Activity-Based Batches',
+      headlineLead: '10 Weeks of ',
+      headlineAccent: 'Joyful English',
+      headlineTail: ', Built for Young Learners.',
+      bestFor: 'School learners ages 6–13 who want stronger reading, phonics, vocabulary, and cheerful classroom speaking confidence.',
+      feeFooterLabel: 'BATCH SCHEDULE',
+      feeFooterValue: 'Fri · Sat (3:30 PM – 5:00 PM)',
+      highlights: [
+        { icon: 'calendar', value: '10 Wks', label: 'Program Length', sub: 'Interactive Batches' },
+        { icon: 'book', value: '2', label: 'Core Modules', sub: 'Phonics to Speaking' },
+        { icon: 'mic', value: 'Ages 6–13', label: 'Learner Group', sub: 'Supportive Environment' },
+        { icon: 'users', value: 'Monthly', label: 'Parent Review', sub: 'Progress Snapshot' }
+      ],
+      storyHeadingLead: 'Make English ',
+      storyHeadingAccent: 'Fun & Natural Early',
+      storyLines: [
+        'Want your child to enjoy reading and speaking English confidently instead of memorizing textbook rules?',
+        'Looking for a warm, activity-based class where every young learner gets a turn to speak and shine?'
+      ],
+      storyCallout: 'Our <strong>EduMigration Kids’ English</strong> batch blends phonics, storytelling, speaking games, and simple writing over <strong>10 engaging weeks</strong> with <strong>monthly parent feedback</strong>.',
+      outcomes: [
+        'Read illustrated short stories aloud with clear phonics and pronunciation.',
+        'Build complete sentences naturally during Show & Tell and role-play.',
+        'Grow practical everyday vocabulary through visual storytelling games.',
+        'Write neat 6–8 sentence paragraphs about hobbies and daily life.'
+      ],
+      faqs: [
+        { q: 'What age group is this program for?', a: 'Designed specifically for young school learners between ages 6 and 13.' },
+        { q: 'Is the class fun or lecture-heavy?', a: 'Every class is activity-based, combining stories, phonics games, role-play, and interactive speaking practice.' },
+        { q: 'How long is the program?', a: 'The batch runs across 10 structured weeks on convenient weekend slots (Fri & Sat, 3:30 PM – 5:00 PM).' },
+        { q: 'What skills will my child build?', a: 'Phonics, reading aloud, everyday vocabulary, spoken confidence, mini grammar, and short paragraph writing.' },
+        { q: 'Where are classes held?', a: 'At our safe, welcoming campus: Rokeya Villa, Rezaul Baki Road, Jaleswaritola, Bogura.' },
+        { q: 'How do parents track progress?', a: 'You receive a monthly parent progress snapshot and mentor feedback update on your child’s confidence and skills.' },
+        { q: 'Are there small writing tasks?', a: 'Yes — simple, creative tasks like a hobby paragraph and short story retelling keep learning practical.' },
+        { q: 'What is included in the BDT 6,500 fee?', a: '10 weeks of interactive classes, activity modules, speaking games, mini assignments, and monthly parent review.' }
+      ],
+      showMockLink: false,
+      showIeltsCompare: false
+    },
+    'advanced-writing': {
+      targetBand: 'Writing Intensive',
+      format: 'Offline · Editing & SOP Lab',
+      headlineLead: '18 Labs & ',
+      headlineAccent: '8 Edited Essays',
+      headlineTail: ', Elevate Your Academic Writing.',
+      bestFor: 'IELTS candidates stuck at Band 6.0–6.5 in Writing or study abroad applicants crafting strong SOPs and scholarship essays.',
+      feeFooterLabel: 'BATCH SCHEDULE',
+      feeFooterValue: 'Sun · Tue · Thu (7:00 PM – 8:30 PM)',
+      highlights: [
+        { icon: 'pen', value: '18', label: 'Writing Labs', sub: 'Focused Practice Sessions' },
+        { icon: 'check', value: '8', label: 'Edited Essays', sub: 'Line-by-Line Review' },
+        { icon: 'calendar', value: '6 Wks', label: 'Program Length', sub: 'Intensive Track' },
+        { icon: 'target', value: 'SOP', label: 'Clinic Included', sub: 'Admission & Scholarships' }
+      ],
+      storyHeadingLead: 'Write With Clarity, ',
+      storyHeadingAccent: 'Depth & Band 8 Structure',
+      storyLines: [
+        'Stuck around Band 6.0–6.5 in IELTS Writing despite practicing essays on your own?',
+        'Applying abroad soon and want your Statement of Purpose (SOP) to read sharp, personal, and committee-ready?'
+      ],
+      storyCallout: 'Join <strong>EduMigration Advanced Writing</strong> — <strong>18 focused writing labs</strong>, <strong>line-by-line editing on 8 essays</strong>, and a dedicated <strong>SOP & scholarship letter clinic</strong>.',
+      outcomes: [
+        'Plan sharp, on-topic Task 2 arguments in under 5 minutes.',
+        'Replace repetitive linkers with cohesive, natural academic transitions.',
+        'Draft a compelling SOP tailored to your target university and degree.',
+        'Compare Band 6.0 vs Band 8.0 samples and edit your own weak spots.'
+      ],
+      faqs: [
+        { q: 'Who is Advanced Writing made for?', a: 'Upper-intermediate and advanced students stuck at Band 6.0–6.5 in Writing or preparing university SOPs and scholarship essays.' },
+        { q: 'Do I get individual essay corrections?', a: 'Yes — you receive line-by-line editing feedback on 8 essays and academic reports throughout the course.' },
+        { q: 'How many sessions are included?', a: 'The intensive runs for 6 weeks with 18 dedicated writing labs (Sun, Tue, Thu — 7:00 PM to 8:30 PM).' },
+        { q: 'Does this cover Statement of Purpose (SOP)?', a: 'Yes. A dedicated SOP and scholarship letter clinic helps you structure and polish your first complete draft.' },
+        { q: 'Where do labs take place?', a: 'At the EduMigration campus: Rokeya Villa, Rezaul Baki Road, Jaleswaritola, Bogura.' },
+        { q: 'How is this different from Grammar & Basic Writing?', a: 'Grammar & Basic Writing builds sentence accuracy from scratch, while Advanced Writing focuses on high-band essays and SOPs.' },
+        { q: 'Will we review real high-band samples?', a: 'Yes — side-by-side Band 6.0 vs Band 8.0 comparisons show exactly what raises coherence, tone, and lexical scores.' },
+        { q: 'What is included in the BDT 9,000 fee?', a: '18 writing labs, line-by-line editing on 8 essays, SOP clinic, graded assignments, and Band 6 vs 8 walkthroughs.' }
+      ],
+      showMockLink: true,
+      showIeltsCompare: false
+    },
+    'grammar-basic-writing': {
+      targetBand: 'Foundation Track',
+      format: 'Offline · Guided Practice Batches',
+      headlineLead: '18 Lessons & ',
+      headlineAccent: 'Weekly Drills',
+      headlineTail: ', Master Strong Foundations.',
+      bestFor: 'Beginners and pre-IELTS learners who want reliable tenses, sentence structure, and error-free paragraph writing.',
+      feeFooterLabel: 'BATCH SCHEDULE',
+      feeFooterValue: 'Sun · Tue · Thu (3:30 PM – 5:00 PM)',
+      highlights: [
+        { icon: 'book', value: '18', label: 'Guided Lessons', sub: 'Practical Grammar Focus' },
+        { icon: 'calendar', value: '6 Wks', label: 'Program Length', sub: 'Structured Launchpad' },
+        { icon: 'check', value: 'Weekly', label: 'Error Drills', sub: 'Fix Common Mistakes' },
+        { icon: 'cap', value: 'IELTS', label: 'Ready Pathway', sub: 'Direct Next Step' }
+      ],
+      storyHeadingLead: 'Fix Grammar Once, ',
+      storyHeadingAccent: 'Write With Confidence',
+      storyLines: [
+        'Want to join IELTS or Spoken English soon, but keep hesitating over tenses, articles, and sentence accuracy?',
+        'Tired of memorizing abstract grammar rules that never show up cleanly when you actually write?'
+      ],
+      storyCallout: 'Start clean with <strong>EduMigration Grammar &amp; Basic Writing</strong> — <strong>18 visual, practical lessons</strong>, <strong>weekly error-correction drills</strong>, and a direct readiness pathway into <strong>IELTS Standard</strong>.',
+      outcomes: [
+        'Write grammatically correct simple, compound, and complex sentences.',
+        'Master subject-verb agreement, core tenses, articles, and prepositions.',
+        'Structure clear 120+ word opinion paragraphs with logical flow.',
+        'Transition smoothly into IELTS Standard or Spoken English batches.'
+      ],
+      faqs: [
+        { q: 'Who is this course built for?', a: 'Beginners to intermediate learners who want accurate sentence building and paragraph writing before starting IELTS.' },
+        { q: 'Will it be boring rule memorization?', a: 'No. Every concept is taught visually and applied straight into writing clean, accurate real-world sentences.' },
+        { q: 'How many lessons are included?', a: 'You get 18 guided lessons spread across 6 structured weeks (Sun, Tue, Thu — 3:30 PM to 5:00 PM).' },
+        { q: 'What mistakes does this help eliminate?', a: 'Subject-verb agreement slips, tense confusion, missing articles, preposition errors, and choppy sentences.' },
+        { q: 'Where are classes held?', a: 'At our EduMigration campus: Rokeya Villa, Rezaul Baki Road, Jaleswaritola, Bogura.' },
+        { q: 'Can I move to IELTS Standard right after?', a: 'Yes — this course acts as a direct readiness launchpad for our IELTS Standard and Spoken English batches.' },
+        { q: 'Are there practice assignments?', a: 'Yes. You will complete error-correction sheets and a structured 120+ word opinion paragraph with mentor feedback.' },
+        { q: 'What is included in the BDT 5,500 fee?', a: '18 guided lessons, weekly error-correction drills, paragraph writing guidance, assignments, and IELTS readiness support.' }
+      ],
+      showMockLink: false,
+      showIeltsCompare: false
+    }
+  };
+
+  function getCourseProfile(slug) {
+    return COURSE_PROFILES[slug] || {
+      targetBand: 'Structured Program',
+      format: 'Offline · Campus & Lab',
+      headlineLead: '',
+      headlineAccent: 'Structured Learning',
+      headlineTail: ' for Real Progress.',
+      bestFor: 'Students seeking guided, practical English improvement with experienced mentors.',
+      feeFooterLabel: 'SUPPORT INCLUDED',
+      feeFooterValue: 'EduMigration Campus, Bogura',
+      highlights: [],
+      storyHeadingLead: 'Focused Preparation ',
+      storyHeadingAccent: 'Made Simple',
+      storyLines: ['Looking for clear guidance and practical practice instead of guesswork?'],
+      storyCallout: 'Build steady confidence with structured lessons, assignments, and dedicated mentor support.',
+      outcomes: ['Build measurable confidence through structured lessons and assignments.'],
+      faqs: [],
+      showMockLink: true,
+      showIeltsCompare: false
+    };
+  }
+
+  function formatTaka(feeBdt, fallbackLabel) {
+    const num = Number(feeBdt);
+    if (!Number.isFinite(num) || num <= 0) return fallbackLabel || 'Contact Us';
+    return '৳' + num.toLocaleString('en-US');
+  }
+
+  function renderCourseSwitcher(activeSlug) {
+    const switcher = document.getElementById('course-detail-switcher');
+    if (!switcher) return;
+    switcher.innerHTML = COURSE_CATALOG_NAV.map((item) => {
+      const isActive = item.slug === activeSlug;
+      return `
+        <button type="button" onclick="openCourseDetail('${item.slug}')"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            isActive
+              ? 'bg-cobalt-950 text-white shadow-sm'
+              : 'text-slatecopy hover:text-cobalt-950 hover:bg-ice'
+          }" ${isActive ? 'aria-current="page"' : ''}>
+          ${escapeHtml(item.shortLabel)}
+        </button>`;
+    }).join('');
+  }
+
+  window.toggleCourseModule = function (moduleIdx) {
+    const panel = document.getElementById(`course-module-panel-${moduleIdx}`);
+    const btn = document.getElementById(`course-module-trigger-${moduleIdx}`);
+    const icon = document.getElementById(`course-module-chevron-${moduleIdx}`);
+    if (!panel || !btn) return;
+    const isHidden = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !isHidden);
+    btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+    if (icon) icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+  };
+
+  window.toggleAllCourseModules = function (totalModules) {
+    const toggleBtn = document.getElementById('course-modules-toggle-all');
+    let anyClosed = false;
+    for (let i = 0; i < totalModules; i++) {
+      const panel = document.getElementById(`course-module-panel-${i}`);
+      if (panel && panel.classList.contains('hidden')) {
+        anyClosed = true;
+        break;
+      }
+    }
+    for (let i = 0; i < totalModules; i++) {
+      const panel = document.getElementById(`course-module-panel-${i}`);
+      const btn = document.getElementById(`course-module-trigger-${i}`);
+      const icon = document.getElementById(`course-module-chevron-${i}`);
+      if (!panel || !btn) continue;
+      panel.classList.toggle('hidden', !anyClosed);
+      btn.setAttribute('aria-expanded', anyClosed ? 'true' : 'false');
+      if (icon) icon.style.transform = anyClosed ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+    if (toggleBtn) toggleBtn.textContent = anyClosed ? 'Collapse all' : 'Expand all';
+  };
+
   function renderCoursesGrid(courses) {
     const grid = document.getElementById('courses-list-grid');
     if (!grid) return;
@@ -557,31 +904,35 @@
       .map((c) => {
         const enrolled = c.enrollment?.is_enrolled;
         const pct = c.enrollment?.progress_percent || 0;
+        const profile = getCourseProfile(c.slug);
+        const takaPrice = formatTaka(c.fee_bdt, c.price_label);
         return `
-        <article class="bg-white rounded-3xl border border-coolborder hover:border-azure-400 shadow-cool-sm p-6 flex flex-col justify-between gap-5 transition-all">
+        <article class="bg-white rounded-2xl border border-coolborder hover:border-azure-400 shadow-cool-sm p-6 flex flex-col justify-between gap-5 transition-all">
           <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="px-2.5 py-1 rounded-full bg-azure-50 border border-azure-100 text-azure-600 font-display font-bold text-[11px]">${escapeHtml(c.category)}</span>
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-xs font-medium text-slatecopy truncate">${escapeHtml(c.category)} <span aria-hidden="true">·</span> ${escapeHtml(profile.targetBand)}</p>
               ${enrolled
-                ? `<span class="px-2.5 py-1 rounded-full bg-emeraldbrand-50 border border-emeraldbrand-500/20 text-emeraldbrand-600 font-display font-bold text-[11px]">Enrolled · ${pct}%</span>`
-                : `<span class="font-display font-extrabold text-xs text-cobalt-950">${escapeHtml(c.price_label)}</span>`}
+                ? `<span class="text-xs font-semibold text-emeraldbrand-600 whitespace-nowrap shrink-0 tabular-nums">Enrolled · ${pct}%</span>`
+                : `<span class="font-display font-extrabold text-base text-cobalt-950 whitespace-nowrap shrink-0 tabular-nums">${escapeHtml(takaPrice)}</span>`}
             </div>
             <div>
-              <h3 class="font-display font-extrabold text-lg text-cobalt-950">${escapeHtml(c.title)}</h3>
-              <p class="text-xs font-semibold text-tealbrand mt-0.5">${escapeHtml(c.level)} &bull; ${escapeHtml(c.duration)}</p>
+              <h3 class="font-display font-bold text-xl text-cobalt-950 leading-snug">${escapeHtml(c.title)}</h3>
+              <p class="text-xs text-tealbrand font-semibold mt-1">${escapeHtml(c.duration)} <span aria-hidden="true">·</span> ${escapeHtml(c.level)}</p>
             </div>
-            <p class="text-xs sm:text-sm text-slatecopy leading-relaxed">${escapeHtml(c.short_desc)}</p>
-            <div class="flex flex-wrap gap-2 text-[11px] font-semibold text-slatecopy pt-1">
-              <span class="px-2.5 py-1 rounded-lg bg-ice border border-coolborder">${c.stats.modules} Modules</span>
-              <span class="px-2.5 py-1 rounded-lg bg-ice border border-coolborder">${c.stats.lessons} Lessons</span>
-              <span class="px-2.5 py-1 rounded-lg bg-ice border border-coolborder">${c.stats.assignments} Assignments</span>
+            <p class="text-sm text-slatecopy leading-relaxed">${escapeHtml(c.short_desc)}</p>
+            <div class="pt-2 border-t border-coolborder/80 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slatecopy tabular-nums">
+              <span>${c.stats.modules} Modules</span>
+              <span aria-hidden="true">·</span>
+              <span>${c.stats.lessons} Lessons</span>
+              <span aria-hidden="true">·</span>
+              <span>${c.stats.assignments} Assignments</span>
             </div>
           </div>
-          <div class="pt-4 border-t border-coolborder flex items-center justify-between gap-2">
-            <button type="button" onclick="openCourseDetail('${escapeHtml(c.slug)}')" class="flex-1 py-2.5 px-4 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder hover:border-azure-400 text-cobalt-950 font-display font-bold text-xs transition-colors">
-              Course Details &rarr;
+          <div class="flex items-center gap-2.5 pt-1">
+            <button type="button" onclick="openCourseDetail('${escapeHtml(c.slug)}')" class="flex-1 py-2.5 px-4 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder hover:border-azure-400 text-cobalt-950 font-display font-semibold text-xs transition-colors whitespace-nowrap">
+              View Details
             </button>
-            <button type="button" onclick="enrollOrAccessCourse('${escapeHtml(c.slug)}')" class="btn-azure py-2.5 px-4 rounded-xl font-display font-bold text-xs shrink-0">
+            <button type="button" onclick="enrollOrAccessCourse('${escapeHtml(c.slug)}')" class="btn-azure py-2.5 px-4 rounded-xl font-display font-semibold text-xs shrink-0 whitespace-nowrap">
               ${enrolled ? 'Continue' : 'Enroll Now'}
             </button>
           </div>
@@ -594,17 +945,19 @@
     state.currentCourseSlug = slug;
     showOnlyView('course-detail-view');
     highlightNav('ielts-success');
+    renderCourseSwitcher(slug);
     const mount = document.getElementById('course-detail-mount');
     if (mount) {
-      mount.innerHTML = `<div class="py-16 text-center text-sm text-slatecopy">Loading course details...</div>`;
+      mount.innerHTML = `<div class="bg-white rounded-3xl border border-coolborder py-16 text-center text-sm text-slatecopy">Loading course details...</div>`;
     }
     try {
       const data = await apiRequest(`/courses/${encodeURIComponent(slug)}`);
       state.currentCourseData = data.course;
       renderCourseDetail(data.course);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       if (mount) {
-        mount.innerHTML = `<div class="py-12 text-center text-sm text-rose-600">${escapeHtml(err.message)}</div>`;
+        mount.innerHTML = `<div class="bg-white rounded-3xl border border-rose-200 py-12 px-6 text-center text-sm text-rose-700">${escapeHtml(err.message)}</div>`;
       }
     }
   };
@@ -612,7 +965,12 @@
   function renderCourseDetail(c) {
     const mount = document.getElementById('course-detail-mount');
     if (!mount) return;
+    renderCourseSwitcher(c.slug);
+
     const enrolled = c.enrollment?.is_enrolled;
+    const pct = c.enrollment?.progress_percent || 0;
+    const profile = getCourseProfile(c.slug);
+    const takaPrice = formatTaka(c.fee_bdt, c.price_label);
     const mentor = c.mentor || {
       name: 'Senior Mentor',
       role: 'EduMigration Instructor',
@@ -623,117 +981,350 @@
       avatar_color: '#128BFF'
     };
 
-    const modulesHtml = (c.modules || [])
+    const modules = c.modules || [];
+    const totalMinutes = modules.reduce(
+      (sum, m) => sum + (m.lessons || []).reduce((ls, l) => ls + Number(l.duration_min || 0), 0),
+      0
+    );
+    const totalHoursLabel = totalMinutes >= 60
+      ? `${(totalMinutes / 60).toFixed(totalMinutes % 60 === 0 ? 0 : 1)} hrs guided content`
+      : `${totalMinutes} min guided content`;
+
+    const highlightsHtml = (profile.highlights || [])
       .map(
-        (m, idx) => `
-      <div class="rounded-2xl border border-coolborder bg-ice/60 overflow-hidden">
-        <div class="px-5 py-3.5 bg-white border-b border-coolborder flex items-start justify-between gap-3">
-          <div>
-            <p class="font-display font-bold text-sm text-cobalt-950">${escapeHtml(m.title)}</p>
-            <p class="text-xs text-slatecopy mt-0.5">${escapeHtml(m.description)}</p>
+        (h) => `
+        <div class="bg-white text-cobalt-950 rounded-2xl p-5 shadow-md flex flex-col gap-3">
+          <div class="w-10 h-10 rounded-xl bg-azure-50 text-azure-600 flex items-center justify-center shrink-0">
+            ${FEATURE_ICONS[h.icon] || FEATURE_ICONS.check}
           </div>
-          <span class="shrink-0 px-2.5 py-1 rounded-full bg-azure-50 text-azure-600 text-[10px] font-bold">Module ${idx + 1}</span>
-        </div>
-        <ul class="divide-y divide-coolborder/70">
-          ${m.lessons
-            .map(
-              (l) => `
-            <li class="px-5 py-3 flex items-center justify-between gap-3 text-xs">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="px-2 py-0.5 rounded-md bg-white border border-coolborder text-[10px] font-bold uppercase text-tealbrand shrink-0">${escapeHtml(l.lesson_type)}</span>
-                <span class="font-semibold text-cobalt-900 truncate">${escapeHtml(l.title)}</span>
-              </div>
-              <span class="text-slatecopy shrink-0">${l.duration_min} min</span>
-            </li>`
-            )
-            .join('')}
-        </ul>
-      </div>`
+          <div>
+            <p class="font-display font-extrabold text-3xl text-cobalt-950 tabular-nums leading-none">${escapeHtml(h.value)}</p>
+            <p class="text-sm text-slatecopy font-medium mt-1.5">${escapeHtml(h.label)}</p>
+            <p class="text-xs font-semibold text-azure-600 mt-0.5">${escapeHtml(h.sub)}</p>
+          </div>
+        </div>`
       )
       .join('');
 
-    const benefitsHtml = (c.benefits || [])
+    const storyLinesHtml = (profile.storyLines || [])
+      .map((line) => `<p class="text-sm sm:text-[15px] text-slatecopy leading-relaxed">${escapeHtml(line)}</p>`)
+      .join('');
+
+    const outcomesHtml = (profile.outcomes || [])
+      .map(
+        (item) => `
+        <li class="flex items-start gap-2.5 text-sm text-cobalt-900 leading-relaxed">
+          <svg class="w-4 h-4 text-emeraldbrand-600 shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>${escapeHtml(item)}</span>
+        </li>`
+      )
+      .join('');
+
+    const modulesHtml = modules
+      .map((m, idx) => {
+        const isOpen = idx === 0;
+        const lessonCount = (m.lessons || []).length;
+        const modMins = (m.lessons || []).reduce((acc, l) => acc + Number(l.duration_min || 0), 0);
+        return `
+        <div class="border-b border-coolborder last:border-b-0">
+          <button type="button" id="course-module-trigger-${idx}" onclick="toggleCourseModule(${idx})"
+            aria-expanded="${isOpen ? 'true' : 'false'}" aria-controls="course-module-panel-${idx}"
+            class="w-full py-4 px-1 flex items-start justify-between gap-4 text-left hover:bg-ice/60 transition-colors rounded-lg">
+            <div class="min-w-0">
+              <p class="font-display font-bold text-sm sm:text-base text-cobalt-950">${escapeHtml(m.title)}</p>
+              <p class="text-xs sm:text-sm text-slatecopy mt-1">${escapeHtml(m.description)}</p>
+              <p class="text-xs text-slatecopy/90 mt-1.5 tabular-nums">${lessonCount} ${lessonCount === 1 ? 'lesson' : 'lessons'} <span aria-hidden="true">·</span> ${modMins} min</p>
+            </div>
+            <svg id="course-module-chevron-${idx}" class="w-4 h-4 text-slatecopy shrink-0 mt-1.5 transition-transform duration-200" style="transform: ${isOpen ? 'rotate(180deg)' : 'rotate(0deg)'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="course-module-panel-${idx}" class="${isOpen ? '' : 'hidden'} pb-4 pl-1 pr-1">
+            <ul class="divide-y divide-coolborder/60 bg-ice/75 rounded-xl px-4">
+              ${(m.lessons || [])
+                .map(
+                  (l) => `
+                <li class="py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                  <div class="min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-semibold text-tealbrand capitalize">${escapeHtml(l.lesson_type)}</span>
+                      <span class="text-slatecopy/60 text-xs" aria-hidden="true">·</span>
+                      <span class="font-semibold text-sm text-cobalt-950">${escapeHtml(l.title)}</span>
+                    </div>
+                    ${l.summary ? `<p class="text-xs text-slatecopy leading-relaxed">${escapeHtml(l.summary)}</p>` : ''}
+                  </div>
+                  <span class="text-xs font-medium text-slatecopy shrink-0 tabular-nums sm:pt-0.5">${l.duration_min} min</span>
+                </li>`
+                )
+                .join('')}
+            </ul>
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    const assignments = c.assignments || [];
+    const assignmentsHtml = assignments.length
+      ? `
+      <div class="bg-white rounded-3xl border border-coolborder p-6 sm:p-7 shadow-cool-sm space-y-4">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="font-display font-bold text-lg sm:text-xl text-cobalt-950">Assignments &amp; Milestones</h2>
+          <span class="text-xs text-slatecopy tabular-nums">${assignments.length} graded ${assignments.length === 1 ? 'task' : 'tasks'}</span>
+        </div>
+        <div class="divide-y divide-coolborder">
+          ${assignments
+            .map(
+              (a) => `
+            <div class="py-4 first:pt-1 last:pb-1 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-display font-semibold text-sm sm:text-base text-cobalt-950">${escapeHtml(a.title)}</h3>
+                <span class="text-xs text-slatecopy tabular-nums">${escapeHtml(a.due_label)} <span aria-hidden="true">·</span> ${a.max_score} pts</span>
+              </div>
+              <p class="text-sm text-slatecopy leading-relaxed">${escapeHtml(a.instructions)}</p>
+              ${a.submission ? `<p class="text-xs font-semibold text-emeraldbrand-600 pt-0.5">Submitted${a.submission.score != null ? ` · Score: ${a.submission.score}/${a.max_score}` : ''}</p>` : ''}
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>`
+      : '';
+
+    const faqs = profile.faqs || [];
+    const faqsHtml = faqs.length
+      ? `
+      <div class="space-y-4 pt-1">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-cobalt-950">Frequently Asked Questions</h2>
+          <p class="text-xs text-slatecopy">Everything about ${escapeHtml(c.title)}</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${faqs
+            .map(
+              (f, idx) => `
+            <article class="bg-white rounded-2xl border border-coolborder p-5 shadow-cool-sm flex items-start gap-3.5">
+              <span class="w-8 h-8 rounded-lg bg-azure-50 text-azure-600 font-display font-bold text-sm flex items-center justify-center shrink-0 tabular-nums mt-0.5">${idx + 1}</span>
+              <div class="min-w-0 space-y-1.5">
+                <h3 class="font-display font-bold text-sm sm:text-[15px] text-cobalt-950 leading-snug">${escapeHtml(f.q)}</h3>
+                <p class="text-xs sm:text-sm text-slatecopy leading-relaxed">${escapeHtml(f.a)}</p>
+              </div>
+            </article>`
+            )
+            .join('')}
+        </div>
+      </div>`
+      : '';
+
+    const sidebarBenefitsHtml = (c.benefits || [])
       .map(
         (b) => `
-      <li class="flex items-start gap-2.5 text-xs sm:text-sm text-cobalt-900">
-        <span class="w-5 h-5 rounded-full bg-emeraldbrand-50 text-emeraldbrand-600 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">&#10003;</span>
-        <span>${escapeHtml(b)}</span>
+      <li class="flex items-start gap-2.5 text-sm text-cobalt-900">
+        <span class="w-5 h-5 rounded-full bg-azure-50 text-azure-600 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <span class="tabular-nums leading-snug">${escapeHtml(b)}</span>
       </li>`
       )
       .join('');
 
+    const comparisonRows = [
+      { slug: 'ielts-standard', name: 'IELTS Standard', fee: '৳14,500', classes: '32', assessments: '2', workshops: '2', mocks: '5' },
+      { slug: 'ielts-premium', name: 'IELTS Premium', fee: '৳18,500', classes: '48', assessments: '4', workshops: '2', mocks: '10' },
+      { slug: 'spoken-english', name: 'Spoken English', fee: '৳7,500', classes: '36', assessments: 'Daily quiz', workshops: '4', mocks: '—' }
+    ];
+
+    const comparisonHtml = profile.showIeltsCompare
+      ? `
+      <div class="bg-white rounded-3xl border border-coolborder p-6 sm:p-7 shadow-cool-sm space-y-4">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="font-display font-bold text-lg sm:text-xl text-cobalt-950">Compare Core Programs</h2>
+          <p class="text-xs text-slatecopy">Click any program to switch view</p>
+        </div>
+        <div class="overflow-x-auto -mx-2 px-2">
+          <table class="w-full min-w-[540px] text-left border-collapse">
+            <thead>
+              <tr class="border-b border-coolborder text-xs font-semibold text-slatecopy">
+                <th class="py-2.5 pr-4">Program</th>
+                <th class="py-2.5 px-3 tabular-nums">Fee</th>
+                <th class="py-2.5 px-3 tabular-nums">Classes</th>
+                <th class="py-2.5 px-3 tabular-nums">Assessments</th>
+                <th class="py-2.5 px-3 tabular-nums">Workshops</th>
+                <th class="py-2.5 pl-3 tabular-nums">Mock Tests</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-coolborder/70 text-sm">
+              ${comparisonRows
+                .map((row) => {
+                  const isCurrent = row.slug === c.slug;
+                  return `
+                  <tr onclick="openCourseDetail('${row.slug}')" class="cursor-pointer transition-colors ${isCurrent ? 'bg-azure-50/75' : 'hover:bg-ice'}">
+                    <td class="py-3 pr-4 font-display font-semibold text-cobalt-950 whitespace-nowrap">
+                      ${escapeHtml(row.name)}${isCurrent ? ' <span class="text-xs font-normal text-azure-600">(Current)</span>' : ''}
+                    </td>
+                    <td class="py-3 px-3 font-bold text-cobalt-950 tabular-nums whitespace-nowrap">${escapeHtml(row.fee)}</td>
+                    <td class="py-3 px-3 text-slatecopy tabular-nums">${escapeHtml(row.classes)}</td>
+                    <td class="py-3 px-3 text-slatecopy tabular-nums">${escapeHtml(row.assessments)}</td>
+                    <td class="py-3 px-3 text-slatecopy tabular-nums">${escapeHtml(row.workshops)}</td>
+                    <td class="py-3 pl-3 text-slatecopy tabular-nums">${escapeHtml(row.mocks)}</td>
+                  </tr>`;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`
+      : '';
+
     mount.innerHTML = `
-      <div class="bg-gradient-to-r from-cobalt-950 via-cobalt-900 to-azure-600 text-white rounded-3xl p-6 sm:p-8 shadow-cool-lg">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="space-y-3 max-w-2xl">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-display font-bold">${escapeHtml(c.category)}</span>
-              <span class="px-3 py-1 rounded-full bg-tealbrand/30 border border-white/20 text-[11px] font-display font-bold">${escapeHtml(c.level)}</span>
-              ${enrolled ? `<span class="px-3 py-1 rounded-full bg-emeraldbrand-500 text-white text-[11px] font-display font-bold">Enrolled · ${c.enrollment.progress_percent}%</span>` : ''}
-            </div>
-            <h1 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight">${escapeHtml(c.title)}</h1>
-            <p class="text-sm text-azure-100 leading-relaxed">${escapeHtml(c.short_desc)}</p>
-            <div class="flex flex-wrap gap-4 pt-1 text-xs text-white/90 font-semibold">
-              <span>Duration: ${escapeHtml(c.duration)}</span>
-              <span>&bull;</span>
-              <span>Schedule: ${escapeHtml(c.schedule)}</span>
-              <span>&bull;</span>
-              <span>Fee: ${escapeHtml(c.price_label)}</span>
-            </div>
-          </div>
-          <div class="shrink-0 flex flex-col gap-2.5 sm:min-w-[230px]">
-            <button type="button" onclick="enrollOrAccessCourse('${escapeHtml(c.slug)}')" class="w-full py-3.5 px-6 rounded-2xl bg-white text-cobalt-950 hover:bg-azure-50 font-display font-extrabold text-sm shadow-lg transition-colors">
-              ${enrolled ? 'Access Course Dashboard →' : 'Enroll / Access Course →'}
-            </button>
-            <button type="button" onclick="selectCourseForApply('IELTS Training Center', '${escapeHtml(c.title)}')" class="w-full py-2.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-display font-bold text-xs transition-colors">
-              Book Free Counseling Call
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+        <!-- LEFT COLUMN: Editorial Showcase, Story Card, Curriculum, Assignments, FAQ, Comparison -->
         <div class="lg:col-span-8 space-y-6">
-          <!-- Course Overview -->
-          <div class="bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-3">
-            <h2 class="font-display font-extrabold text-lg text-cobalt-950">Course Overview</h2>
-            <p class="text-sm text-slatecopy leading-relaxed">${escapeHtml(c.overview)}</p>
-          </div>
+          <div class="space-y-4">
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-cobalt-950 tracking-tight">${escapeHtml(c.title)}</h1>
 
-          <!-- Course Modules -->
-          <div class="bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="font-display font-extrabold text-lg text-cobalt-950">Course Modules</h2>
-              <span class="text-xs font-bold text-azure-600">${c.stats.modules} Modules &bull; ${c.stats.lessons} Lessons</span>
-            </div>
-            <div class="space-y-4">${modulesHtml}</div>
-          </div>
-        </div>
+            <!-- Signature Dark Cobalt Dot-Grid Showcase Card -->
+            <div class="course-showcase-card text-white rounded-3xl p-6 sm:p-8 lg:p-9 shadow-cool-lg space-y-6">
+              <p class="text-xs sm:text-sm font-medium text-azure-100/95 tracking-wide">
+                ${escapeHtml(c.category)} <span aria-hidden="true">·</span> ${escapeHtml(profile.format)} <span aria-hidden="true">·</span> ${escapeHtml(profile.targetBand)}
+              </p>
 
-        <div class="lg:col-span-4 space-y-6">
-          <!-- Mentor Information -->
-          <div class="bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-4">
-            <h2 class="font-display font-extrabold text-lg text-cobalt-950">Mentor Information</h2>
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl text-white font-display font-extrabold text-base flex items-center justify-center shrink-0" style="background:${escapeHtml(mentor.avatar_color || '#128BFF')}">${escapeHtml(mentor.initials || 'EM')}</div>
-              <div>
-                <p class="font-display font-bold text-sm text-cobalt-950">${escapeHtml(mentor.name)}</p>
-                <p class="text-xs font-semibold text-azure-600">${escapeHtml(mentor.role)}</p>
+              <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.15] tracking-tight" style="text-wrap: balance;">
+                ${escapeHtml(profile.headlineLead)}<span class="text-azure-200">${escapeHtml(profile.headlineAccent)}</span>${escapeHtml(profile.headlineTail)}
+              </h2>
+
+              <!-- Audience Callout Strip -->
+              <div class="rounded-2xl bg-white/10 border border-white/15 px-4 sm:px-5 py-3.5 text-xs sm:text-sm text-white/95 leading-relaxed">
+                <span class="font-bold text-white">Who it’s for:</span> ${escapeHtml(profile.bestFor)}
+              </div>
+
+              <!-- White Inside-Hero Feature Cards -->
+              ${highlightsHtml ? `
+              <div class="space-y-3 pt-1">
+                <p class="text-xs font-semibold text-azure-100 tracking-wide">What’s inside this program</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  ${highlightsHtml}
+                </div>
+              </div>` : ''}
+
+              <!-- Bottom Fee Strip -->
+              <div class="pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <p class="text-xs font-semibold text-azure-200/90 tracking-wide">Course Fee</p>
+                  <p class="font-display font-extrabold text-3xl sm:text-4xl text-white tabular-nums mt-1">${escapeHtml(takaPrice)}</p>
+                  <p class="text-xs text-azure-100/85 mt-1 tabular-nums">${escapeHtml(c.duration)} <span aria-hidden="true">·</span> ${escapeHtml(c.level)}</p>
+                </div>
+                <div class="sm:text-right">
+                  <p class="text-xs font-semibold text-azure-200/90 tracking-wide">${escapeHtml(profile.feeFooterLabel)}</p>
+                  <p class="text-xs sm:text-sm font-semibold text-white mt-1 tabular-nums">${escapeHtml(profile.feeFooterValue)}</p>
+                </div>
               </div>
             </div>
-            ${mentor.experience ? `<p class="text-xs font-semibold text-tealbrand bg-teal-50 border border-teal-500/20 px-3 py-2 rounded-xl">${escapeHtml(mentor.experience)}</p>` : ''}
-            <p class="text-xs text-slatecopy leading-relaxed">${escapeHtml(mentor.bio)}</p>
           </div>
 
-          <!-- Course Benefits -->
-          <div class="bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-4">
-            <h2 class="font-display font-extrabold text-lg text-cobalt-950">Course Benefits</h2>
-            <ul class="space-y-2.5">${benefitsHtml}</ul>
-            <button type="button" onclick="enrollOrAccessCourse('${escapeHtml(c.slug)}')" class="btn-azure w-full py-3 rounded-2xl font-display font-bold text-sm mt-2">
-              ${enrolled ? 'Open My Course Dashboard →' : 'Enroll Now →'}
-            </button>
+          <!-- Editorial About This Course Story Card -->
+          <div class="bg-white rounded-3xl border border-coolborder p-6 sm:p-8 shadow-cool-sm space-y-5">
+            <p class="text-xs font-semibold text-slatecopy tracking-wide">About This Course</p>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-cobalt-950 leading-tight" style="text-wrap: balance;">
+              ${escapeHtml(profile.storyHeadingLead)}<span class="text-azure-600">${escapeHtml(profile.storyHeadingAccent)}</span>
+            </h2>
+            <div class="space-y-2.5 max-w-[68ch]">
+              ${storyLinesHtml}
+            </div>
+            <div class="rounded-2xl bg-azure-50/90 border border-azure-200/80 px-5 py-4 text-sm sm:text-[15px] text-cobalt-950 leading-relaxed">
+              ${profile.storyCallout}
+            </div>
+            <div class="pt-4 border-t border-coolborder space-y-3">
+              <h3 class="font-display font-bold text-base text-cobalt-950">What You’ll Achieve</h3>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">${outcomesHtml}</ul>
+            </div>
           </div>
+
+          <!-- Interactive Course Curriculum -->
+          <div class="bg-white rounded-3xl border border-coolborder p-6 sm:p-7 shadow-cool-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-coolborder">
+              <div>
+                <h2 class="font-display font-bold text-lg sm:text-xl text-cobalt-950">Course Curriculum</h2>
+                <p class="text-xs sm:text-sm text-slatecopy mt-0.5 tabular-nums">${c.stats.modules} Modules <span aria-hidden="true">·</span> ${c.stats.lessons} Lessons <span aria-hidden="true">·</span> ${escapeHtml(totalHoursLabel)}</p>
+              </div>
+              ${modules.length > 1 ? `<button type="button" id="course-modules-toggle-all" onclick="toggleAllCourseModules(${modules.length})" class="text-xs font-semibold text-azure-600 hover:text-cobalt-950 transition-colors whitespace-nowrap">Expand all</button>` : ''}
+            </div>
+            <div>${modulesHtml}</div>
+          </div>
+
+          <!-- Graded Assignments -->
+          ${assignmentsHtml}
+
+          <!-- 2-Column Numbered FAQ Grid (1–8) -->
+          ${faqsHtml}
+
+          <!-- Core Track Comparison -->
+          ${comparisonHtml}
         </div>
+
+        <!-- RIGHT STICKY SIDEBAR: Pricing, Inclusions, Enroll CTA, Advisor Box, Mentor -->
+        <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+          <div class="bg-white rounded-3xl border border-coolborder p-6 sm:p-7 shadow-cool-lg space-y-6">
+            <!-- Price Header -->
+            <div class="text-center pb-5 border-b border-coolborder space-y-2">
+              <p class="font-display font-extrabold text-4xl text-cobalt-950 tabular-nums">${escapeHtml(takaPrice)}</p>
+              <p class="text-sm text-slatecopy leading-snug">
+                Secure your seat for <span class="font-bold text-cobalt-950">${escapeHtml(c.title)}</span> today!
+              </p>
+              ${enrolled ? `<p class="text-xs font-semibold text-emeraldbrand-600 tabular-nums pt-0.5">Enrolled · Progress ${pct}%</p>` : ''}
+            </div>
+
+            <!-- Inclusions Checklist -->
+            <div class="space-y-3.5">
+              <h2 class="font-display font-bold text-sm text-cobalt-950">This course includes:</h2>
+              <ul class="space-y-3">${sidebarBenefitsHtml}</ul>
+            </div>
+
+            <!-- Primary Enroll CTA -->
+            <div class="space-y-2.5 pt-1">
+              <button type="button" onclick="enrollOrAccessCourse('${escapeHtml(c.slug)}')" class="btn-azure w-full py-3.5 px-6 rounded-2xl font-display font-bold text-sm sm:text-base whitespace-nowrap">
+                ${enrolled ? 'Open Course Dashboard →' : 'Enroll Now →'}
+              </button>
+              ${profile.showMockLink ? `
+              <button type="button" onclick="openMockTestPage('landing')" class="w-full py-2.5 px-4 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder text-cobalt-950 font-display font-semibold text-xs sm:text-sm transition-colors whitespace-nowrap">
+                Try Free Mock Test
+              </button>` : ''}
+            </div>
+
+            <!-- Need Help Deciding Advisor Card -->
+            <div class="rounded-2xl bg-azure-50/75 border border-azure-200/70 p-4 space-y-3.5">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cobalt-950 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-display font-bold text-sm text-cobalt-950">Need help deciding?</p>
+                  <p class="text-xs text-slatecopy leading-relaxed mt-0.5">Talk to our course advisors — we’ll answer all your questions.</p>
+                </div>
+              </div>
+              <button type="button" onclick="selectCourseForApply('IELTS Training Center', '${escapeHtml(c.title)}')" class="w-full py-2.5 px-4 rounded-xl bg-cobalt-950 hover:bg-cobalt-800 text-white font-display font-bold text-xs sm:text-sm transition-colors whitespace-nowrap">
+                Enquire About This Course &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Lead Instructor Card -->
+          <div class="bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-3.5">
+            <h2 class="font-display font-bold text-base text-cobalt-950">Lead Instructor</h2>
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl text-white font-display font-bold text-sm flex items-center justify-center shrink-0" style="background:${escapeHtml(mentor.avatar_color || '#128BFF')}">${escapeHtml(mentor.initials || 'EM')}</div>
+              <div class="min-w-0">
+                <p class="font-display font-bold text-sm text-cobalt-950 truncate">${escapeHtml(mentor.name)}</p>
+                <p class="text-xs text-azure-600 font-medium">${escapeHtml(mentor.role)}</p>
+              </div>
+            </div>
+            ${mentor.experience || mentor.specialty ? `
+            <p class="text-xs text-tealbrand font-semibold">
+              ${escapeHtml(mentor.experience || '')}${mentor.experience && mentor.specialty ? ' · ' : ''}${escapeHtml(mentor.specialty || '')}
+            </p>` : ''}
+            <p class="text-xs sm:text-sm text-slatecopy leading-relaxed">${escapeHtml(mentor.bio)}</p>
+            <div class="pt-3 border-t border-coolborder text-xs text-slatecopy flex items-baseline justify-between gap-2">
+              <span>Campus</span>
+              <span class="font-medium text-cobalt-950 text-right">Jaleswaritola, Bogura</span>
+            </div>
+          </div>
+        </aside>
       </div>
     `;
   }
