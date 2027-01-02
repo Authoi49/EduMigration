@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>EduMigration — Admin Panel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,6 +38,24 @@
     </div>
   </div>
 
+  <!-- FORCED TEMPORARY PASSWORD CHANGE SCREEN -->
+  <div id="admin-force-pw-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-coolborder shadow-cool-lg w-full max-w-md overflow-hidden">
+      <div class="px-6 py-5 bg-cobalt-950 text-white">
+        <p class="font-display text-[11px] font-bold uppercase tracking-widest text-azure-400">First Login Security</p>
+        <h2 class="font-display font-extrabold text-xl">Change Temporary Password</h2>
+      </div>
+      <form id="admin-force-pw-form" class="p-6 space-y-4">
+        <p class="text-xs text-slatecopy">You signed in with a temporary password. You must set your own password (minimum 8 characters) before using the Admin Panel.</p>
+        <div id="admin-force-pw-err" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+        <input id="afp-current" type="password" required placeholder="Temporary (Current) Password *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+        <input id="afp-new" type="password" required minlength="8" placeholder="New Password (min 8 chars) *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+        <input id="afp-confirm" type="password" required minlength="8" placeholder="Confirm New Password *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+        <button type="submit" class="btn-azure w-full py-3 rounded-xl font-display font-bold text-sm">Save Password &amp; Continue</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ADMIN APP SHELL -->
   <div id="admin-app" class="hidden min-h-screen flex flex-col">
     <header class="bg-cobalt-950 text-white border-b border-white/10">
@@ -67,6 +86,9 @@
         <button type="button" data-admin-tab="unis" onclick="switchAdminTab('unis')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Universities &amp; Countries</button>
         <button type="button" data-admin-tab="courses" onclick="switchAdminTab('courses')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Courses &amp; Lessons</button>
         <button type="button" data-admin-tab="mocks" onclick="switchAdminTab('mocks')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Mock Tests</button>
+        <button type="button" data-admin-tab="account" onclick="switchAdminTab('account')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">My Password</button>
+        <button type="button" data-admin-tab="admins" onclick="switchAdminTab('admins')" class="owner-only-tab hidden admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Admin Accounts</button>
+        <button type="button" data-admin-tab="logs" onclick="switchAdminTab('logs')" class="owner-only-tab hidden admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Activity Log</button>
       </nav>
 
       <!-- Global Feedback Banner -->

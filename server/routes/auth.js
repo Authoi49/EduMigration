@@ -84,6 +84,12 @@ router.post('/login', async (req, res) => {
         code: 'INVALID_CREDENTIALS'
       });
     }
+    if (user.is_active !== undefined && Number(user.is_active) === 0) {
+      return res.status(403).json({
+        error: 'This account has been disabled.',
+        code: 'ACCOUNT_DISABLED'
+      });
+    }
 
     const valid = await bcrypt.compare(password, user.password_hash);
     if (!valid) {
@@ -173,13 +179,15 @@ router.post('/change-password', requireAuth, async (req, res) => {
     const newHash = await bcrypt.hash(newPassword, 10);
     await run(
       db,
-      `UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?`,
+      `UPDATE users SET password_hash = ?, must_change_password = 0, token_version = COALESCE(token_version, 1) + 1, updated_at = ? WHERE id = ?`,
       [newHash, nowUtcString(), user.id]
     );
 
     const updated = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [user.id]);
+    const token = signToken(updated);
     return res.json({
       message: 'Password updated successfully.',
+      token,
       user: sanitizeUser(updated)
     });
   } catch (err) {

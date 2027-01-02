@@ -50,6 +50,8 @@ function initSqliteSchema(db) {
       institution TEXT DEFAULT '',
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'student',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      token_version INTEGER NOT NULL DEFAULT 1,
       must_change_password INTEGER NOT NULL DEFAULT 0,
       target_country TEXT DEFAULT '',
       target_degree TEXT DEFAULT '',
@@ -316,6 +318,17 @@ function initSqliteSchema(db) {
       setting_value TEXT NOT NULL,
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS admin_activity_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      actor_id INTEGER,
+      actor_email TEXT NOT NULL,
+      actor_role TEXT NOT NULL,
+      action TEXT NOT NULL,
+      target TEXT NOT NULL DEFAULT '',
+      details TEXT DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 }
 
@@ -333,6 +346,8 @@ async function initMysqlSchema(pool) {
 
   // Safe migrations for existing MySQL tables (never delete data)
   const mysqlMigrations = [
+    ['users', 'is_active', 'TINYINT(1) NOT NULL DEFAULT 1 AFTER `role`'],
+    ['users', 'token_version', 'INT NOT NULL DEFAULT 1 AFTER `is_active`'],
     ['users', 'must_change_password', "TINYINT(1) NOT NULL DEFAULT 0 AFTER `role`"],
     ['mentors', 'image_url', "VARCHAR(512) NOT NULL DEFAULT ''"],
     ['mentors', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
@@ -419,6 +434,8 @@ async function getDb() {
   initSqliteSchema(sqliteInstance);
   // Safe migrations for existing SQLite tables (never delete data)
   const sqliteMigrations = [
+    ['users', 'is_active', 'INTEGER NOT NULL DEFAULT 1'],
+    ['users', 'token_version', 'INTEGER NOT NULL DEFAULT 1'],
     ['users', 'must_change_password', 'INTEGER NOT NULL DEFAULT 0'],
     ['mentors', 'image_url', "TEXT NOT NULL DEFAULT ''"],
     ['mentors', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],

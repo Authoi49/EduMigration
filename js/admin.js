@@ -1,8 +1,22 @@
 (function () {
   const ADMIN_TOKEN_KEY = 'edumigration_admin_token';
+  const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes inactivity auto-logout
   let adminToken = sessionStorage.getItem(ADMIN_TOKEN_KEY) || null;
+  let currentAdminUser = null;
   let currentTab = 'overview';
   let studentsCache = [];
+  let idleTimerId = null;
+
+  function resetIdleTimer() {
+    if (!adminToken) return;
+    clearTimeout(idleTimerId);
+    idleTimerId = setTimeout(() => {
+      window.adminLogout('Logged out after 30 minutes of inactivity.');
+    }, IDLE_TIMEOUT_MS);
+  }
+  ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach((evt) => {
+    window.addEventListener(evt, resetIdleTimer, { passive: true });
+  });
 
   function escapeHtml(value) {
     return String(value ?? '')
@@ -73,6 +87,7 @@
 
   function showLoginScreen(errMsg = '') {
     document.getElementById('admin-login-screen').classList.remove('hidden');
+    document.getElementById('admin-force-pw-screen').classList.add('hidden');
     document.getElementById('admin-app').classList.add('hidden');
     const errEl = document.getElementById('admin-login-error');
     if (errMsg) {
@@ -84,16 +99,31 @@
   }
 
   function showAppShell(user) {
+    currentAdminUser = user || null;
+    if (user && user.must_change_password) {
+      document.getElementById('admin-login-screen').classList.add('hidden');
+      document.getElementById('admin-app').classList.add('hidden');
+      document.getElementById('admin-force-pw-screen').classList.remove('hidden');
+      resetIdleTimer();
+      return;
+    }
     document.getElementById('admin-login-screen').classList.add('hidden');
+    document.getElementById('admin-force-pw-screen').classList.add('hidden');
     document.getElementById('admin-app').classList.remove('hidden');
     const lbl = document.getElementById('admin-user-label');
-    if (lbl && user) lbl.textContent = `${user.name} (${user.email})`;
+    if (lbl && user) lbl.textContent = `${user.name} (${user.role === 'owner' ? 'Owner' : 'Admin'})`;
+    document.querySelectorAll('.owner-only-tab').forEach((el) => {
+      el.classList.toggle('hidden', !user || user.role !== 'owner');
+    });
+    resetIdleTimer();
   }
 
-  window.adminLogout = function () {
+  window.adminLogout = function (reason = '') {
     adminToken = null;
+    currentAdminUser = null;
+    clearTimeout(idleTimerId);
     sessionStorage.removeItem(ADMIN_TOKEN_KEY);
-    showLoginScreen('');
+    showLoginScreen(reason);
   };
 
   window.switchAdminTab = function (tab) {
@@ -117,6 +147,9 @@
       else if (currentTab === 'students') await renderStudents(mount);
       else if (currentTab === 'media') await renderMedia(mount);
       else if (currentTab === 'settings') await renderSettings(mount);
+      else if (currentTab === 'account') await renderMyPassword(mount);
+      else if (currentTab === 'admins') await renderAdminAccounts(mount);
+      else if (currentTab === 'logs') await renderActivityLogs(mount);
       else if (window.__adminContentTabs && window.__adminContentTabs[currentTab]) {
         await window.__adminContentTabs[currentTab](mount);
       }
@@ -620,6 +653,220 @@
       showAdminNotice(err.message, true);
     }
   };
+
+  async function renderMyPassword(mount) {
+    mount.innerHTML = `
+      <div class="max-w-lg bg-white rounded-2xl border border-coolborder p-5 sm:p-6 shadow-cool-sm space-y-4">
+        <h2 class="font-display font-bold text-base sm:text-lg text-cobalt-950">Change My Password</h2>
+        <p class="text-xs text-slatecopy">Changing your password will automatically log out all other active sessions for your account.</p>
+        <form onsubmit="changeOwnAdminPassword(event)" class="space-y-3">
+          <input id="own-pw-cur" type="password" required placeholder="Current Password *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+          <input id="own-pw-new" type="password" required minlength="8" placeholder="New Password (min 8 chars) *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+          <input id="own-pw-conf" type="password" required minlength="8" placeholder="Confirm New Password *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+          <button type="submit" class="btn-azure px-5 py-2.5 rounded-xl font-display font-bold text-xs sm:text-sm">Update My Password</button>
+        </form>
+      </div>
+    `;
+  }
+
+  window.changeOwnAdminPassword = async function (e) {
+    e.preventDefault();
+    const cur = document.getElementById('own-pw-cur').value;
+    const next = document.getElementById('own-pw-new').value;
+    const conf = document.getElementById('own-pw-conf').value;
+    if (next !== conf) {
+      showAdminNotice('New passwords do not match.', true);
+      return;
+    }
+    try {
+      const data = await adminFetch('/change-password', {
+        method: 'POST',
+        body: { current_password: cur, new_password: next }
+      });
+      adminToken = data.token;
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, adminToken);
+      showAdminNotice(data.message);
+      e.target.reset();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
+
+  async function renderAdminAccounts(mount) {
+    const { admins } = await adminFetch('/admins');
+    mount.innerHTML = `
+      <div class="space-y-6">
+        <div class="bg-white rounded-2xl border border-coolborder p-5 sm:p-6 shadow-cool-sm space-y-4">
+          <h2 class="font-display font-bold text-base sm:text-lg text-cobalt-950">Add New Admin / Owner</h2>
+          <p class="text-xs text-slatecopy">A random temporary password will be generated and shown once. They must change it on their first login.</p>
+          <form onsubmit="createAdminAccount(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="na-name" required placeholder="Full Name *" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
+            <input id="na-email" type="email" required placeholder="Email Address *" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
+            <select id="na-role" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm font-bold">
+              <option value="admin">Admin</option>
+              <option value="owner">Owner</option>
+            </select>
+            <button type="submit" class="btn-azure px-4 py-2 rounded-xl text-xs font-bold">Create Account</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-coolborder shadow-cool-sm overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-ice border-b border-coolborder text-cobalt-950 font-display">
+              <tr>
+                <th class="p-3.5">Account</th>
+                <th class="p-3.5">Role</th>
+                <th class="p-3.5">Status</th>
+                <th class="p-3.5">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-coolborder">
+              ${admins.map((a) => `
+                <tr>
+                  <td class="p-3.5">
+                    <p class="font-bold text-cobalt-950">${escapeHtml(a.name)}</p>
+                    <p class="text-xs text-slatecopy">${escapeHtml(a.email)}</p>
+                  </td>
+                  <td class="p-3.5">
+                    <select onchange="changeAdminRole(${Number(a.id)}, this.value)" class="rounded-lg border border-coolborder bg-ice px-2.5 py-1 text-xs font-bold">
+                      <option value="admin" ${a.role === 'admin' ? 'selected' : ''}>Admin</option>
+                      <option value="owner" ${a.role === 'owner' ? 'selected' : ''}>Owner</option>
+                    </select>
+                  </td>
+                  <td class="p-3.5 text-xs font-bold">
+                    ${a.is_active ? '<span class="text-emeraldbrand-600">Active</span>' : '<span class="text-rose-600">Disabled</span>'}
+                    ${a.must_change_password ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">Temp PW</span>' : ''}
+                  </td>
+                  <td class="p-3.5 whitespace-nowrap space-x-2">
+                    <button type="button" onclick="resetAdminAccountPw(${Number(a.id)}, '${escapeHtml(a.email)}')" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Reset Password</button>
+                    <button type="button" onclick="toggleAdminActive(${Number(a.id)}, ${!a.is_active}, '${escapeHtml(a.email)}')" class="px-2.5 py-1 rounded-lg ${a.is_active ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emeraldbrand-50 border-emeraldbrand-500/30 text-emeraldbrand-600'} border text-xs font-bold">${a.is_active ? 'Disable' : 'Re-enable'}</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  window.createAdminAccount = async function (e) {
+    e.preventDefault();
+    try {
+      const data = await adminFetch('/admins', {
+        method: 'POST',
+        body: {
+          name: document.getElementById('na-name').value.trim(),
+          email: document.getElementById('na-email').value.trim(),
+          role: document.getElementById('na-role').value
+        }
+      });
+      const banner = document.getElementById('temp-pass-banner');
+      const details = document.getElementById('temp-pass-details');
+      details.innerHTML = `New ${escapeHtml(data.admin.role)} <strong>${escapeHtml(data.admin.email)}</strong> &bull; Temporary Password: <code class="px-2 py-0.5 rounded bg-white border border-coolborder font-bold select-all">${escapeHtml(data.temporary_password)}</code> (must be changed on first login).`;
+      banner.classList.remove('hidden');
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
+
+  window.resetAdminAccountPw = async function (id, email) {
+    if (!confirm(`Reset password for ${email} and log out their active sessions?`)) return;
+    try {
+      const data = await adminFetch(`/admins/${id}/reset-password`, { method: 'POST' });
+      const banner = document.getElementById('temp-pass-banner');
+      const details = document.getElementById('temp-pass-details');
+      details.innerHTML = `Password reset for <strong>${escapeHtml(data.email)}</strong> &bull; Temporary Password: <code class="px-2 py-0.5 rounded bg-white border border-coolborder font-bold select-all">${escapeHtml(data.temporary_password)}</code>`;
+      banner.classList.remove('hidden');
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
+
+  window.toggleAdminActive = async function (id, nextActive, email) {
+    if (!confirm(`${nextActive ? 'Re-enable' : 'Disable and log out'} ${email}?`)) return;
+    try {
+      const data = await adminFetch(`/admins/${id}/status`, { method: 'PATCH', body: { is_active: nextActive } });
+      showAdminNotice(data.message);
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+      loadCurrentTab();
+    }
+  };
+
+  window.changeAdminRole = async function (id, role) {
+    try {
+      const data = await adminFetch(`/admins/${id}/role`, { method: 'PATCH', body: { role } });
+      showAdminNotice(data.message);
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+      loadCurrentTab();
+    }
+  };
+
+  async function renderActivityLogs(mount) {
+    const { logs } = await adminFetch('/activity-logs');
+    if (!logs.length) {
+      mount.innerHTML = '<div class="bg-white rounded-2xl border border-coolborder p-8 text-center text-sm text-slatecopy">No activity recorded yet.</div>';
+      return;
+    }
+    mount.innerHTML = `
+      <div class="bg-white rounded-2xl border border-coolborder shadow-cool-sm overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-ice border-b border-coolborder text-cobalt-950 font-display">
+            <tr>
+              <th class="p-3.5">When</th>
+              <th class="p-3.5">Who</th>
+              <th class="p-3.5">Action</th>
+              <th class="p-3.5">Target / Details</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-coolborder">
+            ${logs.map((l) => `
+              <tr>
+                <td class="p-3.5 text-xs text-slatecopy whitespace-nowrap">${escapeHtml(l.created_at)}</td>
+                <td class="p-3.5 text-xs font-bold">${escapeHtml(l.actor_email)} <span class="text-slatecopy font-normal">(${escapeHtml(l.actor_role)})</span></td>
+                <td class="p-3.5 text-xs font-display font-bold text-azure-600">${escapeHtml(l.action)}</td>
+                <td class="p-3.5 text-xs text-slatecopy">${escapeHtml(l.target)} ${l.details ? '— ' + escapeHtml(l.details) : ''}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  document.getElementById('admin-force-pw-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cur = document.getElementById('afp-current').value;
+    const next = document.getElementById('afp-new').value;
+    const conf = document.getElementById('afp-confirm').value;
+    const errEl = document.getElementById('admin-force-pw-err');
+    if (next !== conf) {
+      errEl.textContent = 'New passwords do not match.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    errEl.classList.add('hidden');
+    try {
+      const data = await adminFetch('/change-password', {
+        method: 'POST',
+        body: { current_password: cur, new_password: next }
+      });
+      adminToken = data.token;
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, adminToken);
+      showAppShell(data.user);
+      switchAdminTab('overview');
+      showAdminNotice('Password updated! Welcome to the Admin Panel.');
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+    }
+  });
 
   document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
     e.preventDefault();

@@ -27,7 +27,12 @@ const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
 function signToken(user) {
   return jwt.sign(
-    { sub: user.id, email: user.email, role: user.role || 'student' },
+    {
+      sub: user.id,
+      email: user.email,
+      role: user.role || 'student',
+      tv: Number(user.token_version ?? 1)
+    },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES_IN }
   );
@@ -42,6 +47,7 @@ function sanitizeUser(user) {
     phone: user.phone,
     institution: user.institution || '',
     role: user.role || 'student',
+    is_active: user.is_active === undefined ? true : Boolean(user.is_active),
     must_change_password: Boolean(user.must_change_password),
     target_country: user.target_country || '',
     target_degree: user.target_degree || '',
@@ -63,7 +69,12 @@ async function resolveUser(token) {
   const payload = jwt.verify(token, JWT_SECRET);
   const db = await getDb();
   const user = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [payload.sub]);
-  return user || null;
+  if (!user) return null;
+  if (user.is_active !== undefined && Number(user.is_active) === 0) return null;
+  const currentTv = Number(user.token_version ?? 1);
+  const tokenTv = Number(payload.tv ?? 1);
+  if (tokenTv !== currentTv) return null;
+  return user;
 }
 
 async function requireAuth(req, res, next) {
@@ -108,10 +119,14 @@ async function optionalAuth(req, res, next) {
 async function requireAdmin(req, res, next) {
   await requireAuth(req, res, async () => {
     try {
-      // Re-check admin role freshly from the database on every admin request
+      // Re-check admin role and active status freshly from the database on every admin request
       const db = await getDb();
       const freshUser = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [req.user.id]);
-      if (!freshUser || freshUser.role !== 'admin') {
+      const isAllowed =
+        freshUser &&
+        Number(freshUser.is_active ?? 1) === 1 &&
+        (freshUser.role === 'admin' || freshUser.role === 'owner');
+      if (!isAllowed) {
         return res.status(403).json({
           error: 'Admin access required.',
           code: 'ADMIN_REQUIRED'
@@ -126,10 +141,35 @@ async function requireAdmin(req, res, next) {
   });
 }
 
+async function requireOwner(req, res, next) {
+  await requireAuth(req, res, async () => {
+    try {
+      const db = await getDb();
+      const freshUser = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [req.user.id]);
+      const isOwner =
+        freshUser &&
+        Number(freshUser.is_active ?? 1) === 1 &&
+        freshUser.role === 'owner';
+      if (!isOwner) {
+        return res.status(403).json({
+          error: 'Owner access required.',
+          code: 'OWNER_REQUIRED'
+        });
+      }
+      req.user = freshUser;
+      next();
+    } catch (err) {
+      console.error('Owner auth check error:', err);
+      return res.status(500).json({ error: 'Unable to verify owner permissions.' });
+    }
+  });
+}
+
 module.exports = {
   signToken,
   sanitizeUser,
   requireAuth,
   optionalAuth,
-  requireAdmin
+  requireAdmin,
+  requireOwner
 };

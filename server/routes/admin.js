@@ -2,7 +2,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { getDb, nowUtcString, queryAll, queryOne, run, withTransaction } = require('../db');
-const { requireAdmin, sanitizeUser, signToken } = require('../middleware/auth');
+const { requireAdmin, requireOwner, sanitizeUser, signToken } = require('../middleware/auth');
 const { deleteUploadedFile, processAndSaveImage, uploadMiddleware } = require('../lib/uploads');
 const { getSiteSettings, saveSiteSettings } = require('../lib/settings');
 const { clearPublicCache } = require('../lib/publicCache');
@@ -10,12 +10,30 @@ const adminContentRoutes = require('./adminContent');
 
 const router = express.Router();
 
-// Clear public content cache automatically after any successful admin mutation
+async function writeActivityLog(actor, action, target = '', details = '') {
+  try {
+    if (!actor || !actor.email) return;
+    const db = await getDb();
+    await run(
+      db,
+      `INSERT INTO admin_activity_logs (actor_id, actor_email, actor_role, action, target, details)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [actor.id || null, actor.email, actor.role || 'admin', action, String(target || ''), String(details || '')]
+    );
+  } catch (_e) {
+    // Non-fatal logging error
+  }
+}
+
+// Clear public content cache and log admin mutations automatically
 router.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.path !== '/login') {
     res.on('finish', () => {
       if (res.statusCode < 400) {
         clearPublicCache();
+        if (req.user && !req.skipAutoAudit) {
+          writeActivityLog(req.user, `${req.method} ${req.path}`, req.params?.id || '', '');
+        }
       }
     });
   }
@@ -92,9 +110,13 @@ router.post('/login', async (req, res) => {
 
     const db = await getDb();
     const user = await queryOne(db, 'SELECT * FROM users WHERE email = ?', [email]);
-    if (!user || !user.password_hash || user.role !== 'admin') {
+    const isAdminRole = user && (user.role === 'admin' || user.role === 'owner');
+    if (!user || !user.password_hash || !isAdminRole) {
       recordFailedAttempt(rlKey);
       return res.status(401).json({ error: 'Invalid admin credentials.' });
+    }
+    if (user.is_active !== undefined && Number(user.is_active) === 0) {
+      return res.status(403).json({ error: 'This admin account is disabled. Contact an Owner.' });
     }
 
     const valid = await bcrypt.compare(password, user.password_hash);
@@ -105,6 +127,7 @@ router.post('/login', async (req, res) => {
 
     clearAttempts(rlKey);
     const token = signToken(user);
+    await writeActivityLog(user, 'LOGIN', user.email, 'Admin panel login');
     return res.json({
       message: 'Admin login successful.',
       token,
@@ -119,6 +142,43 @@ router.post('/login', async (req, res) => {
 // GET /api/admin/me
 router.get('/me', requireAdmin, async (req, res) => {
   return res.json({ user: sanitizeUser(req.user) });
+});
+
+// POST /api/admin/change-password — Every admin can change their own password; invalidates old sessions
+router.post('/change-password', requireAdmin, async (req, res) => {
+  try {
+    const currentPassword = String(req.body.current_password || '');
+    const newPassword = String(req.body.new_password || '');
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters long.' });
+    }
+
+    const db = await getDb();
+    const fresh = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [req.user.id]);
+    const valid = await bcrypt.compare(currentPassword, fresh.password_hash);
+    if (!valid) {
+      return res.status(401).json({ error: 'Current password is incorrect.' });
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await run(
+      db,
+      `UPDATE users SET password_hash = ?, must_change_password = 0, token_version = COALESCE(token_version, 1) + 1, updated_at = ? WHERE id = ?`,
+      [newHash, nowUtcString(), fresh.id]
+    );
+    const updated = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [fresh.id]);
+    req.skipAutoAudit = true;
+    await writeActivityLog(updated, 'CHANGE_OWN_PASSWORD', updated.email, 'Changed own password');
+
+    return res.json({
+      message: 'Password updated! Other active sessions have been logged out.',
+      token: signToken(updated),
+      user: sanitizeUser(updated)
+    });
+  } catch (err) {
+    console.error('Admin change password error:', err);
+    return res.status(500).json({ error: 'Unable to update password.' });
+  }
 });
 
 // GET /api/admin/overview
@@ -268,10 +328,16 @@ router.post('/password-resets/:id/resolve', requireAdmin, async (req, res) => {
       if (!user) {
         return { error: `No registered account found for ${resetRow.email}.`, status: 404 };
       }
+      if (user.role === 'owner' || user.role === 'admin') {
+        return {
+          error: 'Admin and Owner accounts cannot be reset from the student password reset queue.',
+          status: 403
+        };
+      }
 
       await run(
         txDb,
-        'UPDATE users SET password_hash = ?, must_change_password = 1, updated_at = ? WHERE id = ?',
+        'UPDATE users SET password_hash = ?, must_change_password = 1, token_version = COALESCE(token_version, 1) + 1, updated_at = ? WHERE id = ?',
         [tempHash, nowUtcString(), user.id],
         false
       );
@@ -516,6 +582,185 @@ router.put('/settings', requireAdmin, async (req, res) => {
   } catch (err) {
     console.error('Admin save settings error:', err);
     return res.status(500).json({ error: 'Unable to save site settings.' });
+  }
+});
+
+// ===========================================================================
+// OWNER-ONLY: ADMIN ACCOUNT MANAGEMENT & ACTIVITY LOG
+// ===========================================================================
+async function countActiveOwners(db) {
+  const row = await queryOne(
+    db,
+    "SELECT COUNT(*) AS cnt FROM users WHERE role = 'owner' AND COALESCE(is_active, 1) = 1"
+  );
+  return Number(row?.cnt || 0);
+}
+
+router.get('/admins', requireOwner, async (_req, res) => {
+  try {
+    const db = await getDb();
+    const admins = await queryAll(
+      db,
+      `SELECT id, name, email, role, is_active, must_change_password, created_at, updated_at
+       FROM users WHERE role IN ('owner', 'admin') ORDER BY id ASC`
+    );
+    return res.json({
+      admins: admins.map((a) => ({
+        ...a,
+        is_active: a.is_active === undefined ? true : Boolean(a.is_active),
+        must_change_password: Boolean(a.must_change_password)
+      }))
+    });
+  } catch (err) {
+    console.error('List admins error:', err);
+    return res.status(500).json({ error: 'Unable to load admin accounts.' });
+  }
+});
+
+router.post('/admins', requireOwner, async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const role = req.body.role === 'owner' ? 'owner' : 'admin';
+
+    if (!name || name.length < 2) {
+      return res.status(400).json({ error: 'Full name must be at least 2 characters.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    const db = await getDb();
+    const existing = await queryOne(db, 'SELECT id FROM users WHERE email = ?', [email]);
+    if (existing) {
+      return res.status(409).json({ error: 'An account with this email already exists.' });
+    }
+
+    const tempPassword = generateTempPassword();
+    const tempHash = await bcrypt.hash(tempPassword, 10);
+    const ins = await run(
+      db,
+      `INSERT INTO users (name, email, phone, institution, password_hash, role, is_active, token_version, must_change_password)
+       VALUES (?, ?, '', '', ?, ?, 1, 1, 1)`,
+      [name, email, tempHash, role]
+    );
+    const created = await queryOne(db, 'SELECT id, name, email, role, is_active, must_change_password, created_at FROM users WHERE id = ?', [ins.lastInsertRowid]);
+    req.skipAutoAudit = true;
+    await writeActivityLog(req.user, 'CREATE_ADMIN', email, `Created ${role} account`);
+
+    return res.status(201).json({
+      message: 'Admin account created. Copy the temporary password now — it will not be shown again.',
+      admin: { ...created, is_active: Boolean(created.is_active), must_change_password: Boolean(created.must_change_password) },
+      temporary_password: tempPassword
+    });
+  } catch (err) {
+    console.error('Create admin error:', err);
+    return res.status(500).json({ error: 'Unable to create admin account.' });
+  }
+});
+
+router.post('/admins/:id/reset-password', requireOwner, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const db = await getDb();
+    const target = await queryOne(db, "SELECT * FROM users WHERE id = ? AND role IN ('owner', 'admin')", [id]);
+    if (!target) return res.status(404).json({ error: 'Admin account not found.' });
+
+    const tempPassword = generateTempPassword();
+    const tempHash = await bcrypt.hash(tempPassword, 10);
+    await run(
+      db,
+      `UPDATE users SET password_hash = ?, must_change_password = 1, token_version = COALESCE(token_version, 1) + 1, updated_at = ? WHERE id = ?`,
+      [tempHash, nowUtcString(), id]
+    );
+    req.skipAutoAudit = true;
+    await writeActivityLog(req.user, 'RESET_ADMIN_PASSWORD', target.email, 'Generated temp password & logged out old sessions');
+
+    return res.json({
+      message: 'Temporary password generated and old sessions logged out.',
+      email: target.email,
+      temporary_password: tempPassword
+    });
+  } catch (err) {
+    console.error('Reset admin password error:', err);
+    return res.status(500).json({ error: 'Unable to reset admin password.' });
+  }
+});
+
+router.patch('/admins/:id/status', requireOwner, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const nextActive = req.body.is_active ? 1 : 0;
+    const db = await getDb();
+    const target = await queryOne(db, "SELECT * FROM users WHERE id = ? AND role IN ('owner', 'admin')", [id]);
+    if (!target) return res.status(404).json({ error: 'Admin account not found.' });
+
+    if (nextActive === 0 && target.role === 'owner' && Number(target.is_active ?? 1) === 1) {
+      const activeOwners = await countActiveOwners(db);
+      if (activeOwners <= 1) {
+        return res.status(400).json({ error: 'Cannot disable the last active Owner.' });
+      }
+    }
+
+    await run(
+      db,
+      `UPDATE users SET is_active = ?, token_version = COALESCE(token_version, 1) + 1, updated_at = ? WHERE id = ?`,
+      [nextActive, nowUtcString(), id]
+    );
+    req.skipAutoAudit = true;
+    await writeActivityLog(req.user, nextActive ? 'ENABLE_ADMIN' : 'DISABLE_ADMIN', target.email, '');
+
+    return res.json({
+      message: nextActive ? 'Admin account enabled.' : 'Admin account disabled and logged out.',
+      is_active: Boolean(nextActive)
+    });
+  } catch (err) {
+    console.error('Update admin status error:', err);
+    return res.status(500).json({ error: 'Unable to update admin status.' });
+  }
+});
+
+router.patch('/admins/:id/role', requireOwner, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const nextRole = req.body.role === 'owner' ? 'owner' : 'admin';
+    const db = await getDb();
+    const target = await queryOne(db, "SELECT * FROM users WHERE id = ? AND role IN ('owner', 'admin')", [id]);
+    if (!target) return res.status(404).json({ error: 'Admin account not found.' });
+
+    if (target.role === 'owner' && nextRole !== 'owner' && Number(target.is_active ?? 1) === 1) {
+      const activeOwners = await countActiveOwners(db);
+      if (activeOwners <= 1) {
+        return res.status(400).json({ error: 'Cannot demote the last active Owner.' });
+      }
+    }
+
+    await run(
+      db,
+      `UPDATE users SET role = ?, token_version = COALESCE(token_version, 1) + 1, updated_at = ? WHERE id = ?`,
+      [nextRole, nowUtcString(), id]
+    );
+    req.skipAutoAudit = true;
+    await writeActivityLog(req.user, 'CHANGE_ADMIN_ROLE', target.email, `Role -> ${nextRole}`);
+
+    return res.json({ message: `Role updated to ${nextRole}.`, role: nextRole });
+  } catch (err) {
+    console.error('Update admin role error:', err);
+    return res.status(500).json({ error: 'Unable to update admin role.' });
+  }
+});
+
+router.get('/activity-logs', requireOwner, async (_req, res) => {
+  try {
+    const db = await getDb();
+    const logs = await queryAll(
+      db,
+      'SELECT id, actor_email, actor_role, action, target, details, created_at FROM admin_activity_logs ORDER BY id DESC LIMIT 200'
+    );
+    return res.json({ logs });
+  } catch (err) {
+    console.error('Activity logs error:', err);
+    return res.status(500).json({ error: 'Unable to load activity logs.' });
   }
 });
 

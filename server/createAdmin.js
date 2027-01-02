@@ -95,18 +95,18 @@ async function main() {
     if (existing) {
       await run(
         db,
-        `UPDATE users SET name = ?, password_hash = ?, role = 'admin', must_change_password = 0, updated_at = ? WHERE id = ?`,
+        `UPDATE users SET name = ?, password_hash = ?, role = 'owner', is_active = 1, must_change_password = 0, updated_at = ? WHERE id = ?`,
         [name, hash, nowUtcString(), existing.id]
       );
-      console.log(`Updated existing account (${email}) to role=admin.`);
+      console.log(`Updated existing account (${email}) to role=owner.`);
     } else {
       await run(
         db,
-        `INSERT INTO users (name, email, phone, institution, password_hash, role, must_change_password)
-         VALUES (?, ?, '', '', ?, 'admin', 0)`,
+        `INSERT INTO users (name, email, phone, institution, password_hash, role, is_active, token_version, must_change_password)
+         VALUES (?, ?, '', '', ?, 'owner', 1, 1, 0)`,
         [name, email, hash]
       );
-      console.log(`Created new admin account (${email}).`);
+      console.log(`Created new owner account (${email}).`);
     }
     process.exit(0);
   } catch (err) {

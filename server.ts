@@ -265,6 +265,7 @@ const sendPage = async (_req: Request, res: Response, next: NextFunction) => {
 app.get('/', sendPage);
 app.get('/index.html', sendPage);
 app.get('/admin', (_req: Request, res: Response) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
   res.sendFile(path.join(ROOT_DIR, 'views', 'admin.html'));
 });
 

@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS `users` (
   `institution` VARCHAR(191) NOT NULL DEFAULT '',
   `password_hash` VARCHAR(255) NOT NULL DEFAULT '',
   `role` VARCHAR(32) NOT NULL DEFAULT 'student',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `token_version` INT NOT NULL DEFAULT 1,
   `must_change_password` TINYINT(1) NOT NULL DEFAULT 0,
   `target_country` VARCHAR(128) NOT NULL DEFAULT '',
   `target_degree` VARCHAR(128) NOT NULL DEFAULT '',
@@ -341,6 +343,19 @@ CREATE TABLE IF NOT EXISTS `site_settings` (
   `setting_value` LONGTEXT NOT NULL,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`setting_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `admin_activity_logs` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `actor_id` INT DEFAULT NULL,
+  `actor_email` VARCHAR(191) NOT NULL,
+  `actor_role` VARCHAR(32) NOT NULL,
+  `action` VARCHAR(128) NOT NULL,
+  `target` VARCHAR(255) NOT NULL DEFAULT '',
+  `details` TEXT,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `admin_activity_logs_created_idx` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
