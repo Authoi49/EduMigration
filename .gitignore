@@ -5,3 +5,4 @@ data/.jwt-secret
 *.log
 .DS_Store
 deploy.zip
+uploads/

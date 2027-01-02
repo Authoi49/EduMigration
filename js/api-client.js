@@ -2598,6 +2598,49 @@
   /* -------------------------------------------------------------------------
    * INITIALIZE & WIRE EXISTING FORMS TO BACKEND
    * ------------------------------------------------------------------------- */
+  function applySiteMedia(media) {
+    if (!media) return;
+    if (media.logo && media.logo.image_url) {
+      document.querySelectorAll('[data-edu-logo-slot]').forEach((slot) => {
+        if (!slot.dataset.defaultSvg) slot.dataset.defaultSvg = slot.innerHTML;
+        slot.innerHTML = `<img src="${escapeHtml(media.logo.image_url)}" alt="${escapeHtml(media.logo.title || 'EduMigration')}" class="w-full h-full object-contain rounded-lg" />`;
+      });
+    }
+    const bannersMount = document.getElementById('public-banners-mount');
+    if (bannersMount) {
+      const banners = Array.isArray(media.banners) ? media.banners : [];
+      if (!banners.length) {
+        bannersMount.innerHTML = '';
+        return;
+      }
+      const isBn = typeof currentLang !== 'undefined' && currentLang === 'bn';
+      bannersMount.innerHTML = `
+        <section class="py-6 bg-white border-b border-coolborder">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 ${banners.length > 1 ? 'md:grid-cols-2' : ''} gap-4">
+            ${banners.map((b) => {
+              const t = (isBn && b.title_bn) ? b.title_bn : b.title;
+              const sub = (isBn && b.subtitle_bn) ? b.subtitle_bn : b.subtitle;
+              const cardInner = `
+                <div class="relative rounded-2xl overflow-hidden border border-coolborder shadow-cool-sm group bg-ice">
+                  <img src="${escapeHtml(b.image_url)}" alt="${escapeHtml(t || 'Banner')}" class="w-full h-44 sm:h-56 object-cover" loading="lazy" />
+                  ${(t || sub) ? `
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-cobalt-950/85 via-cobalt-950/45 to-transparent p-4 text-white">
+                      ${t ? `<p class="font-display font-bold text-sm sm:text-base">${escapeHtml(t)}</p>` : ''}
+                      ${sub ? `<p class="text-xs text-slate-200 mt-0.5">${escapeHtml(sub)}</p>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+              return b.link_url
+                ? `<a href="${escapeHtml(b.link_url)}" target="_blank" rel="noopener noreferrer" class="block">${cardInner}</a>`
+                : cardInner;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+  }
+
   async function hydratePublicData() {
     try {
       const data = await apiRequest('/public/home');
@@ -2609,6 +2652,7 @@
         window.EDU_DATA.mentors = data.mentors;
         window.EDU_DATA.studentReviews = data.studentReviews;
         window.EDU_DATA.universities = data.universities;
+        window.__EDU_MEDIA = data.media || null;
 
         if (typeof window.renderMarquee === 'function') window.renderMarquee();
         if (typeof window.renderIelts === 'function') window.renderIelts();
@@ -2616,6 +2660,7 @@
         if (typeof window.renderMentors === 'function') window.renderMentors();
         if (typeof window.renderFeaturedUnis === 'function') window.renderFeaturedUnis();
         if (typeof window.renderReviews === 'function') window.renderReviews();
+        applySiteMedia(data.media);
       }
     } catch (_err) {
       // Gracefully retain inline fallback data if server is offline

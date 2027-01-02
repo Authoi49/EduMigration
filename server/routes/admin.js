@@ -3,6 +3,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { getDb, nowUtcString, queryAll, queryOne, run, withTransaction } = require('../db');
 const { requireAdmin, sanitizeUser, signToken } = require('../middleware/auth');
+const { deleteUploadedFile, processAndSaveImage, uploadMiddleware } = require('../lib/uploads');
 
 const router = express.Router();
 
@@ -299,6 +300,177 @@ router.post('/password-resets/:id/dismiss', requireAdmin, async (req, res) => {
   } catch (err) {
     console.error('Dismiss password reset error:', err);
     return res.status(500).json({ error: 'Unable to dismiss password reset request.' });
+  }
+});
+
+// ===========================================================================
+// PHASE 2: IMAGE UPLOAD, LOGO & BANNERS
+// ===========================================================================
+
+function handleMulterUpload(req, res, next) {
+  uploadMiddleware.single('file')(req, res, (err) => {
+    if (err) {
+      const msg = err.code === 'LIMIT_FILE_SIZE'
+        ? 'Image file is too large (maximum 5 MB allowed).'
+        : err.message || 'File upload failed.';
+      return res.status(400).json({ error: msg });
+    }
+    next();
+  });
+}
+
+// POST /api/admin/upload?slot=banner|logo|story|mentor|university|course|review
+router.post('/upload', requireAdmin, handleMulterUpload, async (req, res) => {
+  try {
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({ error: 'Please select a JPG, PNG, or WebP image file.' });
+    }
+    const slot = String(req.query.slot || req.body?.slot || 'banner').trim().toLowerCase();
+    const saved = await processAndSaveImage(req.file.buffer, slot);
+    return res.status(201).json({
+      message: 'Image uploaded and optimized successfully.',
+      ...saved
+    });
+  } catch (err) {
+    console.error('Admin image upload error:', err);
+    return res.status(err.status || 500).json({ error: err.message || 'Unable to process uploaded image.' });
+  }
+});
+
+// GET /api/admin/media
+router.get('/media', requireAdmin, async (_req, res) => {
+  try {
+    const db = await getDb();
+    const items = await queryAll(
+      db,
+      'SELECT * FROM site_media ORDER BY slot ASC, sort_order ASC, id ASC'
+    );
+    return res.json({
+      items: items.map((m) => ({ ...m, is_visible: Boolean(m.is_visible) }))
+    });
+  } catch (err) {
+    console.error('Admin media list error:', err);
+    return res.status(500).json({ error: 'Unable to load media items.' });
+  }
+});
+
+// POST /api/admin/media
+router.post('/media', requireAdmin, async (req, res) => {
+  try {
+    const slot = req.body.slot === 'logo' ? 'logo' : 'banner';
+    const title = String(req.body.title || '').trim();
+    const titleBn = String(req.body.title_bn || '').trim();
+    const subtitle = String(req.body.subtitle || '').trim();
+    const subtitleBn = String(req.body.subtitle_bn || '').trim();
+    const imageUrl = String(req.body.image_url || '').trim();
+    const linkUrl = String(req.body.link_url || '').trim();
+    const isVisible = req.body.is_visible === false || req.body.is_visible === 0 ? 0 : 1;
+
+    if (!imageUrl) {
+      return res.status(400).json({ error: 'Please upload an image first.' });
+    }
+
+    const db = await getDb();
+    if (slot === 'logo') {
+      const existingLogos = await queryAll(db, "SELECT id, image_url FROM site_media WHERE slot = 'logo'");
+      for (const old of existingLogos) {
+        if (old.image_url && old.image_url !== imageUrl) {
+          deleteUploadedFile(old.image_url);
+        }
+        await run(db, 'DELETE FROM site_media WHERE id = ?', [old.id]);
+      }
+    }
+
+    const maxRow = await queryOne(db, 'SELECT MAX(sort_order) AS max_ord FROM site_media WHERE slot = ?', [slot]);
+    const sortOrder = Number(maxRow?.max_ord || 0) + 1;
+
+    const ins = await run(
+      db,
+      `INSERT INTO site_media (slot, title, title_bn, subtitle, subtitle_bn, image_url, link_url, sort_order, is_visible)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [slot, title, titleBn, subtitle, subtitleBn, imageUrl, linkUrl, sortOrder, isVisible]
+    );
+    const saved = await queryOne(db, 'SELECT * FROM site_media WHERE id = ?', [ins.lastInsertRowid]);
+    return res.status(201).json({
+      message: slot === 'logo' ? 'Logo saved.' : 'Banner added.',
+      item: { ...saved, is_visible: Boolean(saved.is_visible) }
+    });
+  } catch (err) {
+    console.error('Admin media create error:', err);
+    return res.status(500).json({ error: 'Unable to save media item.' });
+  }
+});
+
+// PATCH /api/admin/media/reorder
+router.patch('/media/reorder', requireAdmin, async (req, res) => {
+  try {
+    const ids = Array.isArray(req.body.ids) ? req.body.ids.map(Number).filter(Boolean) : [];
+    await withTransaction(async (txDb) => {
+      for (let i = 0; i < ids.length; i++) {
+        await run(txDb, 'UPDATE site_media SET sort_order = ? WHERE id = ?', [i + 1, ids[i]], false);
+      }
+    });
+    return res.json({ message: 'Order updated.' });
+  } catch (err) {
+    console.error('Admin media reorder error:', err);
+    return res.status(500).json({ error: 'Unable to reorder media.' });
+  }
+});
+
+// PUT /api/admin/media/:id
+router.put('/media/:id', requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const db = await getDb();
+    const existing = await queryOne(db, 'SELECT * FROM site_media WHERE id = ?', [id]);
+    if (!existing) return res.status(404).json({ error: 'Media item not found.' });
+
+    const title = req.body.title !== undefined ? String(req.body.title).trim() : existing.title;
+    const titleBn = req.body.title_bn !== undefined ? String(req.body.title_bn).trim() : existing.title_bn;
+    const subtitle = req.body.subtitle !== undefined ? String(req.body.subtitle).trim() : existing.subtitle;
+    const subtitleBn = req.body.subtitle_bn !== undefined ? String(req.body.subtitle_bn).trim() : existing.subtitle_bn;
+    const imageUrl = req.body.image_url !== undefined ? String(req.body.image_url).trim() : existing.image_url;
+    const linkUrl = req.body.link_url !== undefined ? String(req.body.link_url).trim() : existing.link_url;
+    const isVisible = req.body.is_visible !== undefined
+      ? (req.body.is_visible ? 1 : 0)
+      : existing.is_visible;
+
+    if (imageUrl !== existing.image_url) {
+      deleteUploadedFile(existing.image_url);
+    }
+
+    await run(
+      db,
+      `UPDATE site_media
+       SET title = ?, title_bn = ?, subtitle = ?, subtitle_bn = ?, image_url = ?, link_url = ?, is_visible = ?
+       WHERE id = ?`,
+      [title, titleBn, subtitle, subtitleBn, imageUrl, linkUrl, isVisible, id]
+    );
+    const updated = await queryOne(db, 'SELECT * FROM site_media WHERE id = ?', [id]);
+    return res.json({
+      message: 'Media updated.',
+      item: { ...updated, is_visible: Boolean(updated.is_visible) }
+    });
+  } catch (err) {
+    console.error('Admin media update error:', err);
+    return res.status(500).json({ error: 'Unable to update media item.' });
+  }
+});
+
+// DELETE /api/admin/media/:id
+router.delete('/media/:id', requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const db = await getDb();
+    const existing = await queryOne(db, 'SELECT * FROM site_media WHERE id = ?', [id]);
+    if (!existing) return res.status(404).json({ error: 'Media item not found.' });
+
+    await run(db, 'DELETE FROM site_media WHERE id = ?', [id]);
+    deleteUploadedFile(existing.image_url);
+    return res.json({ message: 'Media item deleted.' });
+  } catch (err) {
+    console.error('Admin media delete error:', err);
+    return res.status(500).json({ error: 'Unable to delete media item.' });
   }
 });
 

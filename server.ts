@@ -202,6 +202,8 @@ async function mountApiRoutes() {
 app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
 app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
 app.use('/assets', express.static(path.join(ROOT_DIR, 'public', 'assets')));
+const { ensureUploadsDir } = require('./server/lib/uploads.js');
+app.use('/uploads', express.static(ensureUploadsDir()));
 app.use(
   express.static(path.join(ROOT_DIR, 'public'), {
     setHeaders: (res, filePath) => {

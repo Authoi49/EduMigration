@@ -23,6 +23,34 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
+  function showAdminNotice(message, isError = false) {
+    const el = document.getElementById('admin-toast');
+    if (!el) return;
+    el.textContent = message;
+    el.className = isError
+      ? 'p-3.5 rounded-2xl text-xs sm:text-sm font-semibold bg-rose-50 border border-rose-200 text-rose-700'
+      : 'p-3.5 rounded-2xl text-xs sm:text-sm font-semibold bg-emeraldbrand-50 border border-emeraldbrand-500/30 text-emeraldbrand-600';
+    el.classList.remove('hidden');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add('hidden'), 5000);
+  }
+
+  async function uploadAdminImage(file, slot) {
+    if (!file) throw new Error('Please choose an image file.');
+    const fd = new FormData();
+    fd.append('file', file);
+    const headers = {};
+    if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+    const res = await fetch(`/api/admin/upload?slot=${encodeURIComponent(slot || 'banner')}`, {
+      method: 'POST',
+      headers,
+      body: fd
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
+    return data;
+  }
+
   async function adminFetch(path, options = {}) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
     if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
@@ -87,6 +115,7 @@
       else if (currentTab === 'appointments') await renderAppointments(mount);
       else if (currentTab === 'resets') await renderResets(mount);
       else if (currentTab === 'students') await renderStudents(mount);
+      else if (currentTab === 'media') await renderMedia(mount);
     } catch (err) {
       mount.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-sm font-semibold text-rose-700">${escapeHtml(err.message)}</div>`;
     }
@@ -313,6 +342,175 @@
       </div>
     `;
   }
+
+  async function renderMedia(mount) {
+    const { items } = await adminFetch('/media');
+    const logo = items.find((m) => m.slot === 'logo') || null;
+    const banners = items.filter((m) => m.slot === 'banner');
+
+    mount.innerHTML = `
+      <div class="space-y-6">
+        <!-- Site Logo Card -->
+        <div class="bg-white rounded-2xl border border-coolborder p-5 sm:p-6 shadow-cool-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-base sm:text-lg text-cobalt-950">Website Logo</h2>
+              <p class="text-xs text-slatecopy">JPG, PNG, or WebP only (max 5 MB). If hidden or removed, the default EduMigration shield icon is shown.</p>
+            </div>
+            ${logo ? `
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleMediaVisibility(${Number(logo.id)}, ${!logo.is_visible})" class="px-3 py-1.5 rounded-xl border border-coolborder bg-ice text-xs font-bold">${logo.is_visible ? 'Hide Logo' : 'Show Logo'}</button>
+                <button type="button" onclick="deleteMediaItem(${Number(logo.id)}, 'custom logo')" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Remove</button>
+              </div>
+            ` : ''}
+          </div>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div class="w-20 h-20 rounded-2xl border border-coolborder bg-ice flex items-center justify-center p-2 shrink-0 overflow-hidden">
+              ${logo ? `<img src="${escapeHtml(logo.image_url)}" alt="Site Logo" class="w-full h-full object-contain" />` : '<span class="text-[11px] font-bold text-slatecopy text-center">Default SVG</span>'}
+            </div>
+            <form onsubmit="saveLogoUpload(event)" class="flex-1 w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <input id="logo-file-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required class="text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-azure-50 file:text-azure-600 file:font-bold" />
+              <button type="submit" class="btn-azure px-4 py-2.5 rounded-xl font-display font-bold text-xs shrink-0">${logo ? 'Replace Logo' : 'Upload Logo'}</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Add Banner Form -->
+        <div class="bg-white rounded-2xl border border-coolborder p-5 sm:p-6 shadow-cool-sm space-y-4">
+          <h2 class="font-display font-bold text-base sm:text-lg text-cobalt-950">Add Homepage Banner</h2>
+          <form onsubmit="createBanner(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="ban-title" type="text" placeholder="Title (English)" class="rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+            <input id="ban-title-bn" type="text" placeholder="শিরোনাম (বাংলা)" class="rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+            <input id="ban-sub" type="text" placeholder="Subtitle (English)" class="rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+            <input id="ban-sub-bn" type="text" placeholder="উপ-শিরোনাম (বাংলা)" class="rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+            <input id="ban-link" type="url" placeholder="Optional Click Link (https://...)" class="rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm" />
+            <input id="ban-file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required class="text-xs self-center file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-azure-50 file:text-azure-600 file:font-bold" />
+            <div class="sm:col-span-2">
+              <button type="submit" class="btn-azure px-5 py-2.5 rounded-xl font-display font-bold text-xs sm:text-sm">Upload &amp; Add Banner</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Existing Banners -->
+        <div class="bg-white rounded-2xl border border-coolborder p-5 sm:p-6 shadow-cool-sm space-y-4">
+          <h2 class="font-display font-bold text-base sm:text-lg text-cobalt-950">Homepage Banners (${banners.length})</h2>
+          ${!banners.length ? '<p class="text-xs text-slatecopy">No banners uploaded yet.</p>' : `
+            <div class="space-y-3">
+              ${banners.map((b, idx) => `
+                <div class="rounded-2xl border border-coolborder bg-ice/50 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div class="flex items-center gap-4 min-w-0">
+                    <img src="${escapeHtml(b.image_url)}" alt="${escapeHtml(b.title || 'Banner')}" class="w-28 h-16 rounded-xl object-cover border border-coolborder shrink-0" />
+                    <div class="min-w-0">
+                      <p class="font-bold text-sm text-cobalt-950 truncate">${escapeHtml(b.title || '(Untitled Banner)')} ${!b.is_visible ? '<span class="ml-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">Hidden</span>' : ''}</p>
+                      <p class="text-xs text-slatecopy truncate">${escapeHtml(b.title_bn || '')}</p>
+                      <p class="text-xs text-slatecopy truncate">${escapeHtml(b.subtitle || '')}</p>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" ${idx === 0 ? 'disabled' : ''} onclick="moveBanner(${Number(b.id)}, -1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-coolborder text-xs font-bold disabled:opacity-40">↑</button>
+                    <button type="button" ${idx === banners.length - 1 ? 'disabled' : ''} onclick="moveBanner(${Number(b.id)}, 1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-coolborder text-xs font-bold disabled:opacity-40">↓</button>
+                    <label class="px-3 py-1.5 rounded-lg bg-white border border-coolborder text-xs font-bold cursor-pointer">
+                      Replace Image
+                      <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="replaceBannerImage(${Number(b.id)}, this.files[0])" />
+                    </label>
+                    <button type="button" onclick="toggleMediaVisibility(${Number(b.id)}, ${!b.is_visible})" class="px-3 py-1.5 rounded-lg bg-white border border-coolborder text-xs font-bold">${b.is_visible ? 'Hide' : 'Show'}</button>
+                    <button type="button" onclick="deleteMediaItem(${Number(b.id)}, 'this banner')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  window.saveLogoUpload = async function (e) {
+    e.preventDefault();
+    const file = document.getElementById('logo-file-input')?.files?.[0];
+    try {
+      const uploaded = await uploadAdminImage(file, 'logo');
+      await adminFetch('/media', { method: 'POST', body: { slot: 'logo', title: 'EduMigration Logo', image_url: uploaded.url, is_visible: true } });
+      showAdminNotice('Logo updated successfully.');
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
+
+  window.createBanner = async function (e) {
+    e.preventDefault();
+    const file = document.getElementById('ban-file')?.files?.[0];
+    try {
+      const uploaded = await uploadAdminImage(file, 'banner');
+      await adminFetch('/media', {
+        method: 'POST',
+        body: {
+          slot: 'banner',
+          title: document.getElementById('ban-title').value.trim(),
+          title_bn: document.getElementById('ban-title-bn').value.trim(),
+          subtitle: document.getElementById('ban-sub').value.trim(),
+          subtitle_bn: document.getElementById('ban-sub-bn').value.trim(),
+          link_url: document.getElementById('ban-link').value.trim(),
+          image_url: uploaded.url,
+          is_visible: true
+        }
+      });
+      showAdminNotice('Banner uploaded and added!');
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
+
+  window.replaceBannerImage = async function (id, file) {
+    if (!file) return;
+    try {
+      const uploaded = await uploadAdminImage(file, 'banner');
+      await adminFetch(`/media/${id}`, { method: 'PUT', body: { image_url: uploaded.url } });
+      showAdminNotice('Banner image replaced.');
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
+
+  window.toggleMediaVisibility = async function (id, visible) {
+    try {
+      await adminFetch(`/media/${id}`, { method: 'PUT', body: { is_visible: visible } });
+      showAdminNotice(visible ? 'Item is now visible on the site.' : 'Item hidden from the site.');
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
+
+  window.moveBanner = async function (id, dir) {
+    try {
+      const { items } = await adminFetch('/media');
+      const banners = items.filter((m) => m.slot === 'banner');
+      const idx = banners.findIndex((b) => b.id === id);
+      const swapIdx = idx + dir;
+      if (idx < 0 || swapIdx < 0 || swapIdx >= banners.length) return;
+      [banners[idx], banners[swapIdx]] = [banners[swapIdx], banners[idx]];
+      await adminFetch('/media/reorder', { method: 'PATCH', body: { ids: banners.map((b) => b.id) } });
+      showAdminNotice('Banner order updated.');
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
+
+  window.deleteMediaItem = async function (id, label) {
+    if (!confirm(`Are you sure you want to delete ${label}?`)) return;
+    try {
+      await adminFetch(`/media/${id}`, { method: 'DELETE' });
+      showAdminNotice('Deleted successfully.');
+      loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
 
   document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
     e.preventDefault();

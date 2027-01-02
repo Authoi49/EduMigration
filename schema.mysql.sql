@@ -311,4 +311,20 @@ CREATE TABLE IF NOT EXISTS `appointments` (
   CONSTRAINT `fk_appointments_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `site_media` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `slot` VARCHAR(32) NOT NULL DEFAULT 'banner',
+  `title` VARCHAR(191) NOT NULL DEFAULT '',
+  `title_bn` VARCHAR(191) NOT NULL DEFAULT '',
+  `subtitle` VARCHAR(255) NOT NULL DEFAULT '',
+  `subtitle_bn` VARCHAR(255) NOT NULL DEFAULT '',
+  `image_url` VARCHAR(512) NOT NULL,
+  `link_url` VARCHAR(512) NOT NULL DEFAULT '',
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `is_visible` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `site_media_slot_idx` (`slot`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

@@ -60,7 +60,11 @@
         <button type="button" data-admin-tab="appointments" onclick="switchAdminTab('appointments')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Appointments</button>
         <button type="button" data-admin-tab="resets" onclick="switchAdminTab('resets')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Password Resets</button>
         <button type="button" data-admin-tab="students" onclick="switchAdminTab('students')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Students &amp; Enrollments</button>
+        <button type="button" data-admin-tab="media" onclick="switchAdminTab('media')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Logo &amp; Banners</button>
       </nav>
+
+      <!-- Global Feedback Banner -->
+      <div id="admin-toast" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm font-semibold"></div>
 
       <!-- One-time Temporary Password Banner -->
       <div id="temp-pass-banner" class="hidden p-4 rounded-2xl bg-emeraldbrand-50 border border-emeraldbrand-500/30 text-cobalt-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

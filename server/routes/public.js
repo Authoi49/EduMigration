@@ -47,6 +47,14 @@ router.get('/home', async (_req, res) => {
       `SELECT * FROM universities ORDER BY sort_order ASC`
     )).map(formatUniversity);
 
+    const mediaRows = await queryAll(
+      db,
+      `SELECT id, slot, title, title_bn, subtitle, subtitle_bn, image_url, link_url
+       FROM site_media WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
+    );
+    const logo = mediaRows.find((m) => m.slot === 'logo') || null;
+    const banners = mediaRows.filter((m) => m.slot === 'banner');
+
     return res.json({
       countries,
       services,
@@ -54,7 +62,8 @@ router.get('/home', async (_req, res) => {
       visaSuccessList,
       mentors,
       studentReviews,
-      universities
+      universities,
+      media: { logo, banners }
     });
   } catch (err) {
     console.error('Public home error:', err);
