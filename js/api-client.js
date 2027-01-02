@@ -134,12 +134,70 @@
     return data;
   }
 
+  function ensureForcePasswordChangeModal() {
+    let modal = document.getElementById('force-change-pw-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'force-change-pw-modal';
+      modal.className = 'fixed inset-0 z-[105] bg-cobalt-950/80 backdrop-blur-sm flex items-center justify-center p-4';
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl border border-coolborder shadow-cool-lg w-full max-w-md overflow-hidden">
+          <div class="px-5 py-4 bg-cobalt-950 text-white">
+            <p class="font-display text-[10px] font-bold uppercase tracking-widest text-azure-400">Security Action Required</p>
+            <h3 class="font-display font-bold text-lg">Change Your Temporary Password</h3>
+          </div>
+          <form id="force-change-pw-form" class="p-5 space-y-3">
+            <p class="text-xs text-slatecopy">You signed in with a temporary password. Please set a new password (at least 6 characters) before continuing.</p>
+            <div id="force-change-pw-err" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl"></div>
+            <input id="fcp-current" type="password" required placeholder="Temporary (Current) Password *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+            <input id="fcp-new" type="password" required minlength="6" placeholder="New Password (min 6 chars) *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+            <input id="fcp-confirm" type="password" required minlength="6" placeholder="Confirm New Password *" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+            <button type="submit" id="fcp-submit" class="btn-azure w-full py-3 rounded-xl font-display font-bold text-sm">Update Password</button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.querySelector('#force-change-pw-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cur = document.getElementById('fcp-current').value;
+        const nextPw = document.getElementById('fcp-new').value;
+        const conf = document.getElementById('fcp-confirm').value;
+        const errEl = document.getElementById('force-change-pw-err');
+        const btn = document.getElementById('fcp-submit');
+        if (nextPw !== conf) {
+          errEl.textContent = 'New passwords do not match.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        try {
+          const data = await apiRequest('/auth/change-password', {
+            method: 'POST',
+            body: { current_password: cur, new_password: nextPw }
+          });
+          modal.remove();
+          setAuthSession(state.token, data.user);
+          showToast('Password updated! You are all set.', 'success');
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+  }
+
   function setAuthSession(token, user) {
     state.token = token || null;
     state.user = user || null;
     if (token) localStorage.setItem(TOKEN_KEY, token);
     else localStorage.removeItem(TOKEN_KEY);
     updateAuthNavbar();
+    if (state.user && state.user.must_change_password) {
+      ensureForcePasswordChangeModal();
+    }
   }
 
   function logoutStudent() {

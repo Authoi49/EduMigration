@@ -6,7 +6,20 @@ const DB_PATH = process.env.DB_PATH
   ? path.resolve(process.cwd(), process.env.DB_PATH)
   : path.join(__dirname, '..', 'data', 'edumigration.sqlite');
 
-let dbInstance = null;
+const MYSQL_HOST = (process.env.MYSQL_HOST || '').trim();
+const MYSQL_DATABASE = (process.env.MYSQL_DATABASE || '').trim();
+const hasMysqlConfig = Boolean(MYSQL_HOST);
+
+let sqliteInstance = null;
+let mysqlPool = null;
+
+function isMysqlMode() {
+  return hasMysqlConfig;
+}
+
+function nowUtcString() {
+  return new Date().toISOString().slice(0, 19).replace('T', ' ');
+}
 
 function ensureDir(filePath) {
   const dir = path.dirname(filePath);
@@ -16,16 +29,16 @@ function ensureDir(filePath) {
 }
 
 function saveDb() {
-  if (!dbInstance) return;
+  if (!sqliteInstance) return;
   ensureDir(DB_PATH);
-  const data = dbInstance.export();
+  const data = sqliteInstance.export();
   const buffer = Buffer.from(data);
   const tmpPath = `${DB_PATH}.tmp`;
   fs.writeFileSync(tmpPath, buffer);
   fs.renameSync(tmpPath, DB_PATH);
 }
 
-function initSchema(db) {
+function initSqliteSchema(db) {
   db.run(`
     PRAGMA foreign_keys = ON;
 
@@ -37,6 +50,7 @@ function initSchema(db) {
       institution TEXT DEFAULT '',
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'student',
+      must_change_password INTEGER NOT NULL DEFAULT 0,
       target_country TEXT DEFAULT '',
       target_degree TEXT DEFAULT '',
       target_band TEXT DEFAULT '7.0',
@@ -207,7 +221,7 @@ function initSchema(db) {
     CREATE TABLE IF NOT EXISTS student_reviews (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL UNIQUE,
-      desc TEXT NOT NULL,
+      "desc" TEXT NOT NULL,
       url TEXT NOT NULL,
       sort_order INTEGER NOT NULL DEFAULT 0
     );
@@ -285,23 +299,107 @@ function initSchema(db) {
   `);
 }
 
+async function initMysqlSchema(pool) {
+  const schemaPath = path.join(__dirname, '..', 'schema.mysql.sql');
+  const rawSql = fs.readFileSync(schemaPath, 'utf8');
+  const statements = rawSql
+    .split(/;\s*\r?\n/)
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith('--'));
+
+  for (const stmt of statements) {
+    await pool.query(stmt);
+  }
+
+  // Safe migration for existing MySQL tables missing must_change_password
+  const [cols] = await pool.query(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'must_change_password'`
+  );
+  if (Array.isArray(cols) && cols.length === 0) {
+    await pool.query(
+      `ALTER TABLE \`users\` ADD COLUMN \`must_change_password\` TINYINT(1) NOT NULL DEFAULT 0 AFTER \`role\``
+    );
+  }
+}
+
+async function getMysqlPool() {
+  if (mysqlPool) return mysqlPool;
+
+  const user = (process.env.MYSQL_USER || '').trim();
+  const password = process.env.MYSQL_PASSWORD ?? '';
+  const port = Number(process.env.MYSQL_PORT || 3306);
+
+  if (!MYSQL_DATABASE || !user) {
+    throw new Error(
+      `MYSQL_HOST is set (${MYSQL_HOST}), but MYSQL_DATABASE or MYSQL_USER is missing. Refusing to fall back to SQLite.`
+    );
+  }
+
+  const mysql = require('mysql2/promise');
+  const pool = mysql.createPool({
+    host: MYSQL_HOST,
+    port,
+    user,
+    password,
+    database: MYSQL_DATABASE,
+    charset: 'utf8mb4',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    connectTimeout: 15000,
+  });
+
+  try {
+    await pool.query('SELECT 1 AS ok');
+    await initMysqlSchema(pool);
+  } catch (err) {
+    await pool.end().catch(() => {});
+    throw new Error(
+      `MySQL/MariaDB connection or schema setup failed (host=${MYSQL_HOST}, db=${MYSQL_DATABASE}, user=${user}): ${err.message}`,
+      { cause: err }
+    );
+  }
+
+  mysqlPool = pool;
+  return mysqlPool;
+}
+
 async function getDb() {
-  if (dbInstance) return dbInstance;
+  if (hasMysqlConfig) {
+    const pool = await getMysqlPool();
+    return { kind: 'mysql', pool };
+  }
+
+  if (sqliteInstance) return { kind: 'sqlite', sqlite: sqliteInstance };
   ensureDir(DB_PATH);
   const SQL = await initSqlJs();
   if (fs.existsSync(DB_PATH)) {
     const fileBuffer = fs.readFileSync(DB_PATH);
-    dbInstance = new SQL.Database(fileBuffer);
+    sqliteInstance = new SQL.Database(fileBuffer);
   } else {
-    dbInstance = new SQL.Database();
+    sqliteInstance = new SQL.Database();
   }
-  initSchema(dbInstance);
+  initSqliteSchema(sqliteInstance);
+  // Safe migration for existing SQLite tables missing must_change_password
+  const colRes = sqliteInstance.exec("PRAGMA table_info('users')");
+  const colNames = (colRes[0]?.values || []).map((r) => String(r[1]));
+  if (!colNames.includes('must_change_password')) {
+    sqliteInstance.run('ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0');
+  }
   saveDb();
-  return dbInstance;
+  return { kind: 'sqlite', sqlite: sqliteInstance };
 }
 
-function queryAll(db, sql, params = []) {
-  const stmt = db.prepare(sql);
+async function queryAll(db, sql, params = []) {
+  if (db && db.kind === 'mysql') {
+    const conn = db.conn || db.pool;
+    const [rows] = await conn.query(sql, params);
+    return Array.isArray(rows) ? rows : [];
+  }
+
+  const sqlite = db && db.sqlite ? db.sqlite : db;
+  const stmt = sqlite.prepare(sql);
   try {
     stmt.bind(params);
     const rows = [];
@@ -314,32 +412,85 @@ function queryAll(db, sql, params = []) {
   }
 }
 
-function queryOne(db, sql, params = []) {
-  const rows = queryAll(db, sql, params);
+async function queryOne(db, sql, params = []) {
+  const rows = await queryAll(db, sql, params);
   return rows.length > 0 ? rows[0] : null;
 }
 
-function run(db, sql, params = [], persist = true) {
-  const stmt = db.prepare(sql);
+async function run(db, sql, params = [], persist = true) {
+  if (db && db.kind === 'mysql') {
+    const conn = db.conn || db.pool;
+    const [result] = await conn.query(sql, params);
+    return {
+      lastInsertRowid: result && result.insertId ? Number(result.insertId) : 0,
+      changes: result && typeof result.affectedRows === 'number' ? Number(result.affectedRows) : 0,
+    };
+  }
+
+  const sqlite = db && db.sqlite ? db.sqlite : db;
+  const stmt = sqlite.prepare(sql);
   try {
     stmt.run(params);
   } finally {
     stmt.free();
   }
-  const lastIdRow = queryOne(db, 'SELECT last_insert_rowid() AS id');
-  const changesRow = queryOne(db, 'SELECT changes() AS changes');
+  const lastIdStmt = sqlite.prepare('SELECT last_insert_rowid() AS id');
+  let lastInsertRowid = 0;
+  try {
+    if (lastIdStmt.step()) lastInsertRowid = Number(lastIdStmt.getAsObject().id || 0);
+  } finally {
+    lastIdStmt.free();
+  }
+  const changesStmt = sqlite.prepare('SELECT changes() AS changes');
+  let changes = 0;
+  try {
+    if (changesStmt.step()) changes = Number(changesStmt.getAsObject().changes || 0);
+  } finally {
+    changesStmt.free();
+  }
   if (persist) saveDb();
-  return {
-    lastInsertRowid: lastIdRow ? Number(lastIdRow.id) : 0,
-    changes: changesRow ? Number(changesRow.changes) : 0
-  };
+  return { lastInsertRowid, changes };
+}
+
+async function withTransaction(fn) {
+  const db = await getDb();
+  if (db.kind === 'mysql') {
+    const conn = await db.pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      const txDb = { kind: 'mysql', pool: db.pool, conn };
+      const res = await fn(txDb);
+      await conn.commit();
+      return res;
+    } catch (err) {
+      await conn.rollback().catch(() => {});
+      throw err;
+    } finally {
+      conn.release();
+    }
+  }
+
+  const sqlite = db.sqlite;
+  sqlite.run('BEGIN TRANSACTION');
+  try {
+    const res = await fn(db);
+    sqlite.run('COMMIT');
+    saveDb();
+    return res;
+  } catch (err) {
+    try { sqlite.run('ROLLBACK'); } catch (_e) {}
+    throw err;
+  }
 }
 
 module.exports = {
   DB_PATH,
+  isMysqlMode,
+  nowUtcString,
   getDb,
   saveDb,
   queryAll,
   queryOne,
-  run
+  run,
+  withTransaction,
 };

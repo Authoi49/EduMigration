@@ -25,19 +25,19 @@ router.post('/', optionalAuth, async (req, res) => {
 
     const db = await getDb();
     let refCode = generateRefCode();
-    while (queryOne(db, 'SELECT id FROM appointments WHERE ref_code = ?', [refCode])) {
+    while (await queryOne(db, 'SELECT id FROM appointments WHERE ref_code = ?', [refCode])) {
       refCode = generateRefCode();
     }
 
     const userId = req.user ? req.user.id : null;
-    const insertRes = run(
+    const insertRes = await run(
       db,
       `INSERT INTO appointments (ref_code, user_id, name, phone, preferred_uni, course_or_service, preferred_time, status)
        VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
       [refCode, userId, name, phone, preferredUni, courseOrService, preferredTime]
     );
 
-    const saved = queryOne(db, 'SELECT * FROM appointments WHERE id = ?', [insertRes.lastInsertRowid]);
+    const saved = await queryOne(db, 'SELECT * FROM appointments WHERE id = ?', [insertRes.lastInsertRowid]);
     const waMsg = encodeURIComponent(
       `Hello EduMigration! Ref: ${refCode}\nName: ${name}\nPhone: ${phone}\nCountry/Uni: ${preferredUni}\nCourse: ${courseOrService}\nPreferred Time: ${preferredTime}`
     );
@@ -58,7 +58,7 @@ router.post('/', optionalAuth, async (req, res) => {
 router.get('/mine', requireAuth, async (req, res) => {
   try {
     const db = await getDb();
-    const appointments = queryAll(
+    const appointments = await queryAll(
       db,
       `SELECT * FROM appointments WHERE user_id = ? ORDER BY id DESC`,
       [req.user.id]

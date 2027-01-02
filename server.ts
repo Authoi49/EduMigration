@@ -15,6 +15,7 @@ const app = express();
 const PORT = Number(process.env['PORT'] || 3000);
 const ROOT_DIR = __dirname;
 const hasPostgres = Boolean(process.env['SQL_HOST'] && process.env['SQL_DB_NAME']);
+const hasMysql = Boolean(process.env['MYSQL_HOST'] && process.env['MYSQL_HOST'].trim());
 
 const corsOrigin = process.env['CORS_ORIGIN'] || '*';
 app.use(
@@ -25,14 +26,42 @@ app.use(
 );
 app.use(express.json({ limit: '1mb' }));
 
-// API Health
-app.get('/api/health', (_req: Request, res: Response) => {
-  res.json({
-    ok: true,
-    service: 'EduMigration API',
-    database: hasPostgres ? 'PostgreSQL' : 'SQLite (in-memory/local fallback)',
-    timestamp: new Date().toISOString(),
-  });
+// API Health — executes a real query against the active database
+app.get('/api/health', async (_req: Request, res: Response) => {
+  try {
+    if (hasPostgres) {
+      const { createPool } = await import('./src/db/index.ts');
+      const pool = createPool();
+      if (!pool) throw new Error('PostgreSQL pool unavailable');
+      await pool.query('SELECT 1 AS ok');
+      res.json({
+        ok: true,
+        service: 'EduMigration API',
+        database: 'PostgreSQL',
+        timestamp: new Date().toISOString(),
+      });
+      return;
+    }
+
+    const { getDb, isMysqlMode, queryOne } = require('./server/db.js');
+    const db = await getDb();
+    await queryOne(db, 'SELECT 1 AS ok');
+    res.json({
+      ok: true,
+      service: 'EduMigration API',
+      database: isMysqlMode() ? 'MySQL/MariaDB' : 'SQLite (sql.js)',
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error('Health check database error:', err);
+    res.status(503).json({
+      ok: false,
+      service: 'EduMigration API',
+      database: hasPostgres ? 'PostgreSQL' : hasMysql ? 'MySQL/MariaDB' : 'SQLite (sql.js)',
+      error: 'Database health check failed.',
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 function isLikelyFirebaseToken(token: string): boolean {
@@ -75,9 +104,11 @@ async function mountApiRoutes() {
     return;
   }
 
-  console.warn(
-    '[AI Studio] PostgreSQL env vars (SQL_HOST, SQL_DB_NAME) not set — using bundled sql.js database fallback.'
-  );
+  if (!hasMysql) {
+    console.warn(
+      '[EduMigration] MySQL/PostgreSQL env vars not set — using bundled sql.js SQLite database.'
+    );
+  }
   const { getDb, queryOne, run } = require('./server/db.js');
   const { seedDatabase } = require('./server/seed.js');
   const { sanitizeUser, signToken } = require('./server/middleware/auth.js');
@@ -94,15 +125,15 @@ async function mountApiRoutes() {
       email.split('@')[0] ||
       'Student';
     const sqlDb = await getDb();
-    let user = queryOne(sqlDb, 'SELECT * FROM users WHERE email = ?', [email]);
+    let user = await queryOne(sqlDb, 'SELECT * FROM users WHERE email = ?', [email]);
     if (!user) {
-      const insertRes = run(
+      const insertRes = await run(
         sqlDb,
         `INSERT INTO users (name, email, phone, institution, password_hash, role)
          VALUES (?, ?, '', '', '', 'student')`,
         [displayName, email]
       );
-      user = queryOne(sqlDb, 'SELECT * FROM users WHERE id = ?', [insertRes.lastInsertRowid]);
+      user = await queryOne(sqlDb, 'SELECT * FROM users WHERE id = ?', [insertRes.lastInsertRowid]);
     }
     return user;
   }
@@ -156,6 +187,7 @@ async function mountApiRoutes() {
   const mockTestRoutes = require('./server/routes/mockTests.js');
   const dashboardRoutes = require('./server/routes/dashboard.js');
   const appointmentRoutes = require('./server/routes/appointments.js');
+  const adminRoutes = require('./server/routes/admin.js');
 
   app.use('/api/auth', authRoutes);
   app.use('/api/public', publicRoutes);
@@ -163,6 +195,7 @@ async function mountApiRoutes() {
   app.use('/api/mock-tests', mockTestRoutes);
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/appointments', appointmentRoutes);
+  app.use('/api/admin', adminRoutes);
 }
 
 // Serve static frontend files
@@ -191,6 +224,9 @@ const sendPage = (_req: Request, res: Response) => {
 
 app.get('/', sendPage);
 app.get('/index.html', sendPage);
+app.get('/admin', (_req: Request, res: Response) => {
+  res.sendFile(path.join(ROOT_DIR, 'views', 'admin.html'));
+});
 
 async function startServer() {
   await mountApiRoutes();

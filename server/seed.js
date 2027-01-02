@@ -1,6 +1,6 @@
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
-const { getDb, queryOne, run, saveDb } = require('./db');
+const { queryOne, run, withTransaction } = require('./db');
 
 const COUNTRIES = [
   { code: 'USA', name: 'USA', iso: 'us', flag: '🇺🇸' },
@@ -608,233 +608,256 @@ const MOCK_TESTS = [
 ];
 
 async function seedDatabase(closeAfter = false) {
-  const db = await getDb();
-
-  // Countries
-  COUNTRIES.forEach((c, idx) => {
-    run(
-      db,
-      `INSERT OR IGNORE INTO countries (code, name, iso, flag, sort_order) VALUES (?, ?, ?, ?, ?)`,
-      [c.code, c.name, c.iso, c.flag, idx + 1],
-      false
-    );
-  });
-
-  // Services
-  SERVICES.forEach((s, idx) => {
-    run(
-      db,
-      `INSERT OR IGNORE INTO services (label, sort_order) VALUES (?, ?)`,
-      [s, idx + 1],
-      false
-    );
-  });
-
-  // Mentors
-  const mentorIds = {};
-  MENTORS.forEach((m, idx) => {
-    run(
-      db,
-      `INSERT OR IGNORE INTO mentors (slug, name, role, specialty, experience, bio, initials, avatar_color, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [m.slug, m.name, m.role, m.specialty, m.experience, m.bio, m.initials, m.avatar_color, idx + 1],
-      false
-    );
-    const row = queryOne(db, 'SELECT id FROM mentors WHERE slug = ?', [m.slug]);
-    if (row) mentorIds[m.slug] = row.id;
-  });
-
-  // IELTS Success Stories
-  IELTS_STORIES.forEach((s, idx) => {
-    run(
-      db,
-      `INSERT OR IGNORE INTO ielts_stories (initials, name, band, track, course, badge, quote, img_url, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [s.initials, s.name, s.band, s.track, s.course, s.badge, s.quote, s.img_url, idx + 1],
-      false
-    );
-  });
-
-  // Visa Success Stories
-  VISA_STORIES.forEach((v, idx) => {
-    const existingVisa = queryOne(db, 'SELECT id FROM visa_stories WHERE name = ?', [v.name]);
-    if (!existingVisa) {
-      run(
-        db,
-        `INSERT INTO visa_stories (initials, name, country, uni, degree, year, badge, quote, img_url, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [v.initials, v.name, v.country, v.uni, v.degree, v.year, v.badge, v.quote, v.img_url, idx + 1],
-        false
-      );
-    } else {
-      run(
-        db,
-        `UPDATE visa_stories SET country = ?, uni = ?, degree = ?, year = ?, badge = ?, quote = ?, img_url = ?, sort_order = ? WHERE name = ?`,
-        [v.country, v.uni, v.degree, v.year, v.badge, v.quote, v.img_url, idx + 1, v.name],
-        false
-      );
-    }
-  });
-
-  // Student Reviews (replace previous university review rows with current partner universities)
-  const reviewNames = STUDENT_REVIEWS.map((r) => r.name);
-  if (reviewNames.length > 0) {
-    const revPlaceholders = reviewNames.map(() => '?').join(', ');
-    run(db, `DELETE FROM student_reviews WHERE name NOT IN (${revPlaceholders})`, reviewNames, false);
-  }
-  STUDENT_REVIEWS.forEach((r, idx) => {
-    const existingRev = queryOne(db, 'SELECT id FROM student_reviews WHERE name = ?', [r.name]);
-    if (!existingRev) {
-      run(
-        db,
-        `INSERT INTO student_reviews (name, desc, url, sort_order) VALUES (?, ?, ?, ?)`,
-        [r.name, r.desc, r.url, idx + 1],
-        false
-      );
-    } else {
-      run(
-        db,
-        `UPDATE student_reviews SET desc = ?, url = ?, sort_order = ? WHERE name = ?`,
-        [r.desc, r.url, idx + 1, r.name],
-        false
-      );
-    }
-  });
-
-  // Universities (replace previous list with current verified partner universities)
-  const uniNames = UNIVERSITIES.map((u) => u.name);
-  if (uniNames.length > 0) {
-    const placeholders = uniNames.map(() => '?').join(', ');
-    run(db, `DELETE FROM universities WHERE name NOT IN (${placeholders})`, uniNames, false);
-  }
-  UNIVERSITIES.forEach((u, idx) => {
-    const existingUni = queryOne(db, 'SELECT id FROM universities WHERE name = ?', [u.name]);
-    if (!existingUni) {
-      run(
-        db,
-        `INSERT INTO universities (name, country, city, degrees_json, video_url, is_featured, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [u.name, u.country, u.city, JSON.stringify(u.degrees), u.video || '', u.featured ? 1 : 0, idx + 1],
-        false
-      );
-    } else {
-      run(
-        db,
-        `UPDATE universities
-         SET country = ?, city = ?, degrees_json = ?, video_url = ?, is_featured = ?, sort_order = ?
-         WHERE id = ?`,
-        [u.country, u.city, JSON.stringify(u.degrees), u.video || '', u.featured ? 1 : 0, idx + 1, existingUni.id],
-        false
-      );
-    }
-  });
-
-  // Courses, Modules, Lessons, Assignments
-  COURSES.forEach((c, cIdx) => {
-    let existing = queryOne(db, 'SELECT id FROM courses WHERE slug = ?', [c.slug]);
-    if (!existing) {
-      run(
-        db,
-        `INSERT INTO courses (slug, title, category, level, duration, schedule, price_label, fee_bdt, short_desc, overview, benefits_json, mentor_id, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          c.slug, c.title, c.category, c.level, c.duration, c.schedule,
-          c.price_label, c.fee_bdt, c.short_desc, c.overview,
-          JSON.stringify(c.benefits), mentorIds[c.mentor_slug] || null, cIdx + 1
-        ],
-        false
-      );
-      existing = queryOne(db, 'SELECT id FROM courses WHERE slug = ?', [c.slug]);
-    } else {
-      run(
-        db,
-        `UPDATE courses
-         SET title = ?, category = ?, level = ?, duration = ?, schedule = ?,
-             price_label = ?, fee_bdt = ?, short_desc = ?, overview = ?,
-             benefits_json = ?, mentor_id = ?, sort_order = ?
-         WHERE id = ?`,
-        [
-          c.title, c.category, c.level, c.duration, c.schedule,
-          c.price_label, c.fee_bdt, c.short_desc, c.overview,
-          JSON.stringify(c.benefits), mentorIds[c.mentor_slug] || null, cIdx + 1,
-          existing.id
-        ],
-        false
-      );
-    }
-
-    const courseId = existing.id;
-    const modCount = queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_modules WHERE course_id = ?', [courseId]);
-    if (!modCount || Number(modCount.cnt) === 0) {
-      let firstModuleId = null;
-      c.modules.forEach((mod, mIdx) => {
-        const modRes = run(
+  await withTransaction(async (db) => {
+    // Countries
+    for (let idx = 0; idx < COUNTRIES.length; idx++) {
+      const c = COUNTRIES[idx];
+      const existing = await queryOne(db, 'SELECT id FROM countries WHERE code = ?', [c.code]);
+      if (!existing) {
+        await run(
           db,
-          `INSERT INTO course_modules (course_id, title, description, sort_order) VALUES (?, ?, ?, ?)`,
-          [courseId, mod.title, mod.description, mIdx + 1],
+          `INSERT INTO countries (code, name, iso, flag, sort_order) VALUES (?, ?, ?, ?, ?)`,
+          [c.code, c.name, c.iso, c.flag, idx + 1],
           false
         );
-        if (!firstModuleId) firstModuleId = modRes.lastInsertRowid;
-        mod.lessons.forEach((les, lIdx) => {
-          run(
-            db,
-            `INSERT INTO course_lessons (module_id, course_id, title, lesson_type, duration_min, resource_url, summary, sort_order)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            [modRes.lastInsertRowid, courseId, les.title, les.type, les.duration, les.resource, les.summary, lIdx + 1],
-            false
-          );
-        });
-      });
+      }
+    }
 
-      c.assignments.forEach((asg, aIdx) => {
-        run(
+    // Services
+    for (let idx = 0; idx < SERVICES.length; idx++) {
+      const s = SERVICES[idx];
+      const existing = await queryOne(db, 'SELECT id FROM services WHERE label = ?', [s]);
+      if (!existing) {
+        await run(
           db,
-          `INSERT INTO course_assignments (course_id, module_id, title, instructions, due_label, max_score, sort_order)
+          `INSERT INTO services (label, sort_order) VALUES (?, ?)`,
+          [s, idx + 1],
+          false
+        );
+      }
+    }
+
+    // Mentors
+    const mentorIds = {};
+    for (let idx = 0; idx < MENTORS.length; idx++) {
+      const m = MENTORS[idx];
+      let row = await queryOne(db, 'SELECT id FROM mentors WHERE slug = ?', [m.slug]);
+      if (!row) {
+        const res = await run(
+          db,
+          `INSERT INTO mentors (slug, name, role, specialty, experience, bio, initials, avatar_color, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [m.slug, m.name, m.role, m.specialty, m.experience, m.bio, m.initials, m.avatar_color, idx + 1],
+          false
+        );
+        row = { id: res.lastInsertRowid };
+      }
+      if (row && row.id) mentorIds[m.slug] = row.id;
+    }
+
+    // IELTS Success Stories
+    for (let idx = 0; idx < IELTS_STORIES.length; idx++) {
+      const s = IELTS_STORIES[idx];
+      const existing = await queryOne(db, 'SELECT id FROM ielts_stories WHERE name = ?', [s.name]);
+      if (!existing) {
+        await run(
+          db,
+          `INSERT INTO ielts_stories (initials, name, band, track, course, badge, quote, img_url, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [s.initials, s.name, s.band, s.track, s.course, s.badge, s.quote, s.img_url, idx + 1],
+          false
+        );
+      }
+    }
+
+    // Visa Success Stories
+    for (let idx = 0; idx < VISA_STORIES.length; idx++) {
+      const v = VISA_STORIES[idx];
+      const existingVisa = await queryOne(db, 'SELECT id FROM visa_stories WHERE name = ?', [v.name]);
+      if (!existingVisa) {
+        await run(
+          db,
+          `INSERT INTO visa_stories (initials, name, country, uni, degree, year, badge, quote, img_url, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [v.initials, v.name, v.country, v.uni, v.degree, v.year, v.badge, v.quote, v.img_url, idx + 1],
+          false
+        );
+      } else {
+        await run(
+          db,
+          `UPDATE visa_stories SET country = ?, uni = ?, degree = ?, year = ?, badge = ?, quote = ?, img_url = ?, sort_order = ? WHERE name = ?`,
+          [v.country, v.uni, v.degree, v.year, v.badge, v.quote, v.img_url, idx + 1, v.name],
+          false
+        );
+      }
+    }
+
+    // Student Reviews
+    const reviewNames = STUDENT_REVIEWS.map((r) => r.name);
+    if (reviewNames.length > 0) {
+      const revPlaceholders = reviewNames.map(() => '?').join(', ');
+      await run(db, `DELETE FROM student_reviews WHERE name NOT IN (${revPlaceholders})`, reviewNames, false);
+    }
+    for (let idx = 0; idx < STUDENT_REVIEWS.length; idx++) {
+      const r = STUDENT_REVIEWS[idx];
+      const existingRev = await queryOne(db, 'SELECT id FROM student_reviews WHERE name = ?', [r.name]);
+      if (!existingRev) {
+        await run(
+          db,
+          `INSERT INTO student_reviews (name, \`desc\`, url, sort_order) VALUES (?, ?, ?, ?)`,
+          [r.name, r.desc, r.url, idx + 1],
+          false
+        );
+      } else {
+        await run(
+          db,
+          `UPDATE student_reviews SET \`desc\` = ?, url = ?, sort_order = ? WHERE name = ?`,
+          [r.desc, r.url, idx + 1, r.name],
+          false
+        );
+      }
+    }
+
+    // Universities
+    const uniNames = UNIVERSITIES.map((u) => u.name);
+    if (uniNames.length > 0) {
+      const placeholders = uniNames.map(() => '?').join(', ');
+      await run(db, `DELETE FROM universities WHERE name NOT IN (${placeholders})`, uniNames, false);
+    }
+    for (let idx = 0; idx < UNIVERSITIES.length; idx++) {
+      const u = UNIVERSITIES[idx];
+      const existingUni = await queryOne(db, 'SELECT id FROM universities WHERE name = ?', [u.name]);
+      if (!existingUni) {
+        await run(
+          db,
+          `INSERT INTO universities (name, country, city, degrees_json, video_url, is_featured, sort_order)
            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [courseId, firstModuleId, asg.title, asg.instructions, asg.due_label, asg.max_score, aIdx + 1],
+          [u.name, u.country, u.city, JSON.stringify(u.degrees), u.video || '', u.featured ? 1 : 0, idx + 1],
           false
         );
-      });
-    }
-  });
-
-  // Mock Tests & Questions
-  MOCK_TESTS.forEach((mt, tIdx) => {
-    let existing = queryOne(db, 'SELECT id FROM mock_tests WHERE test_type = ?', [mt.test_type]);
-    if (!existing) {
-      run(
-        db,
-        `INSERT INTO mock_tests (slug, test_type, title, subtitle, description, duration_minutes, total_questions, instructions_json, context_title, context_text, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          mt.slug, mt.test_type, mt.title, mt.subtitle, mt.description,
-          mt.duration_minutes, mt.total_questions, JSON.stringify(mt.instructions),
-          mt.context_title, mt.context_text, tIdx + 1
-        ],
-        false
-      );
-      existing = queryOne(db, 'SELECT id FROM mock_tests WHERE test_type = ?', [mt.test_type]);
-    }
-
-    const testId = existing.id;
-    const qCount = queryOne(db, 'SELECT COUNT(*) AS cnt FROM mock_test_questions WHERE mock_test_id = ?', [testId]);
-    if ((!qCount || Number(qCount.cnt) === 0) && mt.questions.length > 0) {
-      mt.questions.forEach((q, qIdx) => {
-        run(
+      } else {
+        await run(
           db,
-          `INSERT INTO mock_test_questions (mock_test_id, section_label, prompt, options_json, correct_answer, explanation, skill_tag, sort_order)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          `UPDATE universities
+           SET country = ?, city = ?, degrees_json = ?, video_url = ?, is_featured = ?, sort_order = ?
+           WHERE id = ?`,
+          [u.country, u.city, JSON.stringify(u.degrees), u.video || '', u.featured ? 1 : 0, idx + 1, existingUni.id],
+          false
+        );
+      }
+    }
+
+    // Courses, Modules, Lessons, Assignments
+    for (let cIdx = 0; cIdx < COURSES.length; cIdx++) {
+      const c = COURSES[cIdx];
+      let existing = await queryOne(db, 'SELECT id FROM courses WHERE slug = ?', [c.slug]);
+      if (!existing) {
+        const res = await run(
+          db,
+          `INSERT INTO courses (slug, title, category, level, duration, schedule, price_label, fee_bdt, short_desc, overview, benefits_json, mentor_id, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
-            testId, q.section, q.prompt, JSON.stringify(q.options),
-            q.correct, q.explanation, q.skill, qIdx + 1
+            c.slug, c.title, c.category, c.level, c.duration, c.schedule,
+            c.price_label, c.fee_bdt, c.short_desc, c.overview,
+            JSON.stringify(c.benefits), mentorIds[c.mentor_slug] || null, cIdx + 1
           ],
           false
         );
-      });
+        existing = { id: res.lastInsertRowid };
+      } else {
+        await run(
+          db,
+          `UPDATE courses
+           SET title = ?, category = ?, level = ?, duration = ?, schedule = ?,
+               price_label = ?, fee_bdt = ?, short_desc = ?, overview = ?,
+               benefits_json = ?, mentor_id = ?, sort_order = ?
+           WHERE id = ?`,
+          [
+            c.title, c.category, c.level, c.duration, c.schedule,
+            c.price_label, c.fee_bdt, c.short_desc, c.overview,
+            JSON.stringify(c.benefits), mentorIds[c.mentor_slug] || null, cIdx + 1,
+            existing.id
+          ],
+          false
+        );
+      }
+
+      const courseId = existing.id;
+      const modCount = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_modules WHERE course_id = ?', [courseId]);
+      if (!modCount || Number(modCount.cnt) === 0) {
+        let firstModuleId = null;
+        for (let mIdx = 0; mIdx < c.modules.length; mIdx++) {
+          const mod = c.modules[mIdx];
+          const modRes = await run(
+            db,
+            `INSERT INTO course_modules (course_id, title, description, sort_order) VALUES (?, ?, ?, ?)`,
+            [courseId, mod.title, mod.description, mIdx + 1],
+            false
+          );
+          if (!firstModuleId) firstModuleId = modRes.lastInsertRowid;
+          for (let lIdx = 0; lIdx < mod.lessons.length; lIdx++) {
+            const les = mod.lessons[lIdx];
+            await run(
+              db,
+              `INSERT INTO course_lessons (module_id, course_id, title, lesson_type, duration_min, resource_url, summary, sort_order)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+              [modRes.lastInsertRowid, courseId, les.title, les.type, les.duration, les.resource, les.summary, lIdx + 1],
+              false
+            );
+          }
+        }
+
+        for (let aIdx = 0; aIdx < c.assignments.length; aIdx++) {
+          const asg = c.assignments[aIdx];
+          await run(
+            db,
+            `INSERT INTO course_assignments (course_id, module_id, title, instructions, due_label, max_score, sort_order)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [courseId, firstModuleId, asg.title, asg.instructions, asg.due_label, asg.max_score, aIdx + 1],
+            false
+          );
+        }
+      }
+    }
+
+    // Mock Tests & Questions
+    for (let tIdx = 0; tIdx < MOCK_TESTS.length; tIdx++) {
+      const mt = MOCK_TESTS[tIdx];
+      let existing = await queryOne(db, 'SELECT id FROM mock_tests WHERE test_type = ?', [mt.test_type]);
+      if (!existing) {
+        const res = await run(
+          db,
+          `INSERT INTO mock_tests (slug, test_type, title, subtitle, description, duration_minutes, total_questions, instructions_json, context_title, context_text, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            mt.slug, mt.test_type, mt.title, mt.subtitle, mt.description,
+            mt.duration_minutes, mt.total_questions, JSON.stringify(mt.instructions),
+            mt.context_title, mt.context_text, tIdx + 1
+          ],
+          false
+        );
+        existing = { id: res.lastInsertRowid };
+      }
+
+      const testId = existing.id;
+      const qCount = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM mock_test_questions WHERE mock_test_id = ?', [testId]);
+      if ((!qCount || Number(qCount.cnt) === 0) && mt.questions.length > 0) {
+        for (let qIdx = 0; qIdx < mt.questions.length; qIdx++) {
+          const q = mt.questions[qIdx];
+          await run(
+            db,
+            `INSERT INTO mock_test_questions (mock_test_id, section_label, prompt, options_json, correct_answer, explanation, skill_tag, sort_order)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              testId, q.section, q.prompt, JSON.stringify(q.options),
+              q.correct, q.explanation, q.skill, qIdx + 1
+            ],
+            false
+          );
+        }
+      }
     }
   });
-
-  saveDb();
 
   if (closeAfter) {
     console.log('✅ EduMigration database seeded successfully!');

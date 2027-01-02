@@ -42,6 +42,7 @@ function sanitizeUser(user) {
     phone: user.phone,
     institution: user.institution || '',
     role: user.role || 'student',
+    must_change_password: Boolean(user.must_change_password),
     target_country: user.target_country || '',
     target_degree: user.target_degree || '',
     target_band: user.target_band || '7.0',
@@ -61,7 +62,7 @@ async function resolveUser(token) {
   if (!token) return null;
   const payload = jwt.verify(token, JWT_SECRET);
   const db = await getDb();
-  const user = queryOne(db, 'SELECT * FROM users WHERE id = ?', [payload.sub]);
+  const user = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [payload.sub]);
   return user || null;
 }
 
@@ -104,9 +105,31 @@ async function optionalAuth(req, res, next) {
   next();
 }
 
+async function requireAdmin(req, res, next) {
+  await requireAuth(req, res, async () => {
+    try {
+      // Re-check admin role freshly from the database on every admin request
+      const db = await getDb();
+      const freshUser = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [req.user.id]);
+      if (!freshUser || freshUser.role !== 'admin') {
+        return res.status(403).json({
+          error: 'Admin access required.',
+          code: 'ADMIN_REQUIRED'
+        });
+      }
+      req.user = freshUser;
+      next();
+    } catch (err) {
+      console.error('Admin auth check error:', err);
+      return res.status(500).json({ error: 'Unable to verify admin permissions.' });
+    }
+  });
+}
+
 module.exports = {
   signToken,
   sanitizeUser,
   requireAuth,
-  optionalAuth
+  optionalAuth,
+  requireAdmin
 };

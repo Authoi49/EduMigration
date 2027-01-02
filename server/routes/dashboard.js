@@ -16,7 +16,7 @@ router.get('/', requireAuth, async (req, res) => {
     const userId = req.user.id;
 
     // 1. Enrolled Courses with progress & next lesson
-    const enrRows = queryAll(
+    const enrRows = await queryAll(
       db,
       `SELECT c.*, e.status AS enroll_status, e.enrolled_at,
               m.name AS mentor_name, m.role AS mentor_role
@@ -33,15 +33,15 @@ router.get('/', requireAuth, async (req, res) => {
     let totalAssignmentsAll = 0;
     let submittedAssignmentsAll = 0;
 
-    const enrolledCourses = enrRows.map((c) => {
-      const lessonTotalRow = queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_lessons WHERE course_id = ?', [c.id]);
-      const lessonDoneRow = queryOne(
+    const enrolledCourses = await Promise.all(enrRows.map(async (c) => {
+      const lessonTotalRow = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_lessons WHERE course_id = ?', [c.id]);
+      const lessonDoneRow = await queryOne(
         db,
         'SELECT COUNT(*) AS cnt FROM lesson_progress WHERE user_id = ? AND course_id = ? AND completed = 1',
         [userId, c.id]
       );
-      const asgTotalRow = queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_assignments WHERE course_id = ?', [c.id]);
-      const asgDoneRow = queryOne(
+      const asgTotalRow = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_assignments WHERE course_id = ?', [c.id]);
+      const asgDoneRow = await queryOne(
         db,
         'SELECT COUNT(*) AS cnt FROM assignment_submissions WHERE user_id = ? AND course_id = ?',
         [userId, c.id]
@@ -59,7 +59,7 @@ router.get('/', requireAuth, async (req, res) => {
 
       const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
-      const nextLessonRow = queryOne(
+      const nextLessonRow = await queryOne(
         db,
         `SELECT l.title
          FROM course_lessons l
@@ -89,10 +89,10 @@ router.get('/', requireAuth, async (req, res) => {
         progress_percent: progressPercent,
         next_lesson: nextLessonRow ? nextLessonRow.title : 'All lessons completed!'
       };
-    });
+    }));
 
     // 2. Saved Mock Test Results
-    const attemptRows = queryAll(
+    const attemptRows = await queryAll(
       db,
       `SELECT a.*, m.title AS test_title, m.subtitle AS test_subtitle
        FROM mock_test_attempts a
@@ -136,7 +136,7 @@ router.get('/', requireAuth, async (req, res) => {
     });
 
     // 4. Appointments
-    const appointments = queryAll(
+    const appointments = await queryAll(
       db,
       `SELECT id, ref_code, name, phone, preferred_uni, course_or_service, preferred_time, status, created_at
        FROM appointments WHERE user_id = ? ORDER BY id DESC`,

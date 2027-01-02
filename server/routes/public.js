@@ -21,31 +21,31 @@ function formatUniversity(row) {
 router.get('/home', async (_req, res) => {
   try {
     const db = await getDb();
-    const countries = queryAll(db, 'SELECT code, name, iso, flag FROM countries ORDER BY sort_order ASC');
-    const services = queryAll(db, 'SELECT label FROM services ORDER BY sort_order ASC').map((r) => r.label);
-    const ieltsSuccessList = queryAll(
+    const countries = await queryAll(db, 'SELECT code, name, iso, flag FROM countries ORDER BY sort_order ASC');
+    const services = (await queryAll(db, 'SELECT label FROM services ORDER BY sort_order ASC')).map((r) => r.label);
+    const ieltsSuccessList = await queryAll(
       db,
       `SELECT initials, name, band, track, course, badge, quote, img_url AS img
        FROM ielts_stories ORDER BY sort_order ASC`
     );
-    const visaSuccessList = queryAll(
+    const visaSuccessList = await queryAll(
       db,
       `SELECT initials, name, country, uni, degree, year, badge, quote, img_url AS img
        FROM visa_stories ORDER BY sort_order ASC`
     );
-    const mentors = queryAll(
+    const mentors = await queryAll(
       db,
       `SELECT id, slug, name, role, specialty, experience, bio, initials, avatar_color
        FROM mentors ORDER BY sort_order ASC`
     );
-    const studentReviews = queryAll(
+    const studentReviews = await queryAll(
       db,
-      `SELECT name, desc, url FROM student_reviews ORDER BY sort_order ASC`
+      `SELECT name, \`desc\`, url FROM student_reviews ORDER BY sort_order ASC`
     );
-    const universities = queryAll(
+    const universities = (await queryAll(
       db,
       `SELECT * FROM universities ORDER BY sort_order ASC`
-    ).map(formatUniversity);
+    )).map(formatUniversity);
 
     return res.json({
       countries,
@@ -70,7 +70,7 @@ router.get('/universities', async (req, res) => {
     const search = String(req.query.search || '').trim().toLowerCase();
 
     const db = await getDb();
-    let rows = queryAll(db, 'SELECT * FROM universities ORDER BY sort_order ASC').map(formatUniversity);
+    let rows = (await queryAll(db, 'SELECT * FROM universities ORDER BY sort_order ASC')).map(formatUniversity);
 
     if (country && country !== 'All') {
       rows = rows.filter((u) => u.country.toLowerCase() === country.toLowerCase());

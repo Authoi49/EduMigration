@@ -32,6 +32,11 @@ module.exports = {
     'max-w-sm',
     'max-w-2xl',
     'max-h-[75vh]',
+    'bg-amber-100',
+    'text-amber-800',
+    'bg-azure-500/20',
+    'text-azure-200',
+    'bg-rose-700',
   ],
   theme: {
     extend: {

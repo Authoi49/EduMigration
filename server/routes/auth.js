@@ -1,6 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { getDb, queryOne, run } = require('../db');
+const { getDb, nowUtcString, queryOne, run } = require('../db');
 const { signToken, sanitizeUser, requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -36,7 +36,7 @@ router.post('/signup', async (req, res) => {
     }
 
     const db = await getDb();
-    const existing = queryOne(db, 'SELECT id FROM users WHERE email = ?', [email]);
+    const existing = await queryOne(db, 'SELECT id FROM users WHERE email = ?', [email]);
     if (existing) {
       return res.status(409).json({
         error: 'An account with this email already exists. Please switch to Login.',
@@ -45,14 +45,14 @@ router.post('/signup', async (req, res) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const result = run(
+    const result = await run(
       db,
       `INSERT INTO users (name, email, phone, institution, password_hash, role)
        VALUES (?, ?, ?, ?, ?, 'student')`,
       [name, email, phone, institution, passwordHash]
     );
 
-    const user = queryOne(db, 'SELECT * FROM users WHERE id = ?', [result.lastInsertRowid]);
+    const user = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [result.lastInsertRowid]);
     const token = signToken(user);
 
     return res.status(201).json({
@@ -77,7 +77,7 @@ router.post('/login', async (req, res) => {
     }
 
     const db = await getDb();
-    const user = queryOne(db, 'SELECT * FROM users WHERE email = ?', [email]);
+    const user = await queryOne(db, 'SELECT * FROM users WHERE email = ?', [email]);
     if (!user) {
       return res.status(401).json({
         error: 'Invalid email or password. Try again or use Forgot Password below.',
@@ -128,15 +128,15 @@ router.put('/profile', requireAuth, async (req, res) => {
     }
 
     const db = await getDb();
-    run(
+    await run(
       db,
       `UPDATE users
-       SET name = ?, phone = ?, institution = ?, target_country = ?, target_degree = ?, target_band = ?, updated_at = datetime('now')
+       SET name = ?, phone = ?, institution = ?, target_country = ?, target_degree = ?, target_band = ?, updated_at = ?
        WHERE id = ?`,
-      [name, phone, institution, target_country, target_degree, target_band, req.user.id]
+      [name, phone, institution, target_country, target_degree, target_band, nowUtcString(), req.user.id]
     );
 
-    const updated = queryOne(db, 'SELECT * FROM users WHERE id = ?', [req.user.id]);
+    const updated = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [req.user.id]);
     return res.json({
       message: 'Profile updated successfully.',
       user: sanitizeUser(updated)
@@ -144,6 +144,47 @@ router.put('/profile', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('Profile update error:', err);
     return res.status(500).json({ error: 'Failed to update profile.' });
+  }
+});
+
+// POST /api/auth/change-password
+router.post('/change-password', requireAuth, async (req, res) => {
+  try {
+    const currentPassword = String(req.body.current_password || '');
+    const newPassword = String(req.body.new_password || '');
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'New password must be at least 6 characters long.' });
+    }
+
+    const db = await getDb();
+    const user = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [req.user.id]);
+    if (!user) {
+      return res.status(404).json({ error: 'Account not found.' });
+    }
+
+    if (user.password_hash) {
+      const valid = await bcrypt.compare(currentPassword, user.password_hash);
+      if (!valid) {
+        return res.status(401).json({ error: 'Current password is incorrect.' });
+      }
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await run(
+      db,
+      `UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?`,
+      [newHash, nowUtcString(), user.id]
+    );
+
+    const updated = await queryOne(db, 'SELECT * FROM users WHERE id = ?', [user.id]);
+    return res.json({
+      message: 'Password updated successfully.',
+      user: sanitizeUser(updated)
+    });
+  } catch (err) {
+    console.error('Change password error:', err);
+    return res.status(500).json({ error: 'Unable to update password.' });
   }
 });
 
@@ -160,7 +201,7 @@ router.post('/forgot-password', async (req, res) => {
 
     const db = await getDb();
     const refCode = makeResetRef();
-    run(
+    await run(
       db,
       `INSERT INTO password_resets (ref_code, email, phone, note, status) VALUES (?, ?, ?, ?, 'pending')`,
       [refCode, email, phone, note]

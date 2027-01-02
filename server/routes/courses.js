@@ -1,5 +1,5 @@
 const express = require('express');
-const { getDb, queryAll, queryOne, run } = require('../db');
+const { getDb, nowUtcString, queryAll, queryOne, run, withTransaction } = require('../db');
 const { requireAuth, optionalAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -8,13 +8,13 @@ function safeJsonArray(str) {
   try { return JSON.parse(str || '[]'); } catch (_e) { return []; }
 }
 
-function buildCourseSummary(db, courseRow, userId) {
+async function buildCourseSummary(db, courseRow, userId) {
   const mentor = courseRow.mentor_id
-    ? queryOne(db, 'SELECT id, slug, name, role, specialty, experience, bio, initials, avatar_color FROM mentors WHERE id = ?', [courseRow.mentor_id])
+    ? await queryOne(db, 'SELECT id, slug, name, role, specialty, experience, bio, initials, avatar_color FROM mentors WHERE id = ?', [courseRow.mentor_id])
     : null;
-  const modCountRow = queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_modules WHERE course_id = ?', [courseRow.id]);
-  const lessonCountRow = queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_lessons WHERE course_id = ?', [courseRow.id]);
-  const asgCountRow = queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_assignments WHERE course_id = ?', [courseRow.id]);
+  const modCountRow = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_modules WHERE course_id = ?', [courseRow.id]);
+  const lessonCountRow = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_lessons WHERE course_id = ?', [courseRow.id]);
+  const asgCountRow = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM course_assignments WHERE course_id = ?', [courseRow.id]);
 
   let isEnrolled = false;
   let enrolledAt = null;
@@ -25,18 +25,18 @@ function buildCourseSummary(db, courseRow, userId) {
   const totalAssignments = Number(asgCountRow?.cnt || 0);
 
   if (userId) {
-    const enr = queryOne(db, 'SELECT * FROM enrollments WHERE user_id = ? AND course_id = ?', [userId, courseRow.id]);
+    const enr = await queryOne(db, 'SELECT * FROM enrollments WHERE user_id = ? AND course_id = ?', [userId, courseRow.id]);
     if (enr) {
       isEnrolled = true;
       enrolledAt = enr.enrolled_at;
     }
-    const doneRow = queryOne(
+    const doneRow = await queryOne(
       db,
       'SELECT COUNT(*) AS cnt FROM lesson_progress WHERE user_id = ? AND course_id = ? AND completed = 1',
       [userId, courseRow.id]
     );
     completedLessons = Number(doneRow?.cnt || 0);
-    const subRow = queryOne(
+    const subRow = await queryOne(
       db,
       'SELECT COUNT(*) AS cnt FROM assignment_submissions WHERE user_id = ? AND course_id = ?',
       [userId, courseRow.id]
@@ -82,8 +82,8 @@ router.get('/', optionalAuth, async (req, res) => {
   try {
     const db = await getDb();
     const userId = req.user ? req.user.id : null;
-    const rows = queryAll(db, 'SELECT * FROM courses ORDER BY sort_order ASC');
-    const courses = rows.map((row) => buildCourseSummary(db, row, userId));
+    const rows = await queryAll(db, 'SELECT * FROM courses ORDER BY sort_order ASC');
+    const courses = await Promise.all(rows.map((row) => buildCourseSummary(db, row, userId)));
     return res.json({ courses });
   } catch (err) {
     console.error('List courses error:', err);
@@ -96,13 +96,13 @@ router.get('/:slug', optionalAuth, async (req, res) => {
   try {
     const db = await getDb();
     const userId = req.user ? req.user.id : null;
-    const courseRow = queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
+    const courseRow = await queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
     if (!courseRow) {
       return res.status(404).json({ error: 'Course not found.' });
     }
 
-    const summary = buildCourseSummary(db, courseRow, userId);
-    const modulesRaw = queryAll(
+    const summary = await buildCourseSummary(db, courseRow, userId);
+    const modulesRaw = await queryAll(
       db,
       'SELECT * FROM course_modules WHERE course_id = ? ORDER BY sort_order ASC',
       [courseRow.id]
@@ -110,7 +110,7 @@ router.get('/:slug', optionalAuth, async (req, res) => {
 
     const progressMap = {};
     if (userId) {
-      const pRows = queryAll(
+      const pRows = await queryAll(
         db,
         'SELECT lesson_id, completed, completed_at FROM lesson_progress WHERE user_id = ? AND course_id = ?',
         [userId, courseRow.id]
@@ -118,12 +118,12 @@ router.get('/:slug', optionalAuth, async (req, res) => {
       pRows.forEach((p) => { progressMap[p.lesson_id] = { completed: Boolean(p.completed), completed_at: p.completed_at }; });
     }
 
-    const modules = modulesRaw.map((m) => {
-      const lessons = queryAll(
+    const modules = await Promise.all(modulesRaw.map(async (m) => {
+      const lessons = (await queryAll(
         db,
         'SELECT * FROM course_lessons WHERE module_id = ? ORDER BY sort_order ASC',
         [m.id]
-      ).map((l) => ({
+      )).map((l) => ({
         id: l.id,
         title: l.title,
         lesson_type: l.lesson_type,
@@ -139,11 +139,11 @@ router.get('/:slug', optionalAuth, async (req, res) => {
         description: m.description,
         lessons
       };
-    });
+    }));
 
     const submissionMap = {};
     if (userId) {
-      const sRows = queryAll(
+      const sRows = await queryAll(
         db,
         'SELECT * FROM assignment_submissions WHERE user_id = ? AND course_id = ?',
         [userId, courseRow.id]
@@ -151,11 +151,11 @@ router.get('/:slug', optionalAuth, async (req, res) => {
       sRows.forEach((s) => { submissionMap[s.assignment_id] = s; });
     }
 
-    const assignments = queryAll(
+    const assignments = (await queryAll(
       db,
       'SELECT * FROM course_assignments WHERE course_id = ? ORDER BY sort_order ASC',
       [courseRow.id]
-    ).map((a) => ({
+    )).map((a) => ({
       id: a.id,
       title: a.title,
       instructions: a.instructions,
@@ -191,19 +191,19 @@ router.get('/:slug', optionalAuth, async (req, res) => {
 router.post('/:slug/enroll', requireAuth, async (req, res) => {
   try {
     const db = await getDb();
-    const courseRow = queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
+    const courseRow = await queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
     if (!courseRow) {
       return res.status(404).json({ error: 'Course not found.' });
     }
 
-    const existing = queryOne(
+    const existing = await queryOne(
       db,
       'SELECT * FROM enrollments WHERE user_id = ? AND course_id = ?',
       [req.user.id, courseRow.id]
     );
 
     if (!existing) {
-      run(
+      await run(
         db,
         `INSERT INTO enrollments (user_id, course_id, status) VALUES (?, ?, 'active')`,
         [req.user.id, courseRow.id]
@@ -227,12 +227,12 @@ router.post('/:slug/enroll', requireAuth, async (req, res) => {
 router.get('/:slug/workspace', requireAuth, async (req, res) => {
   try {
     const db = await getDb();
-    const courseRow = queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
+    const courseRow = await queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
     if (!courseRow) {
       return res.status(404).json({ error: 'Course not found.' });
     }
 
-    const enr = queryOne(
+    const enr = await queryOne(
       db,
       'SELECT * FROM enrollments WHERE user_id = ? AND course_id = ?',
       [req.user.id, courseRow.id]
@@ -244,13 +244,13 @@ router.get('/:slug/workspace', requireAuth, async (req, res) => {
       });
     }
 
-    const summary = buildCourseSummary(db, courseRow, req.user.id);
-    const modulesRaw = queryAll(
+    const summary = await buildCourseSummary(db, courseRow, req.user.id);
+    const modulesRaw = await queryAll(
       db,
       'SELECT * FROM course_modules WHERE course_id = ? ORDER BY sort_order ASC',
       [courseRow.id]
     );
-    const pRows = queryAll(
+    const pRows = await queryAll(
       db,
       'SELECT lesson_id, completed, completed_at FROM lesson_progress WHERE user_id = ? AND course_id = ?',
       [req.user.id, courseRow.id]
@@ -258,15 +258,15 @@ router.get('/:slug/workspace', requireAuth, async (req, res) => {
     const pMap = {};
     pRows.forEach((p) => { pMap[p.lesson_id] = p; });
 
-    const modules = modulesRaw.map((m) => ({
+    const modules = await Promise.all(modulesRaw.map(async (m) => ({
       id: m.id,
       title: m.title,
       description: m.description,
-      lessons: queryAll(
+      lessons: (await queryAll(
         db,
         'SELECT * FROM course_lessons WHERE module_id = ? ORDER BY sort_order ASC',
         [m.id]
-      ).map((l) => ({
+      )).map((l) => ({
         id: l.id,
         title: l.title,
         lesson_type: l.lesson_type,
@@ -276,9 +276,9 @@ router.get('/:slug/workspace', requireAuth, async (req, res) => {
         completed: Boolean(pMap[l.id]?.completed),
         completed_at: pMap[l.id]?.completed_at || null
       }))
-    }));
+    })));
 
-    const sRows = queryAll(
+    const sRows = await queryAll(
       db,
       'SELECT * FROM assignment_submissions WHERE user_id = ? AND course_id = ?',
       [req.user.id, courseRow.id]
@@ -286,11 +286,11 @@ router.get('/:slug/workspace', requireAuth, async (req, res) => {
     const sMap = {};
     sRows.forEach((s) => { sMap[s.assignment_id] = s; });
 
-    const assignments = queryAll(
+    const assignments = (await queryAll(
       db,
       'SELECT * FROM course_assignments WHERE course_id = ? ORDER BY sort_order ASC',
       [courseRow.id]
-    ).map((a) => ({
+    )).map((a) => ({
       id: a.id,
       title: a.title,
       instructions: a.instructions,
@@ -326,10 +326,10 @@ router.get('/:slug/workspace', requireAuth, async (req, res) => {
 router.post('/:slug/lessons/:lessonId/toggle', requireAuth, async (req, res) => {
   try {
     const db = await getDb();
-    const courseRow = queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
+    const courseRow = await queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
     if (!courseRow) return res.status(404).json({ error: 'Course not found.' });
 
-    const enr = queryOne(
+    const enr = await queryOne(
       db,
       'SELECT id FROM enrollments WHERE user_id = ? AND course_id = ?',
       [req.user.id, courseRow.id]
@@ -339,43 +339,49 @@ router.post('/:slug/lessons/:lessonId/toggle', requireAuth, async (req, res) => 
     }
 
     const lessonId = Number(req.params.lessonId);
-    const lesson = queryOne(
+    const lesson = await queryOne(
       db,
       'SELECT * FROM course_lessons WHERE id = ? AND course_id = ?',
       [lessonId, courseRow.id]
     );
     if (!lesson) return res.status(404).json({ error: 'Lesson not found.' });
 
-    const existing = queryOne(
-      db,
-      'SELECT * FROM lesson_progress WHERE user_id = ? AND lesson_id = ?',
-      [req.user.id, lessonId]
-    );
-
-    const nextCompleted = typeof req.body.completed === 'boolean'
-      ? (req.body.completed ? 1 : 0)
-      : (existing && Number(existing.completed) === 1 ? 0 : 1);
-
-    if (existing) {
-      run(
-        db,
-        `UPDATE lesson_progress SET completed = ?, completed_at = datetime('now') WHERE id = ?`,
-        [nextCompleted, existing.id]
+    const { nextCompleted, summary } = await withTransaction(async (txDb) => {
+      const existing = await queryOne(
+        txDb,
+        'SELECT * FROM lesson_progress WHERE user_id = ? AND lesson_id = ?',
+        [req.user.id, lessonId]
       );
-    } else {
-      run(
-        db,
-        `INSERT INTO lesson_progress (user_id, course_id, lesson_id, completed) VALUES (?, ?, ?, ?)`,
-        [req.user.id, courseRow.id, lessonId, nextCompleted]
-      );
-    }
 
-    const summary = buildCourseSummary(db, courseRow, req.user.id);
-    if (summary.enrollment.progress_percent === 100) {
-      run(db, `UPDATE enrollments SET status = 'completed' WHERE id = ?`, [enr.id]);
-    } else {
-      run(db, `UPDATE enrollments SET status = 'active' WHERE id = ?`, [enr.id]);
-    }
+      const next = typeof req.body.completed === 'boolean'
+        ? (req.body.completed ? 1 : 0)
+        : (existing && Number(existing.completed) === 1 ? 0 : 1);
+
+      if (existing) {
+        await run(
+          txDb,
+          `UPDATE lesson_progress SET completed = ?, completed_at = ? WHERE id = ?`,
+          [next, nowUtcString(), existing.id],
+          false
+        );
+      } else {
+        await run(
+          txDb,
+          `INSERT INTO lesson_progress (user_id, course_id, lesson_id, completed) VALUES (?, ?, ?, ?)`,
+          [req.user.id, courseRow.id, lessonId, next],
+          false
+        );
+      }
+
+      const sum = await buildCourseSummary(txDb, courseRow, req.user.id);
+      if (sum.enrollment.progress_percent === 100) {
+        await run(txDb, `UPDATE enrollments SET status = 'completed' WHERE id = ?`, [enr.id], false);
+      } else {
+        await run(txDb, `UPDATE enrollments SET status = 'active' WHERE id = ?`, [enr.id], false);
+      }
+
+      return { nextCompleted: next, summary: sum };
+    });
 
     return res.json({
       lesson_id: lessonId,
@@ -392,10 +398,10 @@ router.post('/:slug/lessons/:lessonId/toggle', requireAuth, async (req, res) => 
 router.post('/:slug/assignments/:assignmentId/submit', requireAuth, async (req, res) => {
   try {
     const db = await getDb();
-    const courseRow = queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
+    const courseRow = await queryOne(db, 'SELECT * FROM courses WHERE slug = ?', [req.params.slug]);
     if (!courseRow) return res.status(404).json({ error: 'Course not found.' });
 
-    const enr = queryOne(
+    const enr = await queryOne(
       db,
       'SELECT id FROM enrollments WHERE user_id = ? AND course_id = ?',
       [req.user.id, courseRow.id]
@@ -405,7 +411,7 @@ router.post('/:slug/assignments/:assignmentId/submit', requireAuth, async (req, 
     }
 
     const assignmentId = Number(req.params.assignmentId);
-    const assignment = queryOne(
+    const assignment = await queryOne(
       db,
       'SELECT * FROM course_assignments WHERE id = ? AND course_id = ?',
       [assignmentId, courseRow.id]
@@ -418,7 +424,7 @@ router.post('/:slug/assignments/:assignmentId/submit', requireAuth, async (req, 
       return res.status(400).json({ error: 'Please enter at least 15 characters for your assignment submission.' });
     }
 
-    const existing = queryOne(
+    const existing = await queryOne(
       db,
       'SELECT * FROM assignment_submissions WHERE user_id = ? AND assignment_id = ?',
       [req.user.id, assignmentId]
@@ -426,15 +432,15 @@ router.post('/:slug/assignments/:assignmentId/submit', requireAuth, async (req, 
 
     const feedback = 'Submitted successfully! Your mentor will review structure, grammar, and task response.';
     if (existing) {
-      run(
+      await run(
         db,
         `UPDATE assignment_submissions
-         SET submission_text = ?, resource_link = ?, status = 'submitted', feedback = ?, submitted_at = datetime('now')
+         SET submission_text = ?, resource_link = ?, status = 'submitted', feedback = ?, submitted_at = ?
          WHERE id = ?`,
-        [submissionText, resourceLink, feedback, existing.id]
+        [submissionText, resourceLink, feedback, nowUtcString(), existing.id]
       );
     } else {
-      run(
+      await run(
         db,
         `INSERT INTO assignment_submissions (user_id, course_id, assignment_id, submission_text, resource_link, status, feedback)
          VALUES (?, ?, ?, ?, ?, 'submitted', ?)`,
@@ -442,7 +448,7 @@ router.post('/:slug/assignments/:assignmentId/submit', requireAuth, async (req, 
       );
     }
 
-    const saved = queryOne(
+    const saved = await queryOne(
       db,
       'SELECT * FROM assignment_submissions WHERE user_id = ? AND assignment_id = ?',
       [req.user.id, assignmentId]

@@ -159,10 +159,10 @@ function buildObjectivePerformance(questions, answersMap) {
 router.get('/', optionalAuth, async (req, res) => {
   try {
     const db = await getDb();
-    const tests = queryAll(db, 'SELECT * FROM mock_tests ORDER BY sort_order ASC');
+    const tests = await queryAll(db, 'SELECT * FROM mock_tests ORDER BY sort_order ASC');
     const userAttempts = {};
     if (req.user) {
-      const rows = queryAll(
+      const rows = await queryAll(
         db,
         `SELECT test_type, COUNT(*) AS attempts, MAX(estimated_band) AS best_band
          FROM mock_test_attempts WHERE user_id = ? GROUP BY test_type`,
@@ -200,7 +200,7 @@ router.get('/', optionalAuth, async (req, res) => {
 router.get('/attempts', requireAuth, async (req, res) => {
   try {
     const db = await getDb();
-    const rows = queryAll(
+    const rows = await queryAll(
       db,
       `SELECT a.*, m.title AS test_title, m.subtitle AS test_subtitle
        FROM mock_test_attempts a
@@ -235,7 +235,7 @@ router.get('/attempts', requireAuth, async (req, res) => {
 router.get('/attempts/:id', requireAuth, async (req, res) => {
   try {
     const db = await getDb();
-    const row = queryOne(
+    const row = await queryOne(
       db,
       `SELECT a.*, m.title AS test_title, m.subtitle AS test_subtitle
        FROM mock_test_attempts a
@@ -272,15 +272,15 @@ router.get('/:type/start', requireAuth, async (req, res) => {
   try {
     const testType = String(req.params.type || '').toLowerCase();
     const db = await getDb();
-    const test = queryOne(db, 'SELECT * FROM mock_tests WHERE test_type = ?', [testType]);
+    const test = await queryOne(db, 'SELECT * FROM mock_tests WHERE test_type = ?', [testType]);
     if (!test) return res.status(404).json({ error: 'Mock test type not found.' });
 
-    const questions = queryAll(
+    const questions = (await queryAll(
       db,
       `SELECT id, section_label, prompt, options_json, skill_tag, sort_order
        FROM mock_test_questions WHERE mock_test_id = ? ORDER BY sort_order ASC`,
       [test.id]
-    ).map((q) => ({
+    )).map((q) => ({
       id: q.id,
       section_label: q.section_label,
       prompt: q.prompt,
@@ -315,7 +315,7 @@ router.post('/:type/submit', requireAuth, async (req, res) => {
   try {
     const testType = String(req.params.type || '').toLowerCase();
     const db = await getDb();
-    const test = queryOne(db, 'SELECT * FROM mock_tests WHERE test_type = ?', [testType]);
+    const test = await queryOne(db, 'SELECT * FROM mock_tests WHERE test_type = ?', [testType]);
     if (!test) return res.status(404).json({ error: 'Mock test type not found.' });
 
     const durationSeconds = Math.max(0, Number(req.body.duration_seconds || 0));
@@ -335,7 +335,7 @@ router.post('/:type/submit', requireAuth, async (req, res) => {
     } else {
       const answersMap = req.body.answers && typeof req.body.answers === 'object' ? req.body.answers : {};
       answersJson = JSON.stringify(answersMap);
-      const questions = queryAll(
+      const questions = await queryAll(
         db,
         'SELECT * FROM mock_test_questions WHERE mock_test_id = ? ORDER BY sort_order ASC',
         [test.id]
@@ -343,7 +343,7 @@ router.post('/:type/submit', requireAuth, async (req, res) => {
       scored = buildObjectivePerformance(questions, answersMap);
     }
 
-    const insertRes = run(
+    const insertRes = await run(
       db,
       `INSERT INTO mock_test_attempts
         (user_id, mock_test_id, test_type, answers_json, writing_response, raw_score, max_score, percentage, estimated_band, performance_json, duration_seconds)
@@ -363,7 +363,7 @@ router.post('/:type/submit', requireAuth, async (req, res) => {
       ]
     );
 
-    const saved = queryOne(db, 'SELECT * FROM mock_test_attempts WHERE id = ?', [insertRes.lastInsertRowid]);
+    const saved = await queryOne(db, 'SELECT * FROM mock_test_attempts WHERE id = ?', [insertRes.lastInsertRowid]);
     return res.status(201).json({
       message: 'Result scored & saved to your Student Dashboard!',
       result: {

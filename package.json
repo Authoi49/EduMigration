@@ -9,6 +9,7 @@
     "dev": "tsx server.ts",
     "build": "tsc --noEmit && node --check js/api-client.js",
     "build:css": "tailwindcss -i ./css/tailwind.input.css -o ./css/tailwind.css --minify",
+    "create-admin": "node server/createAdmin.js",
     "seed": "tsx src/db/seed.ts"
   },
   "engines": {
@@ -30,6 +31,7 @@
     "firebase": "^13.5.1",
     "firebase-admin": "^14.7.0",
     "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.27.0",
     "pg": "^8.23.1",
     "sql.js": "^1.12.0",
     "tsx": "^4.23.16",

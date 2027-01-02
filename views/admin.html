@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMigration — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="bg-ice text-ink min-h-screen antialiased">
+
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="admin-login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-coolborder shadow-cool-lg w-full max-w-md overflow-hidden">
+      <div class="px-6 py-5 bg-cobalt-950 text-white flex items-center justify-between">
+        <div>
+          <p class="font-display text-[11px] font-bold uppercase tracking-widest text-azure-400">Restricted Access</p>
+          <h1 class="font-display font-extrabold text-xl">EduMigration Admin</h1>
+        </div>
+        <a href="/" class="text-xs font-bold text-slate-300 hover:text-white">&larr; Public Site</a>
+      </div>
+      <form id="admin-login-form" class="p-6 space-y-4">
+        <div id="admin-login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+        <div>
+          <label for="admin-email" class="block text-xs font-bold text-cobalt-950 mb-1.5">Admin Email</label>
+          <input id="admin-email" type="email" required autocomplete="email" placeholder="admin@edumigration.com" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="admin-password" class="block text-xs font-bold text-cobalt-950 mb-1.5">Password</label>
+          <input id="admin-password" type="password" required autocomplete="current-password" placeholder="Enter password" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3.5 py-2.5 text-sm focus:bg-white focus:border-azure-500 focus:outline-none" />
+        </div>
+        <button type="submit" id="admin-login-btn" class="btn-azure w-full py-3 rounded-xl font-display font-bold text-sm">Sign In to Admin Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN APP SHELL -->
+  <div id="admin-app" class="hidden min-h-screen flex flex-col">
+    <header class="bg-cobalt-950 text-white border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="font-display font-extrabold text-lg">Edu<span class="text-azure-400">Migration</span></span>
+          <span class="px-2.5 py-0.5 rounded-full bg-azure-500/20 text-azure-200 text-[11px] font-bold">Admin Panel</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="admin-user-label" class="hidden sm:inline text-xs text-slate-300 font-semibold"></span>
+          <a href="/" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-colors">View Site</a>
+          <button type="button" onclick="adminLogout()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold transition-colors">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2">
+        <button type="button" data-admin-tab="overview" onclick="switchAdminTab('overview')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-azure-500 text-white">Overview</button>
+        <button type="button" data-admin-tab="appointments" onclick="switchAdminTab('appointments')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Appointments</button>
+        <button type="button" data-admin-tab="resets" onclick="switchAdminTab('resets')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Password Resets</button>
+        <button type="button" data-admin-tab="students" onclick="switchAdminTab('students')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-white text-cobalt-900 border border-coolborder">Students &amp; Enrollments</button>
+      </nav>
+
+      <!-- One-time Temporary Password Banner -->
+      <div id="temp-pass-banner" class="hidden p-4 rounded-2xl bg-emeraldbrand-50 border border-emeraldbrand-500/30 text-cobalt-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1 text-xs sm:text-sm">
+          <p class="font-display font-bold text-emeraldbrand-600">Temporary Password Generated (Shown Once)</p>
+          <p id="temp-pass-details"></p>
+        </div>
+        <button type="button" onclick="document.getElementById('temp-pass-banner').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-white border border-coolborder text-xs font-bold shrink-0">Dismiss</button>
+      </div>
+
+      <!-- Tab Content Mount -->
+      <div id="admin-content"></div>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
