@@ -18,29 +18,10 @@
         'CD Mock Test', 'Lab Facilities', 'Zero Hidden Fees',
         'Offer Letter Fast-Track', 'SOP Support'
       ],
-      ieltsSuccessList: [
-        { initials: 'TO', name: 'Tasnim Tabassum Oishi', band: '8.5', track: 'IELTS Academic · 2026', course: 'IELTS Premium', badge: 'CD Mock Test Series', quote: 'I received international-standard mock test mentoring at EduMigration.', img: 'https://placehold.co/240x160/0F3D75/FFFFFF?text=IELTS+Reel' },
-        { initials: 'SH', name: 'Sabbir Hossain', band: '7.5', track: 'IELTS Academic · 2026', course: 'Spoken & Grammar · Fast Track', badge: 'Spoken & Grammar · Fast Track', quote: 'I used to hesitate speaking English, but 1-to-1 speaking practice gave me real confidence.', img: 'https://placehold.co/240x160/0D9488/FFFFFF?text=IELTS+Reel' },
-        { initials: 'NN', name: 'Nusrat Nipa', band: '7.5', track: 'IELTS Academic · 2026', course: 'Advanced Writing', badge: 'Writing Task 1 & 2', quote: 'Focused feedback on Writing Task 1 & 2 helped me achieve my target score in weeks.', img: 'https://placehold.co/240x160/0B2D59/FFFFFF?text=IELTS+Reel' },
-        { initials: 'JF', name: 'Jannatul Ferdous', band: '7.0', track: 'IELTS Academic · 2026', course: 'Full CD Mock Test Series', badge: 'Full CD Mock Test Series', quote: 'Taking 10 full mock tests before exam day completely removed my nervousness.', img: 'https://placehold.co/240x160/0A70D6/FFFFFF?text=IELTS+Reel' }
-      ],
-      visaSuccessList: [
-        { initials: 'AR', name: 'Arisha Hossain Rakhi', country: 'UK', uni: 'University of Greenwich', degree: 'BBA (Hons)', year: '2026', badge: 'Fast-Track Offer · Scholarship', quote: 'From documentation to visa approval, EduMigration stood beside me at every single step.', img: 'https://placehold.co/260x170/0B4782/FFFFFF?text=EduMigration' },
-        { initials: 'NM', name: 'Nusrat Jahan Mim', country: 'South Korea', uni: 'Korea University', degree: 'Bachelor of Business Administration', year: '2026', badge: 'Global Korea Partner', quote: 'No hidden costs and timely updates at every step — thanks to the EduMigration team!', img: 'https://placehold.co/260x170/0F3D75/FFFFFF?text=Korea+Uni' },
-        { initials: 'AC', name: 'Anoy Chowdhury', country: 'Malaysia', uni: 'Asia Pacific University of Technology & Innovation (APU)', degree: 'BSc Software Engineering', year: '2026', badge: '25% Merit Scholarship', quote: 'Received my offer letter in just 12 days along with a fast-track student visa.', img: 'https://placehold.co/260x170/0A70D6/FFFFFF?text=APU+Campus' },
-        { initials: 'TA', name: 'Tahsan Ahmed', country: 'Canada', uni: 'Algoma University', degree: 'BSc Computer Science', year: '2026', badge: 'SOP Support · Merit Bursary', quote: 'Everything from my scholarship application to pre-departure planning was seamless.', img: 'https://placehold.co/260x170/059669/FFFFFF?text=Canada+Visa' }
-      ],
-      mentors: [
-        { name: 'Senior IELTS Instructor', role: 'IELTS & Spoken English Lead', bio: 'Specializes in Academic Writing, Speaking fluency, and CD Mock Test evaluation.' },
-        { name: 'Head of Global Admissions', role: 'International Admission Advisor', bio: 'Guides students through university shortlisting, SOP support, and scholarship applications.' },
-        { name: 'Visa Compliance Specialist', role: 'Student Visa & Pre-Departure', bio: 'Handles transparent documentation, fast-track offer letters, and airport pickup planning.' }
-      ],
-      studentReviews: [
-        { name: 'Asia Pacific University of Technology & Innovation (APU)', desc: 'Student experience & visa approval journey.', url: 'https://youtu.be/2tlXQHKGmJc' },
-        { name: 'MAHSA University', desc: 'Quick look at campus life and student admission.', url: 'https://youtube.com/shorts/-XrkEkT-h4E' },
-        { name: 'SEGi University', desc: 'Admission and offer letter process overview.', url: 'https://youtu.be/bWNLv-GflX8' },
-        { name: 'University of Cyberjaya', desc: 'Student review and arrival story.', url: 'https://youtu.be/baA6IAFOXYw' }
-      ],
+      ieltsSuccessList: [],
+      visaSuccessList: [],
+      mentors: [],
+      studentReviews: [],
       universities: [],
       universityProfiles: {
         'University of Greenwich': {

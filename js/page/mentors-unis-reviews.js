@@ -52,18 +52,83 @@
     function renderMentors() {
       const grid = document.getElementById('mentors-grid');
       if (!grid) return;
-      grid.innerHTML = EDU_DATA.mentors.map((m, idx) => `
-        <div class="motion-reveal spotlight-card mentor-card bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm" style="--reveal-delay: ${idx * 120}ms;">
-          <div class="mentor-avatar w-12 h-12 rounded-2xl bg-azure-50 text-azure-600 font-display font-extrabold text-lg flex items-center justify-center mb-4 overflow-hidden" style="--float-delay: ${idx * 0.65}s;">
-            ${m.image_url ? `<img src="${escapeUniAttr(m.image_url)}" alt="${escapeUniAttr(m.name)}" class="w-full h-full object-cover" loading="lazy" />` : escapeUniAttr(m.name[0] || 'M')}
+      const list = EDU_DATA.mentors || [];
+      grid.innerHTML = list.map((m, idx) => `
+        <button type="button" onclick="openMentorPopup(${idx})" class="motion-reveal spotlight-card mentor-card text-left bg-white rounded-3xl border border-coolborder p-4 shadow-cool-sm flex flex-col justify-start" style="--reveal-delay: ${idx * 120}ms;">
+          <div class="w-full aspect-[4/5] rounded-2xl bg-azure-50 text-azure-600 font-display font-extrabold text-6xl flex items-center justify-center mb-4 overflow-hidden">
+            ${m.image_url ? `<img src="${escapeUniAttr(m.image_url)}" alt="${escapeUniAttr(m.name)}" class="w-full h-full object-cover object-top" loading="lazy" />` : escapeUniAttr((m.name || 'M')[0])}
           </div>
-          <h3 class="font-display font-bold text-lg text-cobalt-950">${m.name}</h3>
-          <p class="text-xs font-semibold text-azure-600 mt-0.5">${m.role}</p>
-          <p class="text-xs sm:text-sm text-slatecopy mt-3 leading-relaxed">${m.bio}</p>
-        </div>
+          <h3 class="font-display font-bold text-lg text-cobalt-950">${escapeUniAttr(m.name)}</h3>
+          <p class="text-xs font-semibold text-azure-600 mt-0.5">${escapeUniAttr(m.role)}</p>
+        </button>
       `).join('');
       wireSpotlightCards(grid);
       requestAnimationFrame(() => observeMotionItems(grid));
+    }
+
+    // Shared popup: full, uncropped photo plus optional text.
+    function openDetailPopup(image, title, lines) {
+      closeDetailPopup();
+      const box = document.createElement('div');
+      box.id = 'detail-popup';
+      box.className = 'fixed inset-0 z-[100] bg-cobalt-950/85 flex items-center justify-center p-4';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.innerHTML = `
+        <div class="relative bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4">
+          <button type="button" aria-label="Close" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-cobalt-950 text-white text-xl leading-none">&times;</button>
+          ${image ? `<img src="${escapeUniAttr(image)}" alt="${escapeUniAttr(title)}" class="w-full max-h-[65vh] object-contain rounded-2xl bg-ice" />` : ''}
+          <h3 class="font-display font-bold text-xl text-cobalt-950 mt-3 pr-10">${escapeUniAttr(title)}</h3>
+          ${lines.filter(Boolean).map((t) => `<p class="text-sm text-slatecopy mt-1 leading-relaxed">${escapeUniAttr(t)}</p>`).join('')}
+        </div>`;
+      box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('button')) closeDetailPopup(); });
+      document.body.appendChild(box);
+      box.querySelector('button').focus();
+    }
+    function closeDetailPopup() { document.getElementById('detail-popup')?.remove(); }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetailPopup(); });
+
+    function openMentorPopup(idx) {
+      const m = EDU_DATA.mentors[idx];
+      if (m) openDetailPopup(m.image_url, m.name, [m.role, m.specialty, m.experience, m.bio]);
+    }
+
+    function openStoryPhoto(type, idx) {
+      const x = (type === 'ielts' ? EDU_DATA.ieltsSuccessList : EDU_DATA.visaSuccessList)[idx];
+      if (x) openDetailPopup(x.img, x.name, []);
+    }
+
+    function openStoryVideo(type, idx) {
+      const x = (type === 'ielts' ? EDU_DATA.ieltsSuccessList : EDU_DATA.visaSuccessList)[idx];
+      if (x) openVideoModal(x.name, x.video_url);
+    }
+
+    function storyThumb(item, type, i, active) {
+      if (!item.img || item.img.includes('placehold.co')) return '';
+      const open = active ? `event.stopPropagation(); openStoryPhoto('${type}', ${i})` : '';
+      return `<button type="button" ${open ? `onclick="${open}"` : ''} class="w-28 h-32 rounded-xl overflow-hidden border border-coolborder shrink-0 bg-cobalt-950" aria-label="View photo">
+        <img src="${escapeUniAttr(item.img)}" alt="${escapeUniAttr(item.name)}" class="w-full h-full object-cover object-top" loading="lazy" />
+      </button>`;
+    }
+
+    function storyButton(item, type, i) {
+      if (!item.video_url) return '';
+      return `<button type="button" onclick="event.stopPropagation(); openStoryVideo('${type}', ${i})" class="px-3.5 py-1.5 rounded-full bg-cobalt-950 hover:bg-tealbrand text-white font-display font-bold text-[11px] inline-flex items-center gap-1 shrink-0 transition-colors">
+        <span>&#9654;</span> ${type === 'ielts' ? 'IELTS Story' : 'Visa Story'}
+      </button>`;
+    }
+
+    // Hide a home section and every link to it when it has nothing to show.
+    function syncEmptySections() {
+      const map = { 'ielts-success': 'ieltsSuccessList', success: 'visaSuccessList', mentors: 'mentors', 'student-reviews': 'studentReviews' };
+      Object.entries(map).forEach(([id, key]) => {
+        const empty = !(EDU_DATA[key] || []).length;
+        const section = document.getElementById(id);
+        if (section) section.style.display = empty ? 'none' : '';
+        document.querySelectorAll(`[onclick*="'${id}'"]`).forEach((el) => {
+          (el.closest('li') || el).style.display = empty ? 'none' : '';
+        });
+      });
     }
 
     let featuredUniCountry = 'All';
@@ -175,10 +240,10 @@
               <span>Video Review</span>
             </span>
             ${r.image_url ? `<img src="${escapeUniAttr(r.image_url)}" alt="${escapeUniAttr(r.name)}" class="w-full h-32 object-cover rounded-2xl border border-coolborder mt-3" loading="lazy" />` : ''}
-            <h3 class="font-display font-bold text-base text-cobalt-950 mt-2.5">${r.name}</h3>
-            <p class="text-xs text-slatecopy mt-1 leading-relaxed">${r.desc}</p>
+            <h3 class="font-display font-bold text-base text-cobalt-950 mt-2.5">${escapeUniAttr(r.name)}</h3>
+            <p class="text-xs text-slatecopy mt-1 leading-relaxed">${escapeUniAttr(r.desc)}</p>
           </div>
-          <button type="button" onclick="openVideoModal('${r.name.replace(/'/g, "\\'")}', '${r.url}')" class="review-watch-btn w-full py-2.5 rounded-xl bg-cobalt-950 text-white font-display font-bold text-xs inline-flex items-center justify-center gap-2">
+          <button type="button" onclick="openVideoModal(EDU_DATA.studentReviews[${idx}].name, EDU_DATA.studentReviews[${idx}].url)" class="review-watch-btn w-full py-2.5 rounded-xl bg-cobalt-950 text-white font-display font-bold text-xs inline-flex items-center justify-center gap-2">
             <span class="review-play-icon" aria-hidden="true">&#9654;</span>
             <span>Watch Video</span>
           </button>

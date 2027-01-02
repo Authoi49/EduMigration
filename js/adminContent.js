@@ -32,6 +32,7 @@
             <input id="is-course" placeholder="Course (e.g. IELTS Premium)" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
             <input id="is-track" placeholder="Track (e.g. IELTS Academic · 2026)" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
             <input id="is-badge" placeholder="Badge (e.g. CD Mock Test Series)" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
+            <input id="is-video" placeholder="YouTube link (optional)" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
             <input id="is-file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="text-xs self-center file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-azure-50 file:text-azure-600 file:font-bold" />
             <textarea id="is-quote" rows="2" placeholder="Student Quote" class="sm:col-span-3 rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm"></textarea>
             <div class="sm:col-span-3"><button type="submit" class="btn-azure px-5 py-2.5 rounded-xl text-xs font-bold">Add IELTS Story</button></div>
@@ -54,7 +55,8 @@
                 <button type="button" ${idx === ielts.length - 1 ? 'disabled' : ''} onclick="moveContentItem('/ielts-stories', 'ielts-stories/reorder', ${s.id}, 1)" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold disabled:opacity-40">↓</button>
                 <label class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold cursor-pointer">Image<input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="replaceEntityImage('/ielts-stories/${s.id}', 'img_url', 'story', this.files[0])" /></label>
                 <button type="button" onclick="toggleEntityVisible('/ielts-stories/${s.id}', ${!s.is_visible})" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold">${s.is_visible ? 'Hide' : 'Show'}</button>
-                <button type="button" onclick="deleteEntity('/ielts-stories/${s.id}', '${escapeHtml(s.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
+                <button type="button" onclick="editEntity('ielts-stories', ${s.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/ielts-stories/${s.id}', '${jsText(s.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
               </div>
             </div>
           `).join('')}
@@ -68,6 +70,7 @@
             <input id="vs-uni" required placeholder="University *" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
             <input id="vs-degree" placeholder="Degree (e.g. BBA Hons)" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
             <input id="vs-badge" placeholder="Badge (e.g. Fast-Track Offer)" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
+            <input id="vs-video" placeholder="YouTube link (optional)" class="rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />
             <input id="vs-file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="text-xs self-center file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-azure-50 file:text-azure-600 file:font-bold" />
             <textarea id="vs-quote" rows="2" placeholder="Student Quote" class="sm:col-span-3 rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm"></textarea>
             <div class="sm:col-span-3"><button type="submit" class="btn-azure px-5 py-2.5 rounded-xl text-xs font-bold">Add Visa Story</button></div>
@@ -90,7 +93,8 @@
                 <button type="button" ${idx === visa.length - 1 ? 'disabled' : ''} onclick="moveContentItem('/visa-stories', 'visa-stories/reorder', ${s.id}, 1)" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold disabled:opacity-40">↓</button>
                 <label class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold cursor-pointer">Image<input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="replaceEntityImage('/visa-stories/${s.id}', 'img_url', 'story', this.files[0])" /></label>
                 <button type="button" onclick="toggleEntityVisible('/visa-stories/${s.id}', ${!s.is_visible})" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold">${s.is_visible ? 'Hide' : 'Show'}</button>
-                <button type="button" onclick="deleteEntity('/visa-stories/${s.id}', '${escapeHtml(s.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
+                <button type="button" onclick="editEntity('visa-stories', ${s.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/visa-stories/${s.id}', '${jsText(s.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
               </div>
             </div>
           `).join('')}
@@ -136,7 +140,8 @@
                 <button type="button" ${idx === mentors.length - 1 ? 'disabled' : ''} onclick="moveContentItem('/mentors', 'mentors/reorder', ${m.id}, 1)" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold disabled:opacity-40">↓</button>
                 <label class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold cursor-pointer">Photo<input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="replaceEntityImage('/mentors/${m.id}', 'image_url', 'mentor', this.files[0])" /></label>
                 <button type="button" onclick="toggleEntityVisible('/mentors/${m.id}', ${!m.is_visible})" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold">${m.is_visible ? 'Hide' : 'Show'}</button>
-                <button type="button" onclick="deleteEntity('/mentors/${m.id}', '${escapeHtml(m.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
+                <button type="button" onclick="editEntity('mentors', ${m.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/mentors/${m.id}', '${jsText(m.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
               </div>
             </div>
           `).join('')}
@@ -169,7 +174,8 @@
                 <button type="button" ${idx === reviews.length - 1 ? 'disabled' : ''} onclick="moveContentItem('/reviews', 'reviews/reorder', ${r.id}, 1)" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold disabled:opacity-40">↓</button>
                 <label class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold cursor-pointer">Thumb<input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="replaceEntityImage('/reviews/${r.id}', 'image_url', 'review', this.files[0])" /></label>
                 <button type="button" onclick="toggleEntityVisible('/reviews/${r.id}', ${!r.is_visible})" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold">${r.is_visible ? 'Hide' : 'Show'}</button>
-                <button type="button" onclick="deleteEntity('/reviews/${r.id}', '${escapeHtml(r.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
+                <button type="button" onclick="editEntity('reviews', ${r.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/reviews/${r.id}', '${jsText(r.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
               </div>
             </div>
           `).join('')}
@@ -217,7 +223,8 @@
                 <button type="button" ${idx === unis.length - 1 ? 'disabled' : ''} onclick="moveContentItem('/universities', 'universities/reorder', ${u.id}, 1)" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold disabled:opacity-40">↓</button>
                 <label class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold cursor-pointer">Photo<input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="replaceEntityImage('/universities/${u.id}', 'image_url', 'university', this.files[0])" /></label>
                 <button type="button" onclick="toggleEntityVisible('/universities/${u.id}', ${!u.is_visible})" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold">${u.is_visible ? 'Hide' : 'Show'}</button>
-                <button type="button" onclick="deleteEntity('/universities/${u.id}', '${escapeHtml(u.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
+                <button type="button" onclick="editEntity('universities', ${u.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/universities/${u.id}', '${jsText(u.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
               </div>
             </div>
           `).join('')}
@@ -242,7 +249,8 @@
                 <button type="button" ${idx === 0 ? 'disabled' : ''} onclick="moveContentItem('/countries', 'countries/reorder', ${c.id}, -1)" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold disabled:opacity-40">↑</button>
                 <button type="button" ${idx === countries.length - 1 ? 'disabled' : ''} onclick="moveContentItem('/countries', 'countries/reorder', ${c.id}, 1)" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold disabled:opacity-40">↓</button>
                 <button type="button" onclick="toggleEntityVisible('/countries/${c.id}', ${!c.is_visible})" class="px-2.5 py-1 rounded-lg bg-white border border-coolborder text-xs font-bold">${c.is_visible ? 'Hide' : 'Show'}</button>
-                <button type="button" onclick="deleteEntity('/countries/${c.id}', '${escapeHtml(c.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
+                <button type="button" onclick="editEntity('countries', ${c.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/countries/${c.id}', '${jsText(c.name)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
               </div>
             </div>
           `).join('')}
@@ -287,7 +295,8 @@
                 <button type="button" ${idx === courses.length - 1 ? 'disabled' : ''} onclick="moveContentItem('/courses', 'courses/reorder', ${c.id}, 1)" class="px-2.5 py-1 rounded-lg bg-ice border border-coolborder text-xs font-bold disabled:opacity-40">↓</button>
                 <label class="px-2.5 py-1 rounded-lg bg-ice border border-coolborder text-xs font-bold cursor-pointer">Image<input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="replaceEntityImage('/courses/${c.id}', 'image_url', 'course', this.files[0])" /></label>
                 <button type="button" onclick="toggleEntityVisible('/courses/${c.id}', ${!c.is_visible})" class="px-2.5 py-1 rounded-lg bg-ice border border-coolborder text-xs font-bold">${c.is_visible ? 'Hide' : 'Show'}</button>
-                <button type="button" onclick="deleteEntity('/courses/${c.id}', '${escapeHtml(c.title)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete Course</button>
+                <button type="button" onclick="editEntity('courses', ${c.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/courses/${c.id}', '${jsText(c.title)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete Course</button>
               </div>
             </div>
 
@@ -303,13 +312,15 @@
                 <div class="rounded-xl border border-coolborder bg-ice/50 p-3 space-y-2">
                   <div class="flex items-center justify-between gap-2">
                     <p class="font-bold text-xs sm:text-sm text-cobalt-950">${escapeHtml(m.title)}</p>
-                    <button type="button" onclick="deleteEntity('/modules/${m.id}', 'module ${escapeHtml(m.title)}')" class="text-[11px] font-bold text-rose-600">Delete Module</button>
+                    <button type="button" onclick="editEntity('modules', ${m.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/modules/${m.id}', 'module ${jsText(m.title)}')" class="text-[11px] font-bold text-rose-600">Delete Module</button>
                   </div>
                   <ul class="space-y-1 text-xs">
                     ${(m.lessons || []).map((l) => `
                       <li class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1.5 border border-coolborder">
                         <span>${escapeHtml(l.title)} <span class="text-slatecopy">(${escapeHtml(l.lesson_type)}, ${l.duration_min}m)</span></span>
-                        <button type="button" onclick="deleteEntity('/lessons/${l.id}', 'lesson ${escapeHtml(l.title)}')" class="text-rose-600 font-bold">Delete</button>
+                        <button type="button" onclick="editEntity('lessons', ${l.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/lessons/${l.id}', 'lesson ${jsText(l.title)}')" class="text-rose-600 font-bold">Delete</button>
                       </li>
                     `).join('')}
                   </ul>
@@ -334,7 +345,8 @@
               ${(c.assignments || []).map((a) => `
                 <div class="flex items-center justify-between gap-2 text-xs bg-ice/60 rounded-lg px-3 py-1.5 border border-coolborder">
                   <span><strong>${escapeHtml(a.title)}</strong> — ${escapeHtml(a.instructions)}</span>
-                  <button type="button" onclick="deleteEntity('/assignments/${a.id}', 'assignment ${escapeHtml(a.title)}')" class="text-rose-600 font-bold shrink-0">Delete</button>
+                  <button type="button" onclick="editEntity('assignments', ${a.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/assignments/${a.id}', 'assignment ${jsText(a.title)}')" class="text-rose-600 font-bold shrink-0">Delete</button>
                 </div>
               `).join('')}
             </div>
@@ -358,7 +370,8 @@
                 <h3 class="font-display font-bold text-base sm:text-lg text-cobalt-950">${escapeHtml(t.title)} (${escapeHtml(t.test_type)}) ${!t.is_visible ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">Hidden</span>' : ''}</h3>
                 <p class="text-xs text-slatecopy">${t.duration_minutes} mins &bull; ${(t.questions || []).length} questions</p>
               </div>
-              <button type="button" onclick="toggleEntityVisible('/mock-tests/${t.id}', ${!t.is_visible})" class="px-3 py-1.5 rounded-xl bg-ice border border-coolborder text-xs font-bold self-start">${t.is_visible ? 'Hide Test' : 'Show Test'}</button>
+              <button type="button" onclick="editEntity('mock-tests', ${t.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="toggleEntityVisible('/mock-tests/${t.id}', ${!t.is_visible})" class="px-3 py-1.5 rounded-xl bg-ice border border-coolborder text-xs font-bold self-start">${t.is_visible ? 'Hide Test' : 'Show Test'}</button>
             </div>
             ${t.test_type !== 'writing' ? `
               <div class="space-y-2">
@@ -368,7 +381,8 @@
                       <p class="font-bold text-cobalt-950">${qIdx + 1}. ${escapeHtml(q.prompt)}</p>
                       <p class="text-slatecopy mt-0.5">Options: ${escapeHtml((q.options || []).join(' | '))} &bull; <strong>Answer:</strong> ${escapeHtml(q.correct_answer)}</p>
                     </div>
-                    <button type="button" onclick="deleteEntity('/mock-questions/${q.id}', 'this question')" class="text-rose-600 font-bold shrink-0">Delete</button>
+                    <button type="button" onclick="editEntity('mock-questions', ${q.id})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                <button type="button" onclick="deleteEntity('/mock-questions/${q.id}', 'this question')" class="text-rose-600 font-bold shrink-0">Delete</button>
                   </div>
                 `).join('')}
               </div>
@@ -384,6 +398,130 @@
       </div>
     `;
   }
+
+  // =========================================================================
+  // EDIT FORM (shared by every item)
+  // =========================================================================
+  const SIZES = { story: '800 × 1000 (portrait)', mentor: '800 × 1000 (portrait)', review: '800 × 450', university: '800 × 500', course: '800 × 500', banner: '1600 × 600', logo: '512 × 512' };
+  const jsText = (v) => escapeHtml(String(v || '').replace(/['"\\\r\n]/g, ' '));
+
+  const f = (key, label, type = 'text', required = false) => ({ key, label, type, required });
+  const storyImage = { key: 'img_url', slot: 'story' };
+  const byId = (list, id) => (list || []).find((x) => Number(x.id) === Number(id));
+  const simple = (path, fields, image) => ({ list: path, find: (r, id) => byId(r.items, id), path, fields, image });
+  const inCourses = (pick) => (r, id) => byId((r.items || []).flatMap(pick), id);
+
+  const EDITORS = {
+    'ielts-stories': simple('/ielts-stories', [f('name', 'Student name', 'text', true), f('band', 'Band score', 'text', true), f('course', 'Course'), f('track', 'Track'), f('badge', 'Badge'), f('quote', 'Quote', 'area'), f('video_url', 'YouTube link')], storyImage),
+    'visa-stories': simple('/visa-stories', [f('name', 'Student name', 'text', true), f('country', 'Country', 'text', true), f('uni', 'University', 'text', true), f('degree', 'Degree'), f('year', 'Year'), f('badge', 'Badge'), f('quote', 'Quote', 'area'), f('video_url', 'YouTube link')], storyImage),
+    mentors: simple('/mentors', [f('name', 'Name', 'text', true), f('role', 'Role', 'text', true), f('specialty', 'Specialty'), f('experience', 'Experience'), f('bio', 'Bio', 'area')], { key: 'image_url', slot: 'mentor' }),
+    reviews: simple('/reviews', [f('name', 'Title', 'text', true), f('desc', 'Description', 'area'), f('url', 'YouTube link', 'text', true)], { key: 'image_url', slot: 'review' }),
+    universities: simple('/universities', [f('name', 'Name', 'text', true), f('country', 'Country', 'text', true), f('city', 'City'), f('degrees', 'Degrees (comma separated)'), f('video_url', 'YouTube link'), f('is_featured', 'Featured', 'check')], { key: 'image_url', slot: 'university' }),
+    countries: simple('/countries', [f('name', 'Name', 'text', true), f('iso', '2-letter ISO code', 'text', true), f('flag', 'Flag emoji')]),
+    courses: simple('/courses', [f('title', 'Course name', 'text', true), f('title_bn', 'কোর্সের নাম (বাংলা)'), f('fee_bdt', 'Price (BDT)', 'number'), f('total_classes', 'Total classes'), f('assessments_info', 'Assessments'), f('workshops_info', 'Workshops'), f('mock_tests_info', 'Mock tests'), f('extra_features', 'Extra features (one per line)', 'area'), f('category', 'Category'), f('level', 'Level'), f('duration', 'Duration'), f('schedule', 'Schedule'), f('short_desc', 'Short description', 'area'), f('short_desc_bn', 'সংক্ষিপ্ত বিবরণ (বাংলা)', 'area'), f('overview', 'Overview', 'area'), f('online_enrollment', 'Online enrollment', 'check')], { key: 'image_url', slot: 'course' }),
+    modules: { list: '/courses', path: '/modules', find: inCourses((c) => c.modules || []), fields: [f('title', 'Module title', 'text', true), f('description', 'Description', 'area')] },
+    lessons: { list: '/courses', path: '/lessons', find: inCourses((c) => (c.modules || []).flatMap((m) => m.lessons || [])), fields: [f('title', 'Lesson title', 'text', true), f('lesson_type', 'Type'), f('duration_min', 'Minutes', 'number'), f('resource_url', 'Resource link'), f('summary', 'Summary', 'area')] },
+    assignments: { list: '/courses', path: '/assignments', find: inCourses((c) => c.assignments || []), fields: [f('title', 'Title', 'text', true), f('instructions', 'Instructions', 'area', true), f('due_label', 'Due'), f('max_score', 'Max score', 'number')] },
+    'mock-tests': simple('/mock-tests', [f('title', 'Title', 'text', true), f('subtitle', 'Subtitle'), f('description', 'Description', 'area'), f('duration_minutes', 'Minutes', 'number'), f('context_title', 'Passage title'), f('context_text', 'Passage text', 'area')]),
+    'mock-questions': { list: '/mock-tests', path: '/mock-questions', find: (r, id) => byId((r.items || []).flatMap((t) => t.questions || []), id), fields: [f('section_label', 'Section'), f('prompt', 'Question', 'area', true), f('options', 'Options (separate with |)', 'text', true), f('correct_answer', 'Correct option', 'text', true), f('explanation', 'Explanation', 'area')] },
+    banner: { list: '/media', path: '/media', find: (r, id) => byId(r.items, id), fields: [f('title', 'Title (English)'), f('title_bn', 'শিরোনাম (বাংলা)'), f('subtitle', 'Subtitle (English)'), f('subtitle_bn', 'উপ-শিরোনাম (বাংলা)'), f('link_url', 'Link')], image: { key: 'image_url', slot: 'banner' } },
+    account: { list: '/admins', path: '/admins', method: 'PATCH', find: (r, id) => byId(r.admins, id), fields: [f('name', 'Name', 'text', true), f('email', 'Email', 'email', true)] }
+  };
+
+  const inputCls = 'w-full rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm';
+
+  window.editEntity = async (kind, id) => {
+    const cfg = EDITORS[kind];
+    let item;
+    try {
+      item = cfg.find(await adminFetch(cfg.list), id);
+    } catch (err) { showAdminNotice(err.message, true); return; }
+    if (!item) { showAdminNotice('This item no longer exists.', true); return; }
+
+    const value = (key) => {
+      if (key === 'options') return (item.options || []).join(' | ');
+      if (key === 'degrees') return (item.degrees || []).join(', ');
+      if (key === 'extra_features') return (item.extra_features || []).join('\n');
+      return item[key] ?? '';
+    };
+    const control = (x) => {
+      const req = x.required ? 'required' : '';
+      if (x.type === 'check') return `<label class="flex items-center gap-2 text-sm font-bold"><input name="${x.key}" type="checkbox" ${item[x.key] ? 'checked' : ''} /> ${escapeHtml(x.label)}</label>`;
+      const input = x.type === 'area'
+        ? `<textarea name="${x.key}" rows="3" ${req} class="${inputCls}">${escapeHtml(value(x.key))}</textarea>`
+        : `<input name="${x.key}" type="${x.type}" ${req} value="${escapeHtml(value(x.key))}" class="${inputCls}" />`;
+      return `<label class="block text-xs font-bold space-y-1">${escapeHtml(x.label)}${input}</label>`;
+    };
+    const img = cfg.image;
+    const photo = img ? `
+      <div class="text-xs font-bold space-y-1">Photo (recommended ${SIZES[img.slot]})
+        <img data-preview src="${escapeHtml(item[img.key] || '')}" alt="" class="max-h-40 rounded-xl ${item[img.key] ? '' : 'hidden'}" />
+        <input name="photo" type="file" accept=".jpg,.jpeg,.png,.webp" class="text-xs" />
+        ${item[img.key] && kind !== 'banner' ? '<label class="flex items-center gap-2"><input name="remove_photo" type="checkbox" /> Remove photo</label>' : ''}
+      </div>` : '';
+
+    const box = document.createElement('div');
+    box.className = 'fixed inset-0 z-[100] bg-cobalt-950/70 flex items-center justify-center p-3';
+    box.innerHTML = `
+      <form class="bg-white rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 space-y-3">
+        <h2 class="font-display font-bold text-lg text-cobalt-950">Edit</h2>
+        ${cfg.fields.map(control).join('')}${photo}
+        <p data-error class="text-sm font-bold text-rose-600"></p>
+        <div class="flex gap-2">
+          <button type="submit" class="btn-azure px-5 py-2.5 rounded-xl text-xs font-bold">Save</button>
+          <button type="button" data-cancel class="px-5 py-2.5 rounded-xl border border-coolborder text-xs font-bold">Cancel</button>
+        </div>
+      </form>`;
+    document.body.appendChild(box);
+    const form = box.querySelector('form');
+    box.querySelector('[data-cancel]').onclick = () => box.remove();
+    form.elements.photo?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      const preview = box.querySelector('[data-preview]');
+      if (file) { preview.src = URL.createObjectURL(file); preview.classList.remove('hidden'); }
+    });
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const submit = form.querySelector('[type="submit"]');
+      submit.disabled = true;
+      try {
+        const body = {};
+        cfg.fields.forEach((x) => {
+          const el = form.elements.namedItem(x.key);
+          body[x.key] = x.type === 'check' ? el.checked : el.value;
+        });
+        const file = form.elements.photo?.files?.[0];
+        if (file) body[img.key] = (await uploadAdminImage(file, img.slot)).url;
+        else if (form.elements.remove_photo?.checked) body[img.key] = '';
+        await adminFetch(`${cfg.path}/${item.id}`, { method: cfg.method || 'PUT', body });
+        box.remove();
+        showAdminNotice('Saved.');
+        loadCurrentTab();
+      } catch (err) {
+        box.querySelector('[data-error]').textContent = err.message;
+        submit.disabled = false;
+      }
+    };
+  };
+
+  // Size hint and preview under every "add" photo field.
+  function addPhotoHints(mount) {
+    const slots = { 'is-file': 'story', 'vs-file': 'story', 'mn-file': 'mentor', 'rv-file': 'review', 'un-file': 'university', 'cr-file': 'course', 'ban-file': 'banner', 'logo-file-input': 'logo' };
+    mount.querySelectorAll('input[type="file"]').forEach((input) => {
+      if (!slots[input.id] || input.dataset.hinted) return;
+      input.dataset.hinted = '1';
+      const wrap = document.createElement('div');
+      wrap.className = 'text-[11px] text-slatecopy';
+      wrap.innerHTML = `Recommended ${SIZES[slots[input.id]]}<img alt="" class="hidden max-h-24 rounded-lg mt-1" />`;
+      input.after(wrap);
+      input.addEventListener('change', () => {
+        const preview = wrap.querySelector('img');
+        if (input.files[0]) { preview.src = URL.createObjectURL(input.files[0]); preview.classList.remove('hidden'); }
+      });
+    });
+  }
+  const adminMount = document.querySelector('[data-admin-tab]') ? document.body : null;
+  if (adminMount) new MutationObserver(() => addPhotoHints(adminMount)).observe(adminMount, { childList: true, subtree: true });
 
   // Global action handlers
   window.moveContentItem = async (listPath, reorderPath, id, dir) => {
@@ -435,7 +573,8 @@
           track: document.getElementById('is-track').value,
           badge: document.getElementById('is-badge').value,
           quote: document.getElementById('is-quote').value,
-          img_url
+          img_url,
+          video_url: document.getElementById('is-video').value
         }
       });
       showAdminNotice('IELTS story added!');
@@ -458,7 +597,8 @@
           degree: document.getElementById('vs-degree').value,
           badge: document.getElementById('vs-badge').value,
           quote: document.getElementById('vs-quote').value,
-          img_url
+          img_url,
+          video_url: document.getElementById('vs-video').value
         }
       });
       showAdminNotice('Visa story added!');

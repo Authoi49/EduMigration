@@ -3,6 +3,12 @@ const { getSiteSettings } = require('./settings');
 
 let cachedHomePayload = null;
 let cachedPageHtml = null;
+let cachedAt = 0;
+const CACHE_MS = 15000;
+
+function expireStale() {
+  if (Date.now() - cachedAt > CACHE_MS) clearPublicCache();
+}
 
 function formatUniversity(row) {
   let degrees = [];
@@ -20,7 +26,9 @@ function formatUniversity(row) {
 }
 
 async function getCachedHomeData(db) {
+  expireStale();
   if (cachedHomePayload) return cachedHomePayload;
+  cachedAt = Date.now();
 
   const countries = await queryAll(
     db,
@@ -31,12 +39,12 @@ async function getCachedHomeData(db) {
   );
   const ieltsSuccessList = await queryAll(
     db,
-    `SELECT initials, name, band, track, course, badge, quote, img_url AS img
+    `SELECT initials, name, band, track, course, badge, quote, img_url AS img, video_url
      FROM ielts_stories WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
   );
   const visaSuccessList = await queryAll(
     db,
-    `SELECT initials, name, country, uni, degree, year, badge, quote, img_url AS img
+    `SELECT initials, name, country, uni, degree, year, badge, quote, img_url AS img, video_url
      FROM visa_stories WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
   );
   const mentors = await queryAll(
@@ -76,6 +84,7 @@ async function getCachedHomeData(db) {
 }
 
 function getCachedHtml() {
+  expireStale();
   return cachedPageHtml;
 }
 

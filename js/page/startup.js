@@ -5,6 +5,7 @@
       renderMentors();
       renderFeaturedUnis();
       renderReviews();
+      syncEmptySections();
       initPremiumMotion();
       setLanguage('en');
 

@@ -659,6 +659,27 @@ router.post('/admins', requireOwner, async (req, res) => {
   }
 });
 
+router.patch('/admins/:id', requireOwner, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Enter a name and a valid email address.' });
+    }
+    const db = await getDb();
+    const target = await queryOne(db, "SELECT id FROM users WHERE id = ? AND role IN ('admin', 'owner')", [id]);
+    if (!target) return res.status(404).json({ error: 'Admin account not found.' });
+    const clash = await queryOne(db, 'SELECT id FROM users WHERE email = ? AND id <> ?', [email, id]);
+    if (clash) return res.status(409).json({ error: 'An account with this email already exists.' });
+    await run(db, 'UPDATE users SET name = ?, email = ? WHERE id = ?', [name, email, id]);
+    return res.json({ message: 'Account updated.' });
+  } catch (err) {
+    console.error('Edit admin error:', err);
+    return res.status(500).json({ error: 'Unable to update account.' });
+  }
+});
+
 router.post('/admins/:id/reset-password', requireOwner, async (req, res) => {
   try {
     const id = Number(req.params.id);

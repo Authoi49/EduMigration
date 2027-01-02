@@ -895,6 +895,31 @@
     };
   }
 
+  function courseFacts(c) {
+    return [
+      ['cap', c.total_classes, 'Total Classes'],
+      ['check', c.assessments_info, 'Assessments'],
+      ['users', c.workshops_info, 'Workshops'],
+      ['target', c.mock_tests_info, 'Mock Tests']
+    ].filter((x) => x[1]).map(([icon, value, label]) => ({ icon, value, label, sub: '' }));
+  }
+
+  // Once details are entered in /admin, the old built-in numbers are no longer shown.
+  function hasCourseDetails(c) {
+    return courseFacts(c).length > 0 || (c.extra_features || []).length > 0;
+  }
+
+  function courseText(c, key) {
+    const bn = typeof currentLang !== 'undefined' && currentLang === 'bn';
+    return (bn && c[`${key}_bn`]) || c[key] || '';
+  }
+
+  window.bookCourse = function (slug) {
+    const c = (state.coursesCache || []).find((x) => x.slug === slug) || state.currentCourseData;
+    window.navigateTo('home', 'apply');
+    selectCourseForApply('', c && c.title);
+  };
+
   function formatTaka(feeBdt, fallbackLabel) {
     const num = Number(feeBdt);
     if (!Number.isFinite(num) || num <= 0) return fallbackLabel || 'Contact Us';
@@ -974,24 +999,20 @@
                 : `<span class="font-display font-extrabold text-base text-cobalt-950 whitespace-nowrap shrink-0 tabular-nums">${escapeHtml(takaPrice)}</span>`}
             </div>
             <div>
-              <h3 class="font-display font-bold text-xl text-cobalt-950 leading-snug">${escapeHtml(c.title)}</h3>
-              <p class="text-xs text-tealbrand font-semibold mt-1">${escapeHtml(c.duration)} <span aria-hidden="true">·</span> ${escapeHtml(c.level)}</p>
+              <h3 class="font-display font-bold text-xl text-cobalt-950 leading-snug">${escapeHtml(courseText(c, 'title'))}</h3>
+              <p class="text-xs text-tealbrand font-semibold mt-1">${[hasCourseDetails(c) ? '' : c.duration, c.level].filter(Boolean).map(escapeHtml).join(' · ')}</p>
             </div>
-            <p class="text-sm text-slatecopy leading-relaxed">${escapeHtml(c.short_desc)}</p>
+            <p class="text-sm text-slatecopy leading-relaxed">${escapeHtml(courseText(c, 'short_desc'))}</p>
             <div class="pt-2 border-t border-coolborder/80 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slatecopy tabular-nums">
-              <span>${c.stats.modules} Modules</span>
-              <span aria-hidden="true">·</span>
-              <span>${c.stats.lessons} Lessons</span>
-              <span aria-hidden="true">·</span>
-              <span>${c.stats.assignments} Assignments</span>
+              ${courseFacts(c).map((x) => `<span>${escapeHtml(x.value)} ${x.label}</span>`).concat((c.extra_features || []).map((x) => `<span>${escapeHtml(x)}</span>`)).join('<span aria-hidden="true">·</span>')}
             </div>
           </div>
           <div class="flex items-center gap-2.5 pt-1">
             <button type="button" onclick="openCourseDetail('${escapeHtml(c.slug)}')" class="flex-1 py-2.5 px-4 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder hover:border-azure-400 text-cobalt-950 font-display font-semibold text-xs transition-colors whitespace-nowrap">
               View Details
             </button>
-            <button type="button" onclick="enrollOrAccessCourse('${escapeHtml(c.slug)}')" class="btn-azure py-2.5 px-4 rounded-xl font-display font-semibold text-xs shrink-0 whitespace-nowrap">
-              ${enrolled ? 'Continue' : 'Enroll Now'}
+            <button type="button" onclick="${enrolled || c.online_enrollment ? 'enrollOrAccessCourse' : 'bookCourse'}('${escapeHtml(c.slug)}')" class="btn-azure py-2.5 px-4 rounded-xl font-display font-semibold text-xs shrink-0 whitespace-nowrap">
+              ${enrolled ? 'Continue' : c.online_enrollment ? 'Enroll Now' : 'Book Appointment'}
             </button>
           </div>
         </article>`;
@@ -1027,7 +1048,12 @@
 
     const enrolled = c.enrollment?.is_enrolled;
     const pct = c.enrollment?.progress_percent || 0;
-    const profile = getCourseProfile(c.slug);
+    const details = hasCourseDetails(c);
+    const base = getCourseProfile(c.slug);
+    const profile = details
+      ? { ...getCourseProfile(''), targetBand: base.targetBand, format: base.format, highlights: courseFacts(c), feeFooterValue: c.schedule || 'EduMigration Campus, Bogura' }
+      : base;
+    const showContent = c.online_enrollment || enrolled;
     const takaPrice = formatTaka(c.fee_bdt, c.price_label);
     const mentor = c.mentor || {
       name: 'Senior Mentor',
@@ -1170,7 +1196,10 @@
       </div>`
       : '';
 
-    const sidebarBenefitsHtml = (c.benefits || [])
+    const sidebarItems = details
+      ? courseFacts(c).map((x) => `${x.value} ${x.label}`).concat(c.extra_features || [])
+      : c.benefits || [];
+    const sidebarBenefitsHtml = sidebarItems
       .map(
         (b) => `
       <li class="flex items-start gap-2.5 text-sm text-cobalt-900">
@@ -1235,7 +1264,7 @@
         <!-- LEFT COLUMN: Editorial Showcase, Story Card, Curriculum, Assignments, FAQ, Comparison -->
         <div class="lg:col-span-8 space-y-6">
           <div class="space-y-4">
-            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-cobalt-950 tracking-tight">${escapeHtml(c.title)}</h1>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-cobalt-950 tracking-tight">${escapeHtml(courseText(c, 'title'))}</h1>
 
             <!-- Signature Dark Cobalt Dot-Grid Showcase Card -->
             <div class="course-showcase-card text-white rounded-3xl p-6 sm:p-8 lg:p-9 shadow-cool-lg space-y-6">
@@ -1266,7 +1295,7 @@
                 <div>
                   <p class="text-xs font-semibold text-azure-200/90 tracking-wide">Course Fee</p>
                   <p class="font-display font-extrabold text-3xl sm:text-4xl text-white tabular-nums mt-1">${escapeHtml(takaPrice)}</p>
-                  <p class="text-xs text-azure-100/85 mt-1 tabular-nums">${escapeHtml(c.duration)} <span aria-hidden="true">·</span> ${escapeHtml(c.level)}</p>
+                  <p class="text-xs text-azure-100/85 mt-1 tabular-nums">${[details ? '' : c.duration, c.level].filter(Boolean).map(escapeHtml).join(' · ')}</p>
                 </div>
                 <div class="sm:text-right">
                   <p class="text-xs font-semibold text-azure-200/90 tracking-wide">${escapeHtml(profile.feeFooterLabel)}</p>
@@ -1288,12 +1317,14 @@
             <div class="rounded-2xl bg-azure-50/90 border border-azure-200/80 px-5 py-4 text-sm sm:text-[15px] text-cobalt-950 leading-relaxed">
               ${profile.storyCallout}
             </div>
+            ${details && c.overview ? `<p class="text-sm text-slatecopy leading-relaxed">${escapeHtml(c.overview)}</p>` : ''}
             <div class="pt-4 border-t border-coolborder space-y-3">
               <h3 class="font-display font-bold text-base text-cobalt-950">What You’ll Achieve</h3>
               <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">${outcomesHtml}</ul>
             </div>
           </div>
 
+          ${showContent && modules.length ? `
           <!-- Interactive Course Curriculum -->
           <div class="bg-white rounded-3xl border border-coolborder p-6 sm:p-7 shadow-cool-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-coolborder">
@@ -1304,7 +1335,7 @@
               ${modules.length > 1 ? `<button type="button" id="course-modules-toggle-all" onclick="toggleAllCourseModules(${modules.length})" class="text-xs font-semibold text-azure-600 hover:text-cobalt-950 transition-colors whitespace-nowrap">Expand all</button>` : ''}
             </div>
             <div>${modulesHtml}</div>
-          </div>
+          </div>` : ''}
 
           <!-- Graded Assignments -->
           ${assignmentsHtml}
@@ -1336,8 +1367,8 @@
 
             <!-- Primary Enroll CTA -->
             <div class="space-y-2.5 pt-1">
-              <button type="button" onclick="enrollOrAccessCourse('${escapeHtml(c.slug)}')" class="btn-azure w-full py-3.5 px-6 rounded-2xl font-display font-bold text-sm sm:text-base whitespace-nowrap">
-                ${enrolled ? 'Open Course Dashboard →' : 'Enroll Now →'}
+              <button type="button" onclick="${showContent ? 'enrollOrAccessCourse' : 'bookCourse'}('${escapeHtml(c.slug)}')" class="btn-azure w-full py-3.5 px-6 rounded-2xl font-display font-bold text-sm sm:text-base whitespace-nowrap">
+                ${enrolled ? 'Open Course Dashboard →' : showContent ? 'Enroll Now →' : 'Book Appointment'}
               </button>
               ${profile.showMockLink ? `
               <button type="button" onclick="openMockTestPage('landing')" class="w-full py-2.5 px-4 rounded-xl bg-ice hover:bg-azure-50 border border-coolborder text-cobalt-950 font-display font-semibold text-xs sm:text-sm transition-colors whitespace-nowrap">
@@ -1363,6 +1394,7 @@
           </div>
 
           <!-- Compact Lead Instructor Card -->
+          ${c.mentor ? `
           <div class="bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm space-y-3.5">
             <h2 class="font-display font-bold text-base text-cobalt-950">Lead Instructor</h2>
             <div class="flex items-center gap-3.5">
@@ -1381,7 +1413,7 @@
               <span>Campus</span>
               <span class="font-medium text-cobalt-950 text-right">Jaleswaritola, Bogura</span>
             </div>
-          </div>
+          </div>` : ''}
         </aside>
       </div>
     `;
@@ -2741,6 +2773,7 @@
       if (typeof window.renderMentors === 'function') window.renderMentors();
       if (typeof window.renderFeaturedUnis === 'function') window.renderFeaturedUnis();
       if (typeof window.renderReviews === 'function') window.renderReviews();
+      if (typeof syncEmptySections === 'function') syncEmptySections();
       applySiteMedia(data.media);
       applySiteSettings(data.settings);
     }

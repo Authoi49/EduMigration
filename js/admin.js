@@ -466,6 +466,7 @@
                       <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="replaceBannerImage(${Number(b.id)}, this.files[0])" />
                     </label>
                     <button type="button" onclick="toggleMediaVisibility(${Number(b.id)}, ${!b.is_visible})" class="px-3 py-1.5 rounded-lg bg-white border border-coolborder text-xs font-bold">${b.is_visible ? 'Hide' : 'Show'}</button>
+                    <button type="button" onclick="editEntity('banner', ${Number(b.id)})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
                     <button type="button" onclick="deleteMediaItem(${Number(b.id)}, 'this banner')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>
                   </div>
                 </div>
@@ -753,8 +754,9 @@
                     ${a.must_change_password ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">Temp PW</span>' : ''}
                   </td>
                   <td class="p-3.5 whitespace-nowrap space-x-2">
-                    <button type="button" onclick="resetAdminAccountPw(${Number(a.id)}, '${escapeHtml(a.email)}')" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Reset Password</button>
-                    <button type="button" onclick="toggleAdminActive(${Number(a.id)}, ${!a.is_active}, '${escapeHtml(a.email)}')" class="px-2.5 py-1 rounded-lg ${a.is_active ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emeraldbrand-50 border-emeraldbrand-500/30 text-emeraldbrand-600'} border text-xs font-bold">${a.is_active ? 'Disable' : 'Re-enable'}</button>
+                    <button type="button" onclick="editEntity('account', ${Number(a.id)})" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Edit</button>
+                    <button type="button" onclick="resetAdminAccountPw(${Number(a.id)}, '${escapeHtml(String(a.email).replace(/['\\]/g, ''))}')" class="px-2.5 py-1 rounded-lg bg-azure-50 border border-azure-100 text-azure-600 text-xs font-bold">Reset Password</button>
+                    <button type="button" onclick="toggleAdminActive(${Number(a.id)}, ${!a.is_active}, '${escapeHtml(String(a.email).replace(/['\\]/g, ''))}')" class="px-2.5 py-1 rounded-lg ${a.is_active ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emeraldbrand-50 border-emeraldbrand-500/30 text-emeraldbrand-600'} border text-xs font-bold">${a.is_active ? 'Disable' : 'Re-enable'}</button>
                   </td>
                 </tr>
               `).join('')}

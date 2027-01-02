@@ -49,6 +49,14 @@ async function buildCourseSummary(db, courseRow, userId) {
   return {
     id: courseRow.id,
     slug: courseRow.slug,
+    title_bn: courseRow.title_bn || '',
+    short_desc_bn: courseRow.short_desc_bn || '',
+    total_classes: courseRow.total_classes || '',
+    assessments_info: courseRow.assessments_info || '',
+    workshops_info: courseRow.workshops_info || '',
+    mock_tests_info: courseRow.mock_tests_info || '',
+    extra_features: safeJsonArray(courseRow.extra_features_json),
+    online_enrollment: Boolean(courseRow.online_enrollment),
     title: courseRow.title,
     category: courseRow.category,
     level: courseRow.level,
@@ -103,6 +111,12 @@ router.get('/:slug', optionalAuth, async (req, res) => {
     }
 
     const summary = await buildCourseSummary(db, courseRow, userId);
+    const isEnrolled = summary.enrollment.is_enrolled;
+    if (!courseRow.is_visible && !isEnrolled) {
+      return res.status(404).json({ error: 'Course not found.' });
+    }
+    const showContent = summary.online_enrollment || isEnrolled;
+    if (!showContent) summary.stats = { modules: 0, lessons: 0, assignments: 0 };
     const modulesRaw = await queryAll(
       db,
       'SELECT * FROM course_modules WHERE course_id = ? ORDER BY sort_order ASC',
@@ -178,8 +192,8 @@ router.get('/:slug', optionalAuth, async (req, res) => {
     return res.json({
       course: {
         ...summary,
-        modules,
-        assignments
+        modules: showContent ? modules : [],
+        assignments: showContent ? assignments : []
       }
     });
   } catch (err) {
@@ -202,6 +216,10 @@ router.post('/:slug/enroll', requireAuth, async (req, res) => {
       'SELECT * FROM enrollments WHERE user_id = ? AND course_id = ?',
       [req.user.id, courseRow.id]
     );
+
+    if (!existing && (!courseRow.online_enrollment || !courseRow.is_visible)) {
+      return res.status(403).json({ error: 'Online enrollment is not open for this course. Please book an appointment.' });
+    }
 
     if (!existing) {
       await run(

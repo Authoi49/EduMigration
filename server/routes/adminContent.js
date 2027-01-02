@@ -45,8 +45,8 @@ router.post('/ielts-stories', async (req, res) => {
     const maxRow = await queryOne(db, 'SELECT MAX(sort_order) AS m FROM ielts_stories');
     const ins = await run(
       db,
-      `INSERT INTO ielts_stories (initials, name, band, track, course, badge, quote, img_url, is_visible, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO ielts_stories (initials, name, band, track, course, badge, quote, img_url, video_url, is_visible, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         String(b.initials || name.slice(0, 2).toUpperCase()).trim(),
         name,
@@ -56,6 +56,7 @@ router.post('/ielts-stories', async (req, res) => {
         String(b.badge || '').trim(),
         String(b.quote || '').trim(),
         String(b.img_url || '').trim(),
+        String(b.video_url || '').trim(),
         b.is_visible === false ? 0 : 1,
         Number(maxRow?.m || 0) + 1
       ]
@@ -82,7 +83,7 @@ router.put('/ielts-stories/:id', async (req, res) => {
   if (nextImg !== cur.img_url) deleteUploadedFile(cur.img_url);
   await run(
     db,
-    `UPDATE ielts_stories SET initials=?, name=?, band=?, track=?, course=?, badge=?, quote=?, img_url=?, is_visible=? WHERE id=?`,
+    `UPDATE ielts_stories SET initials=?, name=?, band=?, track=?, course=?, badge=?, quote=?, img_url=?, video_url=?, is_visible=? WHERE id=?`,
     [
       b.initials !== undefined ? String(b.initials).trim() : cur.initials,
       b.name !== undefined ? String(b.name).trim() : cur.name,
@@ -92,6 +93,7 @@ router.put('/ielts-stories/:id', async (req, res) => {
       b.badge !== undefined ? String(b.badge).trim() : cur.badge,
       b.quote !== undefined ? String(b.quote).trim() : cur.quote,
       nextImg,
+      b.video_url !== undefined ? String(b.video_url).trim() : cur.video_url,
       b.is_visible !== undefined ? (b.is_visible ? 1 : 0) : cur.is_visible,
       id
     ]
@@ -130,8 +132,8 @@ router.post('/visa-stories', async (req, res) => {
     const maxRow = await queryOne(db, 'SELECT MAX(sort_order) AS m FROM visa_stories');
     const ins = await run(
       db,
-      `INSERT INTO visa_stories (initials, name, country, uni, degree, year, badge, quote, img_url, is_visible, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO visa_stories (initials, name, country, uni, degree, year, badge, quote, img_url, video_url, is_visible, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         String(b.initials || name.slice(0, 2).toUpperCase()).trim(),
         name, country, uni,
@@ -140,6 +142,7 @@ router.post('/visa-stories', async (req, res) => {
         String(b.badge || '').trim(),
         String(b.quote || '').trim(),
         String(b.img_url || '').trim(),
+        String(b.video_url || '').trim(),
         b.is_visible === false ? 0 : 1,
         Number(maxRow?.m || 0) + 1
       ]
@@ -166,7 +169,7 @@ router.put('/visa-stories/:id', async (req, res) => {
   if (nextImg !== cur.img_url) deleteUploadedFile(cur.img_url);
   await run(
     db,
-    `UPDATE visa_stories SET initials=?, name=?, country=?, uni=?, degree=?, year=?, badge=?, quote=?, img_url=?, is_visible=? WHERE id=?`,
+    `UPDATE visa_stories SET initials=?, name=?, country=?, uni=?, degree=?, year=?, badge=?, quote=?, img_url=?, video_url=?, is_visible=? WHERE id=?`,
     [
       b.initials !== undefined ? String(b.initials).trim() : cur.initials,
       b.name !== undefined ? String(b.name).trim() : cur.name,
@@ -177,6 +180,7 @@ router.put('/visa-stories/:id', async (req, res) => {
       b.badge !== undefined ? String(b.badge).trim() : cur.badge,
       b.quote !== undefined ? String(b.quote).trim() : cur.quote,
       nextImg,
+      b.video_url !== undefined ? String(b.video_url).trim() : cur.video_url,
       b.is_visible !== undefined ? (b.is_visible ? 1 : 0) : cur.is_visible,
       id
     ]
@@ -513,6 +517,8 @@ router.get('/courses', async (_req, res) => {
     return {
       ...c,
       benefits: parseJsonSafe(c.benefits_json, []),
+      extra_features: parseJsonSafe(c.extra_features_json, []),
+      online_enrollment: Boolean(c.online_enrollment),
       is_visible: Boolean(c.is_visible),
       modules,
       assignments
@@ -537,8 +543,8 @@ router.post('/courses', async (req, res) => {
         slug, title,
         String(b.category || 'IELTS Preparation').trim(),
         String(b.level || 'All Levels').trim(),
-        String(b.duration || '8 Weeks').trim(),
-        String(b.schedule || 'Flexible').trim(),
+        String(b.duration || '').trim(),
+        String(b.schedule || '').trim(),
         String(b.price_label || 'Contact Us').trim(),
         Number(b.fee_bdt || 0),
         String(b.short_desc || '').trim(),
@@ -567,26 +573,26 @@ router.put('/courses/:id', async (req, res) => {
   const cur = await queryOne(db, 'SELECT * FROM courses WHERE id = ?', [id]);
   if (!cur) return res.status(404).json({ error: 'Course not found.' });
   const b = req.body || {};
-  const nextImg = b.image_url !== undefined ? String(b.image_url).trim() : cur.image_url;
-  if (nextImg !== cur.image_url) deleteUploadedFile(cur.image_url);
-  await run(
-    db,
-    `UPDATE courses SET title=?, category=?, level=?, duration=?, schedule=?, price_label=?, fee_bdt=?, short_desc=?, overview=?, image_url=?, is_visible=? WHERE id=?`,
-    [
-      b.title !== undefined ? String(b.title).trim() : cur.title,
-      b.category !== undefined ? String(b.category).trim() : cur.category,
-      b.level !== undefined ? String(b.level).trim() : cur.level,
-      b.duration !== undefined ? String(b.duration).trim() : cur.duration,
-      b.schedule !== undefined ? String(b.schedule).trim() : cur.schedule,
-      b.price_label !== undefined ? String(b.price_label).trim() : cur.price_label,
-      b.fee_bdt !== undefined ? Number(b.fee_bdt) : cur.fee_bdt,
-      b.short_desc !== undefined ? String(b.short_desc).trim() : cur.short_desc,
-      b.overview !== undefined ? String(b.overview).trim() : cur.overview,
-      nextImg,
-      b.is_visible !== undefined ? (b.is_visible ? 1 : 0) : cur.is_visible,
-      id
-    ]
-  );
+  const next = {};
+  ['title', 'title_bn', 'category', 'level', 'duration', 'schedule', 'price_label', 'short_desc', 'short_desc_bn', 'overview',
+    'total_classes', 'assessments_info', 'workshops_info', 'mock_tests_info', 'image_url'].forEach((k) => {
+    if (b[k] !== undefined) next[k] = String(b[k]).trim();
+  });
+  if (next.title === '') return res.status(400).json({ error: 'Course title is required.' });
+  if (b.fee_bdt !== undefined) {
+    next.fee_bdt = Math.max(0, Math.round(Number(b.fee_bdt) || 0));
+    next.price_label = next.fee_bdt ? `BDT ${next.fee_bdt.toLocaleString('en-US')}` : 'Contact Us';
+  }
+  if (b.extra_features !== undefined) {
+    next.extra_features_json = JSON.stringify(String(b.extra_features).split('\n').map((x) => x.trim()).filter(Boolean));
+  }
+  if (b.online_enrollment !== undefined) next.online_enrollment = b.online_enrollment ? 1 : 0;
+  if (b.is_visible !== undefined) next.is_visible = b.is_visible ? 1 : 0;
+  const keys = Object.keys(next);
+  if (keys.length) {
+    await run(db, `UPDATE courses SET ${keys.map((k) => `${k}=?`).join(', ')} WHERE id=?`, [...keys.map((k) => next[k]), id]);
+  }
+  if (next.image_url !== undefined && next.image_url !== cur.image_url) deleteUploadedFile(cur.image_url);
   const item = await queryOne(db, 'SELECT * FROM courses WHERE id = ?', [id]);
   res.json({ message: 'Course updated.', item: { ...item, is_visible: Boolean(item.is_visible) } });
 });
@@ -775,6 +781,51 @@ router.delete('/mock-questions/:id', async (req, res) => {
   const cnt = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM mock_test_questions WHERE mock_test_id = ?', [cur.mock_test_id]);
   await run(db, 'UPDATE mock_tests SET total_questions = ? WHERE id = ?', [Number(cnt?.cnt || 0), cur.mock_test_id]);
   res.json({ message: 'Question deleted.' });
+});
+
+function editRoute(path, table, columns, numeric = []) {
+  router.put(path, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const db = await getDb();
+      const cur = await queryOne(db, `SELECT * FROM ${table} WHERE id = ?`, [id]);
+      if (!cur) return res.status(404).json({ error: 'Not found.' });
+      const b = req.body || {};
+      const keys = columns.filter((k) => b[k] !== undefined);
+      const values = keys.map((k) => (numeric.includes(k) ? Number(b[k]) || 0 : String(b[k]).trim()));
+      if (keys.length) {
+        await run(db, `UPDATE ${table} SET ${keys.map((k) => `${k}=?`).join(', ')} WHERE id=?`, [...values, id]);
+      }
+      res.json({ message: 'Updated.' });
+    } catch (err) {
+      console.error('Edit error:', err);
+      res.status(400).json({ error: 'Unable to save changes.' });
+    }
+  });
+}
+editRoute('/modules/:id', 'course_modules', ['title', 'description']);
+editRoute('/assignments/:id', 'course_assignments', ['title', 'instructions', 'due_label', 'max_score'], ['max_score']);
+
+router.put('/mock-questions/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  const db = await getDb();
+  const cur = await queryOne(db, 'SELECT * FROM mock_test_questions WHERE id = ?', [id]);
+  if (!cur) return res.status(404).json({ error: 'Question not found.' });
+  const b = req.body || {};
+  const prompt = String(b.prompt ?? cur.prompt).trim();
+  const correct = String(b.correct_answer ?? cur.correct_answer).trim();
+  const options = b.options !== undefined
+    ? String(b.options).split('|').map((x) => x.trim()).filter(Boolean)
+    : parseJsonSafe(cur.options_json, []);
+  if (!prompt || options.length < 2 || !options.includes(correct)) {
+    return res.status(400).json({ error: 'Enter a prompt, at least 2 options, and an answer that matches one option exactly.' });
+  }
+  await run(
+    db,
+    'UPDATE mock_test_questions SET section_label=?, prompt=?, options_json=?, correct_answer=?, explanation=? WHERE id=?',
+    [String(b.section_label ?? cur.section_label).trim(), prompt, JSON.stringify(options), correct, String(b.explanation ?? cur.explanation).trim(), id]
+  );
+  res.json({ message: 'Question updated.' });
 });
 
 module.exports = router;

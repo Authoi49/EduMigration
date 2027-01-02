@@ -90,7 +90,7 @@ html, body {
 /* 3D Coverflow Stage */
 .coverflow-stage {
   position: relative;
-  height: 360px;
+  height: 440px;
   width: 100%;
   max-width: 100%;
   overflow: hidden;

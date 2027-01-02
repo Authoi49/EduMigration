@@ -3,7 +3,11 @@
       const dots = document.getElementById(dotsId);
       if (!stage || !dots) return;
       const n = items.length;
-      const cardsHtml = items.map((item, i) => {
+      if (!n) { stage.replaceChildren(); stage.dataset.key = ''; dots.innerHTML = ''; return; }
+      const cardsHtml = items.map((raw, i) => {
+        const item = {};
+        Object.entries(raw).forEach(([k, v]) => { item[k] = escapeUniAttr(v); });
+        item.img = raw.img; item.name = escapeUniAttr(raw.name);
         let off = i - activeIdx;
         if (off > n / 2) off -= n;
         if (off < -n / 2) off += n;
@@ -45,19 +49,12 @@
                     <p class="font-display font-extrabold text-sm sm:text-base text-cobalt-950">Overall Band ${item.band}</p>
                     <p class="text-xs font-semibold text-tealbrand mt-0.5">${item.track || ('IELTS Academic · ' + item.year)}</p>
                   </div>
-                  <div class="relative w-24 h-16 rounded-xl overflow-hidden border border-coolborder shrink-0 bg-cobalt-950">
-                    <img src="${item.img}" alt="${item.name} IELTS Reel" class="w-full h-full object-cover" loading="lazy" />
-                    <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-cobalt-950/80 text-white text-[8px] font-display font-bold flex items-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emeraldbrand-500"></span>REEL
-                    </span>
-                  </div>
+                  ${storyThumb(raw, 'ielts', i, abs === 0)}
                 </div>
-                <p class="text-xs sm:text-sm text-slatecopy leading-relaxed">&ldquo;${item.quote}&rdquo;</p>
+                <p class="text-xs sm:text-sm text-slatecopy leading-relaxed">${item.quote ? `&ldquo;${item.quote}&rdquo;` : ''}</p>
                 <div class="pt-3 border-t border-coolborder flex items-center justify-between gap-2">
                   <span class="px-3 py-1 rounded-full bg-azure-50 border border-azure-100 text-azure-600 font-display font-bold text-[10px] sm:text-[11px] truncate">${item.badge || item.course}</span>
-                  <button type="button" onclick="event.stopPropagation(); navigateTo('home', 'student-reviews')" class="px-3.5 py-1.5 rounded-full bg-cobalt-950 hover:bg-tealbrand text-white font-display font-bold text-[11px] inline-flex items-center gap-1 shrink-0 transition-colors">
-                    <span>&#9654;</span> IELTS Story
-                  </button>
+                  ${storyButton(raw, 'ielts', i)}
                 </div>
               </div>
             </div>`;
@@ -89,16 +86,12 @@
                   <p class="font-display font-extrabold text-sm sm:text-base text-cobalt-950 truncate">${item.uni}</p>
                   <p class="text-xs font-semibold text-azure-600 mt-0.5 truncate">${item.degree}</p>
                 </div>
-                <div class="relative w-24 h-16 rounded-xl overflow-hidden border border-coolborder shrink-0 bg-cobalt-950">
-                  <img src="${item.img}" alt="${item.name} Visa Approved" class="w-full h-full object-cover" loading="lazy" />
-                  <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-cobalt-950/80 text-white text-[8px] font-display font-bold flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emeraldbrand-500"></span>PHOTO
-                  </span>
-                </div>
+                ${storyThumb(raw, 'visa', i, abs === 0)}
               </div>
-              <p class="text-xs sm:text-sm text-slatecopy leading-relaxed">&ldquo;${item.quote || 'From documentation to visa approval, EduMigration stood beside me at every single step.'}&rdquo;</p>
+              <p class="text-xs sm:text-sm text-slatecopy leading-relaxed">${item.quote ? `&ldquo;${item.quote}&rdquo;` : ''}</p>
               <div class="pt-3 border-t border-coolborder flex items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-full bg-emeraldbrand-50 border border-emeraldbrand-500/20 text-emeraldbrand-600 font-display font-bold text-[10px] sm:text-[11px] truncate">${item.badge || 'Fast-Track Offer · Scholarship'}</span>
+                <span class="px-3 py-1 rounded-full bg-emeraldbrand-50 border border-emeraldbrand-500/20 text-emeraldbrand-600 font-display font-bold text-[10px] sm:text-[11px] truncate">${item.badge || item.country}</span>
+                ${storyButton(raw, 'visa', i)}
                 <span class="px-3 py-1 rounded-full bg-ice border border-coolborder text-cobalt-900 font-display font-bold text-[11px] shrink-0">${item.country}</span>
               </div>
             </div>
