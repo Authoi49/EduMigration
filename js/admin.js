@@ -117,6 +117,9 @@
       else if (currentTab === 'students') await renderStudents(mount);
       else if (currentTab === 'media') await renderMedia(mount);
       else if (currentTab === 'settings') await renderSettings(mount);
+      else if (window.__adminContentTabs && window.__adminContentTabs[currentTab]) {
+        await window.__adminContentTabs[currentTab](mount);
+      }
     } catch (err) {
       mount.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-sm font-semibold text-rose-700">${escapeHtml(err.message)}</div>`;
     }
@@ -636,6 +639,14 @@
       btn.disabled = false;
     }
   });
+
+  window.__adminApi = {
+    adminFetch,
+    uploadAdminImage,
+    showAdminNotice,
+    escapeHtml,
+    loadCurrentTab
+  };
 
   (async function init() {
     if (!adminToken) {

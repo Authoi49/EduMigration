@@ -14,6 +14,7 @@ function formatUniversity(row) {
     city: row.city,
     degrees,
     video: row.video_url || '',
+    image_url: row.image_url || '',
     is_featured: Boolean(row.is_featured)
   };
 }
@@ -22,30 +23,30 @@ function formatUniversity(row) {
 router.get('/home', async (_req, res) => {
   try {
     const db = await getDb();
-    const countries = await queryAll(db, 'SELECT code, name, iso, flag FROM countries ORDER BY sort_order ASC');
-    const services = (await queryAll(db, 'SELECT label FROM services ORDER BY sort_order ASC')).map((r) => r.label);
+    const countries = await queryAll(db, 'SELECT code, name, iso, flag FROM countries WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC');
+    const services = (await queryAll(db, 'SELECT label FROM services ORDER BY sort_order ASC, id ASC')).map((r) => r.label);
     const ieltsSuccessList = await queryAll(
       db,
       `SELECT initials, name, band, track, course, badge, quote, img_url AS img
-       FROM ielts_stories ORDER BY sort_order ASC`
+       FROM ielts_stories WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
     );
     const visaSuccessList = await queryAll(
       db,
       `SELECT initials, name, country, uni, degree, year, badge, quote, img_url AS img
-       FROM visa_stories ORDER BY sort_order ASC`
+       FROM visa_stories WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
     );
     const mentors = await queryAll(
       db,
-      `SELECT id, slug, name, role, specialty, experience, bio, initials, avatar_color
-       FROM mentors ORDER BY sort_order ASC`
+      `SELECT id, slug, name, role, specialty, experience, bio, initials, avatar_color, image_url
+       FROM mentors WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
     );
     const studentReviews = await queryAll(
       db,
-      `SELECT name, \`desc\`, url FROM student_reviews ORDER BY sort_order ASC`
+      `SELECT name, \`desc\`, url, image_url FROM student_reviews WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
     );
     const universities = (await queryAll(
       db,
-      `SELECT * FROM universities ORDER BY sort_order ASC`
+      `SELECT * FROM universities WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
     )).map(formatUniversity);
 
     const mediaRows = await queryAll(
@@ -82,7 +83,7 @@ router.get('/universities', async (req, res) => {
     const search = String(req.query.search || '').trim().toLowerCase();
 
     const db = await getDb();
-    let rows = (await queryAll(db, 'SELECT * FROM universities ORDER BY sort_order ASC')).map(formatUniversity);
+    let rows = (await queryAll(db, 'SELECT * FROM universities WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC')).map(formatUniversity);
 
     if (country && country !== 'All') {
       rows = rows.filter((u) => u.country.toLowerCase() === country.toLowerCase());

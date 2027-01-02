@@ -5,6 +5,7 @@ const { getDb, nowUtcString, queryAll, queryOne, run, withTransaction } = requir
 const { requireAdmin, sanitizeUser, signToken } = require('../middleware/auth');
 const { deleteUploadedFile, processAndSaveImage, uploadMiddleware } = require('../lib/uploads');
 const { getSiteSettings, saveSiteSettings } = require('../lib/settings');
+const adminContentRoutes = require('./adminContent');
 
 const router = express.Router();
 
@@ -504,5 +505,7 @@ router.put('/settings', requireAdmin, async (req, res) => {
     return res.status(500).json({ error: 'Unable to save site settings.' });
   }
 });
+
+router.use('/', adminContentRoutes);
 
 module.exports = router;

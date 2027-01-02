@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS `mentors` (
   `bio` TEXT NOT NULL,
   `initials` VARCHAR(16) NOT NULL,
   `avatar_color` VARCHAR(32) NOT NULL DEFAULT '#128BFF',
+  `image_url` VARCHAR(512) NOT NULL DEFAULT '',
+  `is_visible` TINYINT(1) NOT NULL DEFAULT 1,
   `sort_order` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `mentors_slug_unique` (`slug`)
@@ -171,6 +173,7 @@ CREATE TABLE IF NOT EXISTS `countries` (
   `name` VARCHAR(128) NOT NULL,
   `iso` VARCHAR(16) NOT NULL,
   `flag` VARCHAR(16) NOT NULL,
+  `is_visible` TINYINT(1) NOT NULL DEFAULT 1,
   `sort_order` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `countries_code_unique` (`code`)
@@ -194,6 +197,7 @@ CREATE TABLE IF NOT EXISTS `ielts_stories` (
   `badge` VARCHAR(128) NOT NULL,
   `quote` TEXT NOT NULL,
   `img_url` VARCHAR(512) NOT NULL,
+  `is_visible` TINYINT(1) NOT NULL DEFAULT 1,
   `sort_order` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `ielts_stories_name_unique` (`name`)
@@ -210,6 +214,7 @@ CREATE TABLE IF NOT EXISTS `visa_stories` (
   `badge` VARCHAR(128) NOT NULL,
   `quote` TEXT NOT NULL,
   `img_url` VARCHAR(512) NOT NULL,
+  `is_visible` TINYINT(1) NOT NULL DEFAULT 1,
   `sort_order` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `visa_stories_name_unique` (`name`)
@@ -220,6 +225,8 @@ CREATE TABLE IF NOT EXISTS `student_reviews` (
   `name` VARCHAR(191) NOT NULL,
   `desc` TEXT NOT NULL,
   `url` VARCHAR(512) NOT NULL,
+  `image_url` VARCHAR(512) NOT NULL DEFAULT '',
+  `is_visible` TINYINT(1) NOT NULL DEFAULT 1,
   `sort_order` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `student_reviews_name_unique` (`name`)
@@ -232,7 +239,9 @@ CREATE TABLE IF NOT EXISTS `universities` (
   `city` VARCHAR(128) NOT NULL,
   `degrees_json` TEXT NOT NULL,
   `video_url` VARCHAR(512) NOT NULL DEFAULT '',
+  `image_url` VARCHAR(512) NOT NULL DEFAULT '',
   `is_featured` TINYINT(1) NOT NULL DEFAULT 0,
+  `is_visible` TINYINT(1) NOT NULL DEFAULT 1,
   `sort_order` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `universities_name_unique` (`name`),

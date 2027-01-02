@@ -54,7 +54,9 @@
       if (!grid) return;
       grid.innerHTML = EDU_DATA.mentors.map((m, idx) => `
         <div class="motion-reveal spotlight-card mentor-card bg-white rounded-3xl border border-coolborder p-6 shadow-cool-sm" style="--reveal-delay: ${idx * 120}ms;">
-          <div class="mentor-avatar w-12 h-12 rounded-2xl bg-azure-50 text-azure-600 font-display font-extrabold text-lg flex items-center justify-center mb-4" style="--float-delay: ${idx * 0.65}s;">${m.name[0]}</div>
+          <div class="mentor-avatar w-12 h-12 rounded-2xl bg-azure-50 text-azure-600 font-display font-extrabold text-lg flex items-center justify-center mb-4 overflow-hidden" style="--float-delay: ${idx * 0.65}s;">
+            ${m.image_url ? `<img src="${escapeUniAttr(m.image_url)}" alt="${escapeUniAttr(m.name)}" class="w-full h-full object-cover" loading="lazy" />` : escapeUniAttr(m.name[0] || 'M')}
+          </div>
           <h3 class="font-display font-bold text-lg text-cobalt-950">${m.name}</h3>
           <p class="text-xs font-semibold text-azure-600 mt-0.5">${m.role}</p>
           <p class="text-xs sm:text-sm text-slatecopy mt-3 leading-relaxed">${m.bio}</p>
@@ -172,6 +174,7 @@
               <span class="review-live-dot"></span>
               <span>Video Review</span>
             </span>
+            ${r.image_url ? `<img src="${escapeUniAttr(r.image_url)}" alt="${escapeUniAttr(r.name)}" class="w-full h-32 object-cover rounded-2xl border border-coolborder mt-3" loading="lazy" />` : ''}
             <h3 class="font-display font-bold text-base text-cobalt-950 mt-2.5">${r.name}</h3>
             <p class="text-xs text-slatecopy mt-1 leading-relaxed">${r.desc}</p>
           </div>

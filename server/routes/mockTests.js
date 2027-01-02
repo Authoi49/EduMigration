@@ -159,7 +159,7 @@ function buildObjectivePerformance(questions, answersMap) {
 router.get('/', optionalAuth, async (req, res) => {
   try {
     const db = await getDb();
-    const tests = await queryAll(db, 'SELECT * FROM mock_tests ORDER BY sort_order ASC');
+    const tests = await queryAll(db, 'SELECT * FROM mock_tests WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC');
     const userAttempts = {};
     if (req.user) {
       const rows = await queryAll(

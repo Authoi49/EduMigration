@@ -56,6 +56,7 @@ async function buildCourseSummary(db, courseRow, userId) {
     schedule: courseRow.schedule,
     price_label: courseRow.price_label,
     fee_bdt: courseRow.fee_bdt,
+    image_url: courseRow.image_url || '',
     short_desc: courseRow.short_desc,
     overview: courseRow.overview,
     benefits: safeJsonArray(courseRow.benefits_json),
@@ -82,7 +83,7 @@ router.get('/', optionalAuth, async (req, res) => {
   try {
     const db = await getDb();
     const userId = req.user ? req.user.id : null;
-    const rows = await queryAll(db, 'SELECT * FROM courses ORDER BY sort_order ASC');
+    const rows = await queryAll(db, 'SELECT * FROM courses WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC');
     const courses = await Promise.all(rows.map((row) => buildCourseSummary(db, row, userId)));
     return res.json({ courses });
   } catch (err) {

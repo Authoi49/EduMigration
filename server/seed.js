@@ -670,11 +670,11 @@ async function seedDatabase(closeAfter = false) {
       }
     }
 
-    // Visa Success Stories
-    for (let idx = 0; idx < VISA_STORIES.length; idx++) {
-      const v = VISA_STORIES[idx];
-      const existingVisa = await queryOne(db, 'SELECT id FROM visa_stories WHERE name = ?', [v.name]);
-      if (!existingVisa) {
+    // Visa Success Stories (seed only when empty so admin edits persist)
+    const visaCount = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM visa_stories');
+    if (!visaCount || Number(visaCount.cnt) === 0) {
+      for (let idx = 0; idx < VISA_STORIES.length; idx++) {
+        const v = VISA_STORIES[idx];
         await run(
           db,
           `INSERT INTO visa_stories (initials, name, country, uni, degree, year, badge, quote, img_url, sort_order)
@@ -682,66 +682,33 @@ async function seedDatabase(closeAfter = false) {
           [v.initials, v.name, v.country, v.uni, v.degree, v.year, v.badge, v.quote, v.img_url, idx + 1],
           false
         );
-      } else {
-        await run(
-          db,
-          `UPDATE visa_stories SET country = ?, uni = ?, degree = ?, year = ?, badge = ?, quote = ?, img_url = ?, sort_order = ? WHERE name = ?`,
-          [v.country, v.uni, v.degree, v.year, v.badge, v.quote, v.img_url, idx + 1, v.name],
-          false
-        );
       }
     }
 
-    // Student Reviews
-    const reviewNames = STUDENT_REVIEWS.map((r) => r.name);
-    if (reviewNames.length > 0) {
-      const revPlaceholders = reviewNames.map(() => '?').join(', ');
-      await run(db, `DELETE FROM student_reviews WHERE name NOT IN (${revPlaceholders})`, reviewNames, false);
-    }
-    for (let idx = 0; idx < STUDENT_REVIEWS.length; idx++) {
-      const r = STUDENT_REVIEWS[idx];
-      const existingRev = await queryOne(db, 'SELECT id FROM student_reviews WHERE name = ?', [r.name]);
-      if (!existingRev) {
+    // Student Reviews (seed only when empty so admin edits persist)
+    const revCount = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM student_reviews');
+    if (!revCount || Number(revCount.cnt) === 0) {
+      for (let idx = 0; idx < STUDENT_REVIEWS.length; idx++) {
+        const r = STUDENT_REVIEWS[idx];
         await run(
           db,
           `INSERT INTO student_reviews (name, \`desc\`, url, sort_order) VALUES (?, ?, ?, ?)`,
           [r.name, r.desc, r.url, idx + 1],
           false
         );
-      } else {
-        await run(
-          db,
-          `UPDATE student_reviews SET \`desc\` = ?, url = ?, sort_order = ? WHERE name = ?`,
-          [r.desc, r.url, idx + 1, r.name],
-          false
-        );
       }
     }
 
-    // Universities
-    const uniNames = UNIVERSITIES.map((u) => u.name);
-    if (uniNames.length > 0) {
-      const placeholders = uniNames.map(() => '?').join(', ');
-      await run(db, `DELETE FROM universities WHERE name NOT IN (${placeholders})`, uniNames, false);
-    }
-    for (let idx = 0; idx < UNIVERSITIES.length; idx++) {
-      const u = UNIVERSITIES[idx];
-      const existingUni = await queryOne(db, 'SELECT id FROM universities WHERE name = ?', [u.name]);
-      if (!existingUni) {
+    // Universities (seed only when empty so admin edits persist)
+    const uniCount = await queryOne(db, 'SELECT COUNT(*) AS cnt FROM universities');
+    if (!uniCount || Number(uniCount.cnt) === 0) {
+      for (let idx = 0; idx < UNIVERSITIES.length; idx++) {
+        const u = UNIVERSITIES[idx];
         await run(
           db,
           `INSERT INTO universities (name, country, city, degrees_json, video_url, is_featured, sort_order)
            VALUES (?, ?, ?, ?, ?, ?, ?)`,
           [u.name, u.country, u.city, JSON.stringify(u.degrees), u.video || '', u.featured ? 1 : 0, idx + 1],
-          false
-        );
-      } else {
-        await run(
-          db,
-          `UPDATE universities
-           SET country = ?, city = ?, degrees_json = ?, video_url = ?, is_featured = ?, sort_order = ?
-           WHERE id = ?`,
-          [u.country, u.city, JSON.stringify(u.degrees), u.video || '', u.featured ? 1 : 0, idx + 1, existingUni.id],
           false
         );
       }
@@ -764,22 +731,6 @@ async function seedDatabase(closeAfter = false) {
           false
         );
         existing = { id: res.lastInsertRowid };
-      } else {
-        await run(
-          db,
-          `UPDATE courses
-           SET title = ?, category = ?, level = ?, duration = ?, schedule = ?,
-               price_label = ?, fee_bdt = ?, short_desc = ?, overview = ?,
-               benefits_json = ?, mentor_id = ?, sort_order = ?
-           WHERE id = ?`,
-          [
-            c.title, c.category, c.level, c.duration, c.schedule,
-            c.price_label, c.fee_bdt, c.short_desc, c.overview,
-            JSON.stringify(c.benefits), mentorIds[c.mentor_slug] || null, cIdx + 1,
-            existing.id
-          ],
-          false
-        );
       }
 
       const courseId = existing.id;

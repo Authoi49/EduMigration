@@ -331,15 +331,31 @@ async function initMysqlSchema(pool) {
     await pool.query(stmt);
   }
 
-  // Safe migration for existing MySQL tables missing must_change_password
-  const [cols] = await pool.query(
-    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'must_change_password'`
-  );
-  if (Array.isArray(cols) && cols.length === 0) {
-    await pool.query(
-      `ALTER TABLE \`users\` ADD COLUMN \`must_change_password\` TINYINT(1) NOT NULL DEFAULT 0 AFTER \`role\``
+  // Safe migrations for existing MySQL tables (never delete data)
+  const mysqlMigrations = [
+    ['users', 'must_change_password', "TINYINT(1) NOT NULL DEFAULT 0 AFTER `role`"],
+    ['mentors', 'image_url', "VARCHAR(512) NOT NULL DEFAULT ''"],
+    ['mentors', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
+    ['countries', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
+    ['ielts_stories', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
+    ['visa_stories', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
+    ['student_reviews', 'image_url', "VARCHAR(512) NOT NULL DEFAULT ''"],
+    ['student_reviews', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
+    ['universities', 'image_url', "VARCHAR(512) NOT NULL DEFAULT ''"],
+    ['universities', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
+    ['courses', 'image_url', "VARCHAR(512) NOT NULL DEFAULT ''"],
+    ['courses', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
+    ['mock_tests', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
+  ];
+  for (const [tbl, col, def] of mysqlMigrations) {
+    const [cols] = await pool.query(
+      `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+      [tbl, col]
     );
+    if (Array.isArray(cols) && cols.length === 0) {
+      await pool.query(`ALTER TABLE \`${tbl}\` ADD COLUMN \`${col}\` ${def}`);
+    }
   }
 }
 
@@ -401,11 +417,28 @@ async function getDb() {
     sqliteInstance = new SQL.Database();
   }
   initSqliteSchema(sqliteInstance);
-  // Safe migration for existing SQLite tables missing must_change_password
-  const colRes = sqliteInstance.exec("PRAGMA table_info('users')");
-  const colNames = (colRes[0]?.values || []).map((r) => String(r[1]));
-  if (!colNames.includes('must_change_password')) {
-    sqliteInstance.run('ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0');
+  // Safe migrations for existing SQLite tables (never delete data)
+  const sqliteMigrations = [
+    ['users', 'must_change_password', 'INTEGER NOT NULL DEFAULT 0'],
+    ['mentors', 'image_url', "TEXT NOT NULL DEFAULT ''"],
+    ['mentors', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
+    ['countries', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
+    ['ielts_stories', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
+    ['visa_stories', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
+    ['student_reviews', 'image_url', "TEXT NOT NULL DEFAULT ''"],
+    ['student_reviews', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
+    ['universities', 'image_url', "TEXT NOT NULL DEFAULT ''"],
+    ['universities', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
+    ['courses', 'image_url', "TEXT NOT NULL DEFAULT ''"],
+    ['courses', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
+    ['mock_tests', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
+  ];
+  for (const [tbl, col, def] of sqliteMigrations) {
+    const colRes = sqliteInstance.exec(`PRAGMA table_info('${tbl}')`);
+    const colNames = (colRes[0]?.values || []).map((r) => String(r[1]));
+    if (!colNames.includes(col)) {
+      sqliteInstance.run(`ALTER TABLE ${tbl} ADD COLUMN ${col} ${def}`);
+    }
   }
   saveDb();
   return { kind: 'sqlite', sqlite: sqliteInstance };
