@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -223,9 +224,33 @@ const INCLUDE = /^(?:<!--|\/\*) include: (\S+) (?:-->|\*\/)\r?\n/gm;
 const { getDb: getLocalDb } = require('./server/db.js');
 const { getCachedHomeData, getCachedHtml, setCachedHtml } = require('./server/lib/publicCache.js');
 
+const assetVersionCache = new Map<string, string>();
+function getAssetVersion(relPath: string): string {
+  const clean = relPath.replace(/^\/+/, '');
+  if (assetVersionCache.has(clean)) return assetVersionCache.get(clean)!;
+  try {
+    const content = fs.readFileSync(path.join(ROOT_DIR, clean));
+    const hash = crypto.createHash('sha1').update(content).digest('hex').slice(0, 10);
+    assetVersionCache.set(clean, hash);
+    return hash;
+  } catch {
+    return '1';
+  }
+}
+
+function appendAssetVersions(html: string): string {
+  return html.replace(
+    /((?:href|src)=["'])(\/(?:css|js)\/[^"'?]+)(["'])/g,
+    (_m, pre: string, assetPath: string, post: string) =>
+      `${pre}${assetPath}?v=${getAssetVersion(assetPath)}${post}`
+  );
+}
+
 function assembleBaseHtml(): string {
   const read = (file: string) => fs.readFileSync(path.join(ROOT_DIR, file), 'utf8');
-  return read('index.html').replace(INCLUDE, (_line, file: string) => read(file));
+  return appendAssetVersions(
+    read('index.html').replace(INCLUDE, (_line, file: string) => read(file))
+  );
 }
 
 async function renderPageWithBootstrap(): Promise<string> {
@@ -270,7 +295,9 @@ app.get('/', sendPage);
 app.get('/index.html', sendPage);
 app.get('/admin', (_req: Request, res: Response) => {
   res.set('X-Robots-Tag', 'noindex, nofollow');
-  res.sendFile(path.join(ROOT_DIR, 'views', 'admin.html'));
+  res.set('Cache-Control', 'no-cache');
+  const html = appendAssetVersions(fs.readFileSync(path.join(ROOT_DIR, 'views', 'admin.html'), 'utf8'));
+  res.type('html').send(html);
 });
 
 async function startServer() {

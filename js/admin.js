@@ -68,16 +68,29 @@
   async function adminFetch(path, options = {}) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
     if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
-    const res = await fetch(`/api/admin${path}`, {
-      method: options.method || 'GET',
-      headers,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    let res;
+    try {
+      res = await fetch(`/api/admin${path}`, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        signal: controller.signal
+      });
+    } catch (netErr) {
+      if (netErr && netErr.name === 'AbortError') {
+        throw new Error('Request timed out. Please check your connection and try again.');
+      }
+      throw new Error('Network error: unable to reach the server.');
+    } finally {
+      clearTimeout(timeoutId);
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {
         if (path !== '/login') {
-          window.adminLogout();
+          window.adminLogout(data.error || 'Session expired. Please sign in again.');
         }
       }
       throw new Error(data.error || `Request failed (${res.status})`);
@@ -152,6 +165,8 @@
       else if (currentTab === 'logs') await renderActivityLogs(mount);
       else if (window.__adminContentTabs && window.__adminContentTabs[currentTab]) {
         await window.__adminContentTabs[currentTab](mount);
+      } else {
+        throw new Error('This admin section script failed to load. Please hard-refresh the page.');
       }
     } catch (err) {
       mount.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-sm font-semibold text-rose-700">${escapeHtml(err.message)}</div>`;
