@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const { getDb, nowUtcString, queryAll, queryOne, run, withTransaction } = require('../db');
 const { requireAdmin, sanitizeUser, signToken } = require('../middleware/auth');
 const { deleteUploadedFile, processAndSaveImage, uploadMiddleware } = require('../lib/uploads');
+const { getSiteSettings, saveSiteSettings } = require('../lib/settings');
 
 const router = express.Router();
 
@@ -471,6 +472,36 @@ router.delete('/media/:id', requireAdmin, async (req, res) => {
   } catch (err) {
     console.error('Admin media delete error:', err);
     return res.status(500).json({ error: 'Unable to delete media item.' });
+  }
+});
+
+// ===========================================================================
+// PHASE 3: SITE TEXT, STATS, 3 STEPS, CONTACT & SOCIAL LINKS
+// ===========================================================================
+
+// GET /api/admin/settings
+router.get('/settings', requireAdmin, async (_req, res) => {
+  try {
+    const db = await getDb();
+    const settings = await getSiteSettings(db);
+    return res.json({ settings });
+  } catch (err) {
+    console.error('Admin get settings error:', err);
+    return res.status(500).json({ error: 'Unable to load site settings.' });
+  }
+});
+
+// PUT /api/admin/settings
+router.put('/settings', requireAdmin, async (req, res) => {
+  try {
+    const updates = req.body && typeof req.body === 'object' ? req.body : {};
+    await saveSiteSettings(updates);
+    const db = await getDb();
+    const settings = await getSiteSettings(db);
+    return res.json({ message: 'Site settings saved.', settings });
+  } catch (err) {
+    console.error('Admin save settings error:', err);
+    return res.status(500).json({ error: 'Unable to save site settings.' });
   }
 });
 

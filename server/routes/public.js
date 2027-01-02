@@ -1,5 +1,6 @@
 const express = require('express');
 const { getDb, queryAll } = require('../db');
+const { getSiteSettings } = require('../lib/settings');
 
 const router = express.Router();
 
@@ -54,6 +55,7 @@ router.get('/home', async (_req, res) => {
     );
     const logo = mediaRows.find((m) => m.slot === 'logo') || null;
     const banners = mediaRows.filter((m) => m.slot === 'banner');
+    const settings = await getSiteSettings(db);
 
     return res.json({
       countries,
@@ -63,7 +65,8 @@ router.get('/home', async (_req, res) => {
       mentors,
       studentReviews,
       universities,
-      media: { logo, banners }
+      media: { logo, banners },
+      settings
     });
   } catch (err) {
     console.error('Public home error:', err);

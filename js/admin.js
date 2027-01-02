@@ -116,6 +116,7 @@
       else if (currentTab === 'resets') await renderResets(mount);
       else if (currentTab === 'students') await renderStudents(mount);
       else if (currentTab === 'media') await renderMedia(mount);
+      else if (currentTab === 'settings') await renderSettings(mount);
     } catch (err) {
       mount.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-sm font-semibold text-rose-700">${escapeHtml(err.message)}</div>`;
     }
@@ -507,6 +508,111 @@
       await adminFetch(`/media/${id}`, { method: 'DELETE' });
       showAdminNotice('Deleted successfully.');
       loadCurrentTab();
+    } catch (err) {
+      showAdminNotice(err.message, true);
+    }
+  };
+
+  async function renderSettings(mount) {
+    const { settings: s } = await adminFetch('/settings');
+    function field(id, label, val, isTextarea = false) {
+      return `
+        <div>
+          <label for="set-${id}" class="block text-xs font-bold text-cobalt-950 mb-1">${escapeHtml(label)}</label>
+          ${isTextarea
+            ? `<textarea id="set-${id}" rows="2" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm">${escapeHtml(val || '')}</textarea>`
+            : `<input id="set-${id}" type="text" value="${escapeHtml(val || '')}" class="w-full rounded-xl border border-coolborder bg-ice/60 px-3 py-2 text-sm" />`}
+        </div>
+      `;
+    }
+    mount.innerHTML = `
+      <form onsubmit="saveSiteSettingsForm(event)" class="space-y-6">
+        <div class="bg-white rounded-2xl border border-coolborder p-5 sm:p-6 shadow-cool-sm space-y-4">
+          <h2 class="font-display font-bold text-base sm:text-lg text-cobalt-950">Hero Section (English &amp; Bangla)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${field('hero_badge_en', 'Badge (EN)', s.hero_badge_en)}
+            ${field('hero_badge_bn', 'ব্যাজ (বাংলা)', s.hero_badge_bn)}
+            ${field('hero_title_line1_en', 'Headline Line 1 (EN)', s.hero_title_line1_en)}
+            ${field('hero_title_line1_bn', 'শিরোনাম লাইন ১ (বাংলা)', s.hero_title_line1_bn)}
+            ${field('hero_title_line2_en', 'Headline Highlight (EN)', s.hero_title_line2_en)}
+            ${field('hero_title_line2_bn', 'শিরোনাম হাইলাইট (বাংলা)', s.hero_title_line2_bn)}
+            ${field('hero_desc_en', 'Description (EN)', s.hero_desc_en, true)}
+            ${field('hero_desc_bn', 'বিবরণ (বাংলা)', s.hero_desc_bn, true)}
+            ${field('hero_cta_1_en', 'Primary Button (EN)', s.hero_cta_1_en)}
+            ${field('hero_cta_1_bn', 'প্রাইমারি বাটন (বাংলা)', s.hero_cta_1_bn)}
+            ${field('hero_cta_2_en', 'Secondary Button (EN)', s.hero_cta_2_en)}
+            ${field('hero_cta_2_bn', 'সেকেন্ডারি বাটন (বাংলা)', s.hero_cta_2_bn)}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-coolborder p-5 sm:p-6 shadow-cool-sm space-y-4">
+          <h2 class="font-display font-bold text-base sm:text-lg text-cobalt-950">Hero Statistics</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${field('stat_1_num_en', 'Stat 1 Text (EN)', s.stat_1_num_en)}
+            ${field('stat_1_num_bn', 'স্ট্যাট ১ (বাংলা)', s.stat_1_num_bn)}
+            ${field('stat_2_num_en', 'Stat 2 Value (EN)', s.stat_2_num_en)}
+            ${field('stat_2_num_bn', 'স্ট্যাট ২ সংখ্যা (বাংলা)', s.stat_2_num_bn)}
+            ${field('stat_2_lbl_en', 'Stat 2 Label (EN)', s.stat_2_lbl_en)}
+            ${field('stat_2_lbl_bn', 'স্ট্যাট ২ লেবেল (বাংলা)', s.stat_2_lbl_bn)}
+            ${field('stat_3_num_en', 'Stat 3 Value (EN)', s.stat_3_num_en)}
+            ${field('stat_3_num_bn', 'স্ট্যাট ৩ সংখ্যা (বাংলা)', s.stat_3_num_bn)}
+            ${field('stat_3_lbl_en', 'Stat 3 Label (EN)', s.stat_3_lbl_en)}
+            ${field('stat_3_lbl_bn', 'স্ট্যাট ৩ লেবেল (বাংলা)', s.stat_3_lbl_bn)}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-coolborder p-5 sm:p-6 shadow-cool-sm space-y-4">
+          <h2 class="font-display font-bold text-base sm:text-lg text-cobalt-950">3-Step Journey</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${field('proc_heading_en', 'Section Heading (EN)', s.proc_heading_en)}
+            ${field('proc_heading_bn', 'সেকশন শিরোনাম (বাংলা)', s.proc_heading_bn)}
+            ${field('step_1_title_en', 'Step 1 Title (EN)', s.step_1_title_en)}
+            ${field('step_1_title_bn', 'ধাপ ১ শিরোনাম (বাংলা)', s.step_1_title_bn)}
+            ${field('step_1_desc_en', 'Step 1 Description (EN)', s.step_1_desc_en, true)}
+            ${field('step_1_desc_bn', 'ধাপ ১ বিবরণ (বাংলা)', s.step_1_desc_bn, true)}
+            ${field('step_2_title_en', 'Step 2 Title (EN)', s.step_2_title_en)}
+            ${field('step_2_title_bn', 'ধাপ ২ শিরোনাম (বাংলা)', s.step_2_title_bn)}
+            ${field('step_2_desc_en', 'Step 2 Description (EN)', s.step_2_desc_en, true)}
+            ${field('step_2_desc_bn', 'ধাপ ২ বিবরণ (বাংলা)', s.step_2_desc_bn, true)}
+            ${field('step_3_title_en', 'Step 3 Title (EN)', s.step_3_title_en)}
+            ${field('step_3_title_bn', 'ধাপ ৩ শিরোনাম (বাংলা)', s.step_3_title_bn)}
+            ${field('step_3_desc_en', 'Step 3 Description (EN)', s.step_3_desc_en, true)}
+            ${field('step_3_desc_bn', 'ধাপ ৩ বিবরণ (বাংলা)', s.step_3_desc_bn, true)}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-coolborder p-5 sm:p-6 shadow-cool-sm space-y-4">
+          <h2 class="font-display font-bold text-base sm:text-lg text-cobalt-950">Contact Details &amp; Social Links</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${field('phone_primary', 'Primary Phone', s.phone_primary)}
+            ${field('phone_secondary', 'Secondary Phone', s.phone_secondary)}
+            ${field('whatsapp_number', 'WhatsApp Number (digits with country code)', s.whatsapp_number)}
+            ${field('contact_email', 'Contact Email', s.contact_email)}
+            ${field('office_hours_en', 'Office Hours (EN)', s.office_hours_en)}
+            ${field('office_hours_bn', 'অফিস সময় (বাংলা)', s.office_hours_bn)}
+            ${field('office_address_en', 'Office Address (EN)', s.office_address_en)}
+            ${field('office_address_bn', 'অফিস ঠিকানা (বাংলা)', s.office_address_bn)}
+            ${field('facebook_url', 'Facebook Page URL', s.facebook_url)}
+            ${field('instagram_url', 'Instagram URL', s.instagram_url)}
+          </div>
+        </div>
+
+        <div class="sticky bottom-4 flex justify-end">
+          <button type="submit" class="btn-azure px-6 py-3 rounded-2xl font-display font-bold text-sm shadow-cool-lg">Save All Site Text &amp; Links</button>
+        </div>
+      </form>
+    `;
+  }
+
+  window.saveSiteSettingsForm = async function (e) {
+    e.preventDefault();
+    const payload = {};
+    document.querySelectorAll('[id^="set-"]').forEach((el) => {
+      payload[el.id.replace(/^set-/, '')] = el.value;
+    });
+    try {
+      await adminFetch('/settings', { method: 'PUT', body: payload });
+      showAdminNotice('Site text, stats, steps, and contact links saved!');
     } catch (err) {
       showAdminNotice(err.message, true);
     }

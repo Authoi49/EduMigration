@@ -2641,6 +2641,89 @@
     }
   }
 
+  function applySiteSettings(s) {
+    if (!s || typeof s !== 'object') return;
+    if (typeof I18N !== 'undefined' && I18N.en && I18N.bn) {
+      const mapKeys = [
+        ['hero_badge', 'hero_badge_en', 'hero_badge_bn'],
+        ['hero_desc', 'hero_desc_en', 'hero_desc_bn'],
+        ['hero_cta_1', 'hero_cta_1_en', 'hero_cta_1_bn'],
+        ['hero_cta_2', 'hero_cta_2_en', 'hero_cta_2_bn'],
+        ['stat_1_num', 'stat_1_num_en', 'stat_1_num_bn'],
+        ['stat_2_num', 'stat_2_num_en', 'stat_2_num_bn'],
+        ['stat_2_lbl', 'stat_2_lbl_en', 'stat_2_lbl_bn'],
+        ['stat_3_num', 'stat_3_num_en', 'stat_3_num_bn'],
+        ['stat_3_lbl', 'stat_3_lbl_en', 'stat_3_lbl_bn'],
+        ['proc_heading', 'proc_heading_en', 'proc_heading_bn'],
+        ['step_1_title', 'step_1_title_en', 'step_1_title_bn'],
+        ['step_1_desc', 'step_1_desc_en', 'step_1_desc_bn'],
+        ['step_2_title', 'step_2_title_en', 'step_2_title_bn'],
+        ['step_2_desc', 'step_2_desc_en', 'step_2_desc_bn'],
+        ['step_3_title', 'step_3_title_en', 'step_3_title_bn'],
+        ['step_3_desc', 'step_3_desc_en', 'step_3_desc_bn'],
+        ['office_hours', 'office_hours_en', 'office_hours_bn'],
+        ['office_address', 'office_address_en', 'office_address_bn'],
+      ];
+      mapKeys.forEach(([i18nKey, enKey, bnKey]) => {
+        if (s[enKey]) I18N.en[i18nKey] = s[enKey];
+        if (s[bnKey]) I18N.bn[i18nKey] = s[bnKey];
+      });
+      if (s.hero_title_line1_en || s.hero_title_line2_en) {
+        I18N.en.hero_title = `${escapeHtml(s.hero_title_line1_en || '')}<span class="block mt-1 bg-gradient-to-r from-azure-500 via-azure-600 to-tealbrand bg-clip-text text-transparent">${escapeHtml(s.hero_title_line2_en || '')}</span>`;
+      }
+      if (s.hero_title_line1_bn || s.hero_title_line2_bn) {
+        I18N.bn.hero_title = `${escapeHtml(s.hero_title_line1_bn || '')}<span class="block mt-1 bg-gradient-to-r from-azure-500 via-azure-600 to-tealbrand bg-clip-text text-transparent">${escapeHtml(s.hero_title_line2_bn || '')}</span>`;
+      }
+      if (typeof applyLanguage === 'function' && typeof currentLang !== 'undefined') {
+        applyLanguage(currentLang);
+      }
+    }
+
+    if (s.phone_primary) {
+      const cleanTel = s.phone_primary.replace(/[^+\d]/g, '');
+      document.querySelectorAll('a[href="tel:+8801755040404"]').forEach((a) => {
+        a.href = `tel:${cleanTel}`;
+        if (a.textContent.includes('1755')) a.textContent = s.phone_primary;
+        else {
+          const p = a.querySelector('p:nth-child(2)');
+          if (p) p.textContent = s.phone_primary;
+        }
+      });
+    }
+    if (s.phone_secondary) {
+      const cleanTel2 = s.phone_secondary.replace(/[^+\d]/g, '');
+      document.querySelectorAll('a[href="tel:+8801677899999"]').forEach((a) => {
+        a.href = `tel:${cleanTel2}`;
+        a.textContent = s.phone_secondary;
+      });
+    }
+    if (s.whatsapp_number) {
+      const waClean = s.whatsapp_number.replace(/\D/g, '');
+      document.querySelectorAll('a[href="https://wa.me/8801755040404"]').forEach((a) => {
+        a.href = `https://wa.me/${waClean}`;
+      });
+    }
+    if (s.contact_email) {
+      document.querySelectorAll('a[href^="mailto:"]').forEach((a) => {
+        a.href = `mailto:${s.contact_email}`;
+        const span = a.querySelector('span:last-child');
+        if (span) span.textContent = s.contact_email;
+      });
+    }
+    if (s.facebook_url) {
+      document.querySelectorAll('a[href*="facebook.com"]').forEach((a) => {
+        a.href = s.facebook_url;
+        const span = a.querySelector('span:last-child');
+        if (span) span.textContent = s.facebook_url.replace(/^https?:\/\/(www\.)?/, '');
+      });
+    }
+    if (s.instagram_url) {
+      document.querySelectorAll('a[href*="instagram.com"]').forEach((a) => {
+        a.href = s.instagram_url;
+      });
+    }
+  }
+
   async function hydratePublicData() {
     try {
       const data = await apiRequest('/public/home');
@@ -2661,6 +2744,7 @@
         if (typeof window.renderFeaturedUnis === 'function') window.renderFeaturedUnis();
         if (typeof window.renderReviews === 'function') window.renderReviews();
         applySiteMedia(data.media);
+        applySiteSettings(data.settings);
       }
     } catch (_err) {
       // Gracefully retain inline fallback data if server is offline
