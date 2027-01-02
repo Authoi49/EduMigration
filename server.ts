@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
+import compression from 'compression';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { adminAuth, firebaseConfig } from './src/lib/firebase-admin.ts';
 
@@ -12,6 +13,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.use(compression());
 const PORT = Number(process.env['PORT'] || 3000);
 const ROOT_DIR = __dirname;
 const hasPostgres = Boolean(process.env['SQL_HOST'] && process.env['SQL_DB_NAME']);
@@ -199,13 +201,14 @@ async function mountApiRoutes() {
 }
 
 // Serve static frontend files
-app.use('/js', express.static(path.join(ROOT_DIR, 'js')));
-app.use('/css', express.static(path.join(ROOT_DIR, 'css')));
-app.use('/assets', express.static(path.join(ROOT_DIR, 'public', 'assets')));
+app.use('/js', express.static(path.join(ROOT_DIR, 'js'), { maxAge: '1h' }));
+app.use('/css', express.static(path.join(ROOT_DIR, 'css'), { maxAge: '1h' }));
+app.use('/assets', express.static(path.join(ROOT_DIR, 'public', 'assets'), { maxAge: '7d' }));
 const { ensureUploadsDir } = require('./server/lib/uploads.js');
-app.use('/uploads', express.static(ensureUploadsDir()));
+app.use('/uploads', express.static(ensureUploadsDir(), { maxAge: '365d', immutable: true }));
 app.use(
   express.static(path.join(ROOT_DIR, 'public'), {
+    maxAge: '7d',
     setHeaders: (res, filePath) => {
       if (filePath.endsWith('.webmanifest')) {
         res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
@@ -214,14 +217,49 @@ app.use(
   })
 );
 
-// Build the full page: put each views/ and js/page/ file back where index.html asks for it
+// Build the full page: put each views/ and js/page/ file back where index.html asks for it,
+// and inject cached public data so the browser renders DB content immediately with zero extra fetch/flash.
 const INCLUDE = /^(?:<!--|\/\*) include: (\S+) (?:-->|\*\/)\r?\n/gm;
-function renderPage(): string {
+const { getDb: getLocalDb } = require('./server/db.js');
+const { getCachedHomeData, getCachedHtml, setCachedHtml } = require('./server/lib/publicCache.js');
+
+function assembleBaseHtml(): string {
   const read = (file: string) => fs.readFileSync(path.join(ROOT_DIR, file), 'utf8');
   return read('index.html').replace(INCLUDE, (_line, file: string) => read(file));
 }
-const sendPage = (_req: Request, res: Response) => {
-  res.type('html').send(renderPage());
+
+async function renderPageWithBootstrap(): Promise<string> {
+  if (!hasPostgres) {
+    const cached = getCachedHtml();
+    if (cached) return cached;
+  }
+
+  let html = assembleBaseHtml();
+  if (!hasPostgres) {
+    try {
+      const db = await getLocalDb();
+      const homeData = await getCachedHomeData(db);
+      const safeJson = JSON.stringify(homeData).replace(/<\//g, '<\\/');
+      html = html.replace(
+        '</head>',
+        `  <script>window.__EDU_BOOTSTRAP__ = ${safeJson};</script>\n</head>`
+      );
+      setCachedHtml(html);
+    } catch (err) {
+      console.error('Bootstrap injection skipped:', err);
+    }
+  }
+  return html;
+}
+
+const sendPage = async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const html = await renderPageWithBootstrap();
+    res.set('Cache-Control', 'no-cache');
+    res.type('html').send(html);
+  } catch (err) {
+    next(err);
+  }
 };
 
 app.get('/', sendPage);
@@ -241,7 +279,7 @@ async function startServer() {
   // Fallback for SPA navigation
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
-      sendPage(req, res);
+      sendPage(req, res, next);
       return;
     }
     next();

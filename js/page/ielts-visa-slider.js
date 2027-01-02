@@ -46,7 +46,7 @@
                     <p class="text-xs font-semibold text-tealbrand mt-0.5">${item.track || ('IELTS Academic · ' + item.year)}</p>
                   </div>
                   <div class="relative w-24 h-16 rounded-xl overflow-hidden border border-coolborder shrink-0 bg-cobalt-950">
-                    <img src="${item.img}" alt="${item.name} IELTS Reel" class="w-full h-full object-cover" />
+                    <img src="${item.img}" alt="${item.name} IELTS Reel" class="w-full h-full object-cover" loading="lazy" />
                     <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-cobalt-950/80 text-white text-[8px] font-display font-bold flex items-center gap-1">
                       <span class="w-1.5 h-1.5 rounded-full bg-emeraldbrand-500"></span>REEL
                     </span>
@@ -90,7 +90,7 @@
                   <p class="text-xs font-semibold text-azure-600 mt-0.5 truncate">${item.degree}</p>
                 </div>
                 <div class="relative w-24 h-16 rounded-xl overflow-hidden border border-coolborder shrink-0 bg-cobalt-950">
-                  <img src="${item.img}" alt="${item.name} Visa Approved" class="w-full h-full object-cover" />
+                  <img src="${item.img}" alt="${item.name} Visa Approved" class="w-full h-full object-cover" loading="lazy" />
                   <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-cobalt-950/80 text-white text-[8px] font-display font-bold flex items-center gap-1">
                     <span class="w-1.5 h-1.5 rounded-full bg-emeraldbrand-500"></span>PHOTO
                   </span>

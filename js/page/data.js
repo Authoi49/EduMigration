@@ -167,4 +167,14 @@
         }
       }
     };
+    if (typeof window !== 'undefined' && window.__EDU_BOOTSTRAP__) {
+      const b = window.__EDU_BOOTSTRAP__;
+      if (Array.isArray(b.countries)) EDU_DATA.countries = b.countries;
+      if (Array.isArray(b.services)) EDU_DATA.services = b.services;
+      if (Array.isArray(b.ieltsSuccessList)) EDU_DATA.ieltsSuccessList = b.ieltsSuccessList;
+      if (Array.isArray(b.visaSuccessList)) EDU_DATA.visaSuccessList = b.visaSuccessList;
+      if (Array.isArray(b.mentors)) EDU_DATA.mentors = b.mentors;
+      if (Array.isArray(b.studentReviews)) EDU_DATA.studentReviews = b.studentReviews;
+      if (Array.isArray(b.universities)) EDU_DATA.universities = b.universities;
+    }
 

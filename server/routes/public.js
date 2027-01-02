@@ -1,74 +1,15 @@
 const express = require('express');
 const { getDb, queryAll } = require('../db');
-const { getSiteSettings } = require('../lib/settings');
+const { formatUniversity, getCachedHomeData } = require('../lib/publicCache');
 
 const router = express.Router();
 
-function formatUniversity(row) {
-  let degrees = [];
-  try { degrees = JSON.parse(row.degrees_json || '[]'); } catch (_e) { degrees = []; }
-  return {
-    id: row.id,
-    name: row.name,
-    country: row.country,
-    city: row.city,
-    degrees,
-    video: row.video_url || '',
-    image_url: row.image_url || '',
-    is_featured: Boolean(row.is_featured)
-  };
-}
-
-// GET /api/public/home
+// GET /api/public/home (served from in-memory cache, cleared on admin edits)
 router.get('/home', async (_req, res) => {
   try {
     const db = await getDb();
-    const countries = await queryAll(db, 'SELECT code, name, iso, flag FROM countries WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC');
-    const services = (await queryAll(db, 'SELECT label FROM services ORDER BY sort_order ASC, id ASC')).map((r) => r.label);
-    const ieltsSuccessList = await queryAll(
-      db,
-      `SELECT initials, name, band, track, course, badge, quote, img_url AS img
-       FROM ielts_stories WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
-    );
-    const visaSuccessList = await queryAll(
-      db,
-      `SELECT initials, name, country, uni, degree, year, badge, quote, img_url AS img
-       FROM visa_stories WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
-    );
-    const mentors = await queryAll(
-      db,
-      `SELECT id, slug, name, role, specialty, experience, bio, initials, avatar_color, image_url
-       FROM mentors WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
-    );
-    const studentReviews = await queryAll(
-      db,
-      `SELECT name, \`desc\`, url, image_url FROM student_reviews WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
-    );
-    const universities = (await queryAll(
-      db,
-      `SELECT * FROM universities WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
-    )).map(formatUniversity);
-
-    const mediaRows = await queryAll(
-      db,
-      `SELECT id, slot, title, title_bn, subtitle, subtitle_bn, image_url, link_url
-       FROM site_media WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC`
-    );
-    const logo = mediaRows.find((m) => m.slot === 'logo') || null;
-    const banners = mediaRows.filter((m) => m.slot === 'banner');
-    const settings = await getSiteSettings(db);
-
-    return res.json({
-      countries,
-      services,
-      ieltsSuccessList,
-      visaSuccessList,
-      mentors,
-      studentReviews,
-      universities,
-      media: { logo, banners },
-      settings
-    });
+    const payload = await getCachedHomeData(db);
+    return res.json(payload);
   } catch (err) {
     console.error('Public home error:', err);
     return res.status(500).json({ error: 'Unable to load portal data.' });

@@ -5,9 +5,22 @@ const { getDb, nowUtcString, queryAll, queryOne, run, withTransaction } = requir
 const { requireAdmin, sanitizeUser, signToken } = require('../middleware/auth');
 const { deleteUploadedFile, processAndSaveImage, uploadMiddleware } = require('../lib/uploads');
 const { getSiteSettings, saveSiteSettings } = require('../lib/settings');
+const { clearPublicCache } = require('../lib/publicCache');
 const adminContentRoutes = require('./adminContent');
 
 const router = express.Router();
+
+// Clear public content cache automatically after any successful admin mutation
+router.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD' && req.path !== '/login') {
+    res.on('finish', () => {
+      if (res.statusCode < 400) {
+        clearPublicCache();
+      }
+    });
+  }
+  next();
+});
 
 // In-memory rate limiter for admin login (5 attempts per 15 minutes per IP+email)
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;

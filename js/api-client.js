@@ -2724,28 +2724,36 @@
     }
   }
 
+  function applyPublicDataPayload(data) {
+    if (window.EDU_DATA && data && Array.isArray(data.universities)) {
+      window.EDU_DATA.countries = data.countries;
+      window.EDU_DATA.services = data.services;
+      window.EDU_DATA.ieltsSuccessList = data.ieltsSuccessList;
+      window.EDU_DATA.visaSuccessList = data.visaSuccessList;
+      window.EDU_DATA.mentors = data.mentors;
+      window.EDU_DATA.studentReviews = data.studentReviews;
+      window.EDU_DATA.universities = data.universities;
+      window.__EDU_MEDIA = data.media || null;
+
+      if (typeof window.renderMarquee === 'function') window.renderMarquee();
+      if (typeof window.renderIelts === 'function') window.renderIelts();
+      if (typeof window.renderVisa === 'function') window.renderVisa();
+      if (typeof window.renderMentors === 'function') window.renderMentors();
+      if (typeof window.renderFeaturedUnis === 'function') window.renderFeaturedUnis();
+      if (typeof window.renderReviews === 'function') window.renderReviews();
+      applySiteMedia(data.media);
+      applySiteSettings(data.settings);
+    }
+  }
+
   async function hydratePublicData() {
+    if (window.__EDU_BOOTSTRAP__) {
+      applyPublicDataPayload(window.__EDU_BOOTSTRAP__);
+      return;
+    }
     try {
       const data = await apiRequest('/public/home');
-      if (window.EDU_DATA && data && Array.isArray(data.universities)) {
-        window.EDU_DATA.countries = data.countries;
-        window.EDU_DATA.services = data.services;
-        window.EDU_DATA.ieltsSuccessList = data.ieltsSuccessList;
-        window.EDU_DATA.visaSuccessList = data.visaSuccessList;
-        window.EDU_DATA.mentors = data.mentors;
-        window.EDU_DATA.studentReviews = data.studentReviews;
-        window.EDU_DATA.universities = data.universities;
-        window.__EDU_MEDIA = data.media || null;
-
-        if (typeof window.renderMarquee === 'function') window.renderMarquee();
-        if (typeof window.renderIelts === 'function') window.renderIelts();
-        if (typeof window.renderVisa === 'function') window.renderVisa();
-        if (typeof window.renderMentors === 'function') window.renderMentors();
-        if (typeof window.renderFeaturedUnis === 'function') window.renderFeaturedUnis();
-        if (typeof window.renderReviews === 'function') window.renderReviews();
-        applySiteMedia(data.media);
-        applySiteSettings(data.settings);
-      }
+      applyPublicDataPayload(data);
     } catch (_err) {
       // Gracefully retain inline fallback data if server is offline
     }
