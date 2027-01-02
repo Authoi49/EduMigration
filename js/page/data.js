@@ -41,34 +41,7 @@
         { name: 'SEGi University', desc: 'Admission and offer letter process overview.', url: 'https://youtu.be/bWNLv-GflX8' },
         { name: 'University of Cyberjaya', desc: 'Student review and arrival story.', url: 'https://youtu.be/baA6IAFOXYw' }
       ],
-      universities: [
-        // UK
-        { name: 'University of Greenwich', country: 'UK', city: 'London', degrees: ['Foundation', 'Bachelor', 'Masters'] },
-        { name: 'University of Hertfordshire', country: 'UK', city: 'Hatfield', degrees: ['Foundation', 'Bachelor', 'Masters'] },
-        { name: 'The University of Law', country: 'UK', city: 'London & Multi-Campus', degrees: ['Bachelor', 'Masters', 'Diploma'] },
-        // USA
-        { name: 'Westcliff University', country: 'USA', city: 'Irvine, California', degrees: ['Bachelor', 'Masters'] },
-        { name: 'Southern New Hampshire University', country: 'USA', city: 'Manchester, New Hampshire', degrees: ['Bachelor', 'Masters'] },
-        { name: 'Texas State University', country: 'USA', city: 'San Marcos, Texas', degrees: ['Bachelor', 'Masters'] },
-        { name: 'California State University, Sacramento', country: 'USA', city: 'Sacramento, California', degrees: ['Bachelor', 'Masters'] },
-        // Canada
-        { name: 'Algoma University', country: 'Canada', city: 'Sault Ste. Marie, Ontario', degrees: ['Bachelor', 'Masters'] },
-        { name: 'Alexander College', country: 'Canada', city: 'Burnaby, BC', degrees: ['Foundation', 'Bachelor', 'Diploma'] },
-        // Australia
-        { name: 'Kaplan Business School', country: 'Australia', city: 'Sydney', degrees: ['Diploma', 'Bachelor', 'Masters'] },
-        { name: 'Griffith University', country: 'Australia', city: 'Gold Coast & Brisbane', degrees: ['Foundation', 'Bachelor', 'Masters'] },
-        // New Zealand
-        { name: 'University of Waikato', country: 'New Zealand', city: 'Hamilton & Tauranga', degrees: ['Foundation', 'Bachelor', 'Masters', 'Diploma'] },
-        { name: 'University of Auckland', country: 'New Zealand', city: 'Auckland', degrees: ['Foundation', 'Bachelor', 'Masters'] },
-        // Cyprus
-        { name: 'UCLan Cyprus (University of Central Lancashire)', country: 'Cyprus', city: 'Pyla, Larnaca', degrees: ['Foundation', 'Bachelor', 'Masters'] },
-        // Malaysia
-        { name: 'Asia Pacific University of Technology & Innovation (APU)', country: 'Malaysia', city: 'Kuala Lumpur', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'] },
-        { name: 'MAHSA University', country: 'Malaysia', city: 'Bandar Saujana Putra, Selangor', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'] },
-        { name: 'SEGi University', country: 'Malaysia', city: 'Kota Damansara, Petaling Jaya', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'] },
-        { name: 'University of Cyberjaya', country: 'Malaysia', city: 'Cyberjaya, Selangor', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'] },
-        { name: 'Lincoln University College', country: 'Malaysia', city: 'Petaling Jaya, Selangor', degrees: ['Foundation', 'Diploma', 'Bachelor', 'Masters'] }
-      ],
+      universities: [],
       universityProfiles: {
         'University of Greenwich': {
           website: 'https://www.gre.ac.uk',

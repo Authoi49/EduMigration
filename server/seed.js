@@ -609,6 +609,37 @@ const MOCK_TESTS = [
 
 async function seedDatabase(closeAfter = false) {
   await withTransaction(async (db) => {
+    // Seed only once on a brand-new database. Never overwrite or re-insert deleted items.
+    const seedFlag = await queryOne(
+      db,
+      "SELECT setting_value FROM site_settings WHERE setting_key = 'initial_seed_done'"
+    );
+    if (seedFlag && seedFlag.setting_value === '1') {
+      return;
+    }
+
+    // Treat an already-populated live database as already seeded.
+    const [courseCnt, uniCnt, countryCnt, userCnt] = await Promise.all([
+      queryOne(db, 'SELECT COUNT(*) AS cnt FROM courses'),
+      queryOne(db, 'SELECT COUNT(*) AS cnt FROM universities'),
+      queryOne(db, 'SELECT COUNT(*) AS cnt FROM countries'),
+      queryOne(db, 'SELECT COUNT(*) AS cnt FROM users'),
+    ]);
+    const alreadyPopulated =
+      Number(courseCnt?.cnt || 0) > 0 ||
+      Number(uniCnt?.cnt || 0) > 0 ||
+      Number(countryCnt?.cnt || 0) > 0 ||
+      Number(userCnt?.cnt || 0) > 0;
+    if (alreadyPopulated) {
+      await run(
+        db,
+        'INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?)',
+        ['initial_seed_done', '1'],
+        false
+      );
+      return;
+    }
+
     // Countries
     for (let idx = 0; idx < COUNTRIES.length; idx++) {
       const c = COUNTRIES[idx];
@@ -807,6 +838,21 @@ async function seedDatabase(closeAfter = false) {
           );
         }
       }
+    }
+  });
+
+  await withTransaction(async (db) => {
+    const existingFlag = await queryOne(
+      db,
+      "SELECT setting_key FROM site_settings WHERE setting_key = 'initial_seed_done'"
+    );
+    if (!existingFlag) {
+      await run(
+        db,
+        'INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?)',
+        ['initial_seed_done', '1'],
+        false
+      );
     }
   });
 

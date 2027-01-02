@@ -360,6 +360,16 @@ async function initMysqlSchema(pool) {
     ['universities', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
     ['courses', 'image_url', "VARCHAR(512) NOT NULL DEFAULT ''"],
     ['courses', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
+    ['courses', 'title_bn', "VARCHAR(191) NOT NULL DEFAULT ''"],
+    ['courses', 'short_desc_bn', 'TEXT'],
+    ['courses', 'total_classes', "VARCHAR(64) NOT NULL DEFAULT ''"],
+    ['courses', 'assessments_info', "VARCHAR(128) NOT NULL DEFAULT ''"],
+    ['courses', 'workshops_info', "VARCHAR(128) NOT NULL DEFAULT ''"],
+    ['courses', 'mock_tests_info', "VARCHAR(128) NOT NULL DEFAULT ''"],
+    ['courses', 'extra_features_json', 'LONGTEXT'],
+    ['courses', 'online_enrollment', 'TINYINT(1) NOT NULL DEFAULT 0'],
+    ['ielts_stories', 'video_url', "VARCHAR(512) NOT NULL DEFAULT ''"],
+    ['visa_stories', 'video_url', "VARCHAR(512) NOT NULL DEFAULT ''"],
     ['mock_tests', 'is_visible', 'TINYINT(1) NOT NULL DEFAULT 1'],
   ];
   for (const [tbl, col, def] of mysqlMigrations) {
@@ -448,6 +458,16 @@ async function getDb() {
     ['universities', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
     ['courses', 'image_url', "TEXT NOT NULL DEFAULT ''"],
     ['courses', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
+    ['courses', 'title_bn', "TEXT NOT NULL DEFAULT ''"],
+    ['courses', 'short_desc_bn', "TEXT NOT NULL DEFAULT ''"],
+    ['courses', 'total_classes', "TEXT NOT NULL DEFAULT ''"],
+    ['courses', 'assessments_info', "TEXT NOT NULL DEFAULT ''"],
+    ['courses', 'workshops_info', "TEXT NOT NULL DEFAULT ''"],
+    ['courses', 'mock_tests_info', "TEXT NOT NULL DEFAULT ''"],
+    ['courses', 'extra_features_json', "TEXT NOT NULL DEFAULT '[]'"],
+    ['courses', 'online_enrollment', 'INTEGER NOT NULL DEFAULT 0'],
+    ['ielts_stories', 'video_url', "TEXT NOT NULL DEFAULT ''"],
+    ['visa_stories', 'video_url', "TEXT NOT NULL DEFAULT ''"],
     ['mock_tests', 'is_visible', 'INTEGER NOT NULL DEFAULT 1'],
   ];
   for (const [tbl, col, def] of sqliteMigrations) {
