@@ -239,7 +239,11 @@ async function renderPageWithBootstrap(): Promise<string> {
     try {
       const db = await getLocalDb();
       const homeData = await getCachedHomeData(db);
-      const safeJson = JSON.stringify(homeData).replace(/<\//g, '<\\/');
+      const safeJson = JSON.stringify(homeData)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
       html = html.replace(
         '</head>',
         `  <script>window.__EDU_BOOTSTRAP__ = ${safeJson};</script>\n</head>`
